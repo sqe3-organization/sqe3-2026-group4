@@ -79,3 +79,37 @@ bun scripts/tmp/generate-individual-test-reports.ts
 CT writes JUnit, HTML and Pino reports under `reports/ct/`. Each run has its own directory for comparison.
 See [Lab 5](wiki/labs/l5/l5.md#activity-5--integration-and-continuous-testing)
 for the workflow triggers and configuration.
+
+## Postman collections
+
+The Lab 2 collections live under `wiki/labs/l2/` and cover the four tested
+features of the GitLab REST API v4:
+
+| Feature | Collection |
+| --- | --- |
+| Project labels | `wiki/labs/l2/postman/alexis-lab2/alexis-project-labels.postman_collection.json` |
+| Project issues | `wiki/labs/l2/postman/yeraldin-lab2/yeraldin-project-issues.postman_collection.json` |
+| Repositories | `wiki/labs/l2/assets/maddock/GitLab_Repositories_LLTC.postman_collection.json` |
+| Project wiki | `wiki/labs/l2/assets/matthew/GitLab_Wiki_LLTC.postman_collection.json` |
+
+Each collection reads its values from an environment. Generate the environments
+from `.env` so no credential is committed; the files are written to the
+git-ignored `reports/postman/` directory:
+
+```sh
+bun run postman:env
+```
+
+Run a collection with the Postman CLI (Newman):
+
+```sh
+bunx newman run wiki/labs/l2/postman/alexis-lab2/alexis-project-labels.postman_collection.json -e reports/postman/project-labels.postman_environment.json
+```
+
+Use the environment that matches the collection: `project-labels`,
+`project-issues`, `repositories` or `project-wiki`.
+
+## Demo video
+
+Video showing the Postman collections and the automation framework running:
+**TODO — paste the video link here**.

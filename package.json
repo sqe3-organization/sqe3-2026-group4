@@ -21,6 +21,7 @@
     "format:check": "bun fmt --check",
     "logs:pretty": "pino-pretty --colorize --translateTime SYS:standard",
     "report:logs": "bun src/core/log-reporter.ts",
+    "postman:env": "bun scripts/postman-env.ts",
     "typecheck": "bun check --no-script",
     "check": "bun run typecheck && bun run lint && bun run test",
     "test:smoke": "vitest run --tagsFilter=smoke",
