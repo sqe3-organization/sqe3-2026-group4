@@ -26,8 +26,28 @@ export const GitLabErrorSchema = z.object({
   message: z.string()
 });
 
+export const RepositoryFileCommitSchema = z.object({
+  file_path: z.string(),
+  branch: z.string()
+});
+
+export const RepositoryFileSchema = z.object({
+  file_path: z.string(),
+  blob_id: z.string(),
+  commit_id: z.string(),
+  content_sha256: z.string(),
+  encoding: z.string(),
+  branch: z.string().optional(),
+  ref: z.string().optional(),
+  last_commit_id: z.string().optional(),
+  content: z.string().optional(),
+  size: z.number().optional()
+});
+
 export type TreeEntry = z.infer<typeof TreeEntrySchema>;
 export type RepositoryTree = z.infer<typeof RepositoryTreeSchema>;
 export type Blob = z.infer<typeof BlobSchema>;
 export type GitLabUser = z.infer<typeof GitLabUserSchema>;
 export type GitLabError = z.infer<typeof GitLabErrorSchema>;
+export type RepositoryFile = z.infer<typeof RepositoryFileSchema>;
+export type RepositoryFileCommit = z.infer<typeof RepositoryFileCommitSchema>;
