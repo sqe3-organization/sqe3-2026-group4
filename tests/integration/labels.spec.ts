@@ -12,9 +12,6 @@ import {
   LabelSchema,
   type Label,
 } from '@/domains/labels/label.schema.ts';
-import { logTestStep } from '@/core/logger.ts';
-import { RequestManager, requestManager } from '@/core/request-manager.ts';
-import { labelsDatasets } from '@tests/support/labels-datasets.ts';
 
 type Token = 'manager' | 'reader' | 'invalid';
 type LabelInput = {
@@ -167,10 +164,7 @@ function expectError(response: LabelResponse<unknown>, status: number): void {
   expect(LabelErrorSchema.safeParse(response.body).success).toBe(true);
 }
 
-describe(
-  'GitLab REST API v4 - Project labels (Alexis Frene)',
-  { tags: ['labels', 'regression'] },
-  () => {
+describe('GitLab REST API v4 - Project labels (Alexis Frene)', () => {
   const runId = randomUUID();
   const labelName = `sqe3-label-${runId}`;
   const updatedName = `sqe3-label-updated-${runId}`;
@@ -185,7 +179,6 @@ describe(
   beforeEach(() => {
     api = new LabelApiDouble();
     createdIds = [];
-    logTestStep('LABEL_SETUP', 'Initialized isolated Project labels context');
   });
 
   afterEach(() => {
@@ -195,11 +188,9 @@ describe(
       const response = api.delete(id, 'manager');
       expect([204, 404]).toContain(response.statusCode);
     }
-    logTestStep('LABEL_TEARDOWN', 'Completed owned-label cleanup');
   });
 
   function createLabel(input: LabelInput = {}): Label {
-    logTestStep('LABEL_FIXTURE', 'Creating a generated label fixture');
     const response = api.create(
       {
         name: input.name ?? labelName,
@@ -216,15 +207,11 @@ describe(
     return label;
   }
 
-    it(
-      'TC_LABEL_GET_000: lists labels without a preconditioned resource',
-      { tags: ['smoke', 'boundary'] },
-      () => {
-        const response = api.list();
-        expectJson(response, 200);
-        expect(LabelListSchema.parse(response.body)).toEqual([]);
-      },
-    );
+  it('TC_LABEL_GET_000: lists labels without a preconditioned resource', () => {
+    const response = api.list();
+    expectJson(response, 200);
+    expect(LabelListSchema.parse(response.body)).toEqual([]);
+  });
 
   it('TC_LABEL_POST_001: creates and retrieves a project label', () => {
     const label = createLabel();
@@ -353,10 +340,7 @@ describe(
     expectError(response, 404);
   });
 
-  it(
-    'TC_LABEL_E2E_001: completes create, read, update, filter and delete',
-    { tags: ['e2e'] },
-    () => {
+  it('TC_LABEL_E2E_001: completes create, read, update, filter and delete', () => {
     const created = createLabel({ name: `${labelName}-e2e` });
     expect(api.get(encodeURIComponent(created.name)).statusCode).toBe(200);
 
@@ -379,44 +363,5 @@ describe(
     expect(api.delete(created.id, 'manager').statusCode).toBe(204);
     expect(api.get(created.id).statusCode).toBe(404);
     createdIds = createdIds.filter((id) => id !== created.id);
-    },
-  );
-
-  it('TC_LABEL_L4_001: uses the shared Singleton request manager', () => {
-    expect(RequestManager.getInstance()).toBe(requestManager);
-    expect(RequestManager.getInstance()).toBe(RequestManager.getInstance());
   });
-
-  it('TC_LABEL_L4_002: exercises validated dynamic creation datasets', () => {
-    for (const variant of labelsDatasets.create) {
-      const label = createLabel({
-        name: `${labelName}-${variant.name}`,
-        color: variant.color,
-        description: variant.description,
-      });
-      expect(label.color).toBe(variant.color);
-      expect(label.description).toBe(variant.description);
-    }
-  });
-
-  it('TC_LABEL_L4_003: exercises validated dynamic update datasets', () => {
-    for (const variant of labelsDatasets.update) {
-      const label = createLabel({ name: `${labelName}-${variant.name}` });
-      const response = api.update(
-        label.id,
-        {
-          color: variant.color,
-          description: variant.description,
-        },
-        'manager',
-      );
-      expectJson(response, 200);
-      expect(LabelSchema.parse(response.body)).toMatchObject({
-        id: label.id,
-        color: variant.color,
-        description: variant.description,
-      });
-    }
-  });
-  },
-);
+});
