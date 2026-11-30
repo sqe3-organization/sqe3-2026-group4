@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  wiki:
+  gitlab:
     if: >-
       (github.event_name != 'pull_request' ||
       (github.event.pull_request.head.repo.full_name == github.repository &&
@@ -51,9 +51,18 @@ jobs:
           GITLAB_TOKEN_REPORTER: ${{ secrets.GITLAB_TOKEN_REPORTER }}
           GITLAB_TOKEN_GUEST: ${{ secrets.GITLAB_TOKEN_GUEST }}
         run: bun scripts/tmp/generate-individual-test-reports.ts scripts/tmp/vitest.ct-issues.config.ts
+      - name: Run Repositories checks
+        env:
+          GITLAB_BASE_URL: ${{ vars.GITLAB_BASE_URL }}
+          GITLAB_PROJECT_ID: ${{ vars.GITLAB_PROJECT_ID }}
+          GITLAB_REPOSITORIES_WRITE_PROJECT_ID: ${{ vars.GITLAB_REPOSITORIES_WRITE_PROJECT_ID }}
+          GITLAB_REPOSITORY_REF: ${{ vars.GITLAB_REPOSITORY_REF }}
+          GITLAB_README_BLOB_SHA: ${{ vars.GITLAB_README_BLOB_SHA }}
+          GITLAB_TOKEN_EDITOR: ${{ secrets.GITLAB_TOKEN_EDITOR }}
+        run: bun scripts/tmp/generate-individual-test-reports.ts scripts/tmp/vitest.ct-repositories.config.ts
       - name: Upload Wiki test reports
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
-          name: wiki-ct-reports
+          name: gitlab-ct-reports
           path: reports/ct/

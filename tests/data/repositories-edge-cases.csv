@@ -1,0 +1,6 @@
+case_id,file_path,content,encoding,expected_status,validation_rule
+CSV_REPO_001,"csv/plain-text.md","Plain CSV parametric payload","text",201,"status_equals_201"
+CSV_REPO_002,"csv/unicode.md","Acentos y ñ áéíóú 🚀","text",201,"unicode_content_persisted"
+CSV_REPO_003,"csv/base64.md","Q1NWIHBhcmFtZXRyaWMgY2FzZSAz","base64",201,"decoded_content_matches"
+CSV_REPO_004,"csv/markdown.md","## Heading with **bold** and `code`","text",201,"markdown_persisted"
+CSV_REPO_005,"csv/plain-text.md","Second version of the same path","text",400,"error_file_exists"
