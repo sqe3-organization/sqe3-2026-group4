@@ -13,7 +13,10 @@ import {
   type TreeEntry
 } from '@/domains/repositories/repository.schema.ts';
 
-describe('GitLab REST API v4 — Repositories LLTC (Maddock García)', () => {
+describe(
+  'GitLab REST API v4 — Repositories LLTC (Maddock García)',
+  { tags: ['repositories', 'regression'] },
+  () => {
   const baseUrl = process.env.GITLAB_BASE_URL || DEFAULT_BASE_URL;
   const projectId = process.env.GITLAB_PROJECT_ID || '86160682';
   const ref = process.env.GITLAB_REPOSITORY_REF || 'bee3de554beadc2569fc232da1b807d2f0d47d72';
@@ -51,7 +54,10 @@ describe('GitLab REST API v4 — Repositories LLTC (Maddock García)', () => {
   }
 
   describe('01 - Authorization', () => {
-    it('AUTH: Should authenticate the editor token via GET /user', async () => {
+    it(
+      'AUTH: Should authenticate the editor token via GET /user',
+      { tags: ['smoke'] },
+      async () => {
       const response = await editorClient.get('user');
 
       expect(response.statusCode).toBe(200);
@@ -61,7 +67,8 @@ describe('GitLab REST API v4 — Repositories LLTC (Maddock García)', () => {
       expect(typeof user.id).toBe('number');
       expect(typeof user.username).toBe('string');
       expect(user.username.length).toBeGreaterThan(0);
-    });
+      },
+    );
   });
 
   describe('02 - Repositories LLTCs', () => {
