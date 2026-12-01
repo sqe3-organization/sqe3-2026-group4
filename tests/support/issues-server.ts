@@ -1,6 +1,7 @@
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import type { Issue } from '@/domains/issues/issue.schema.ts';
+import { LOOPBACK_BASE_URL, LOOPBACK_HOST } from './loopback.ts';
 
 export class GitLabIssuesMockServer {
   private server: http.Server | null = null;
@@ -15,10 +16,10 @@ export class GitLabIssuesMockServer {
         this.handleRequest(req, res);
       });
 
-      this.server.listen(0, '127.0.0.1', () => {
+      this.server.listen(0, LOOPBACK_HOST, () => {
         const addr = this.server?.address() as AddressInfo;
         this.port = addr.port;
-        resolve(`http://127.0.0.1:${this.port}/api/v4`);
+        resolve(`${LOOPBACK_BASE_URL}:${this.port}/api/v4`);
       });
 
       this.server.on('error', reject);
@@ -36,7 +37,7 @@ export class GitLabIssuesMockServer {
   }
 
   private handleRequest(req: http.IncomingMessage, res: http.ServerResponse): void {
-    const url = new URL(req.url || '/', `http://127.0.0.1:${this.port}`);
+    const url = new URL(req.url || '/', `${LOOPBACK_BASE_URL}:${this.port}`);
     const pathname = url.pathname;
     const method = req.method?.toUpperCase() || 'GET';
     const authHeader = req.headers['private-token'] as string | undefined;
