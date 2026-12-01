@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { z } from 'zod';
+import { environment } from './env.ts';
 import { LOG_FILE_NAME } from './logger.ts';
 
 const LogEntry = z.object({
@@ -13,7 +14,7 @@ const LogEntry = z.object({
 });
 
 function latestLogPath(): string {
-  const root = resolve(process.env.LOG_OUTPUT_DIR || 'logs');
+  const root = resolve(environment.logOutputDir || 'logs');
   if (existsSync(root)) {
     const runDirectories = readdirSync(root, { withFileTypes: true })
       .filter((entry) => entry.isDirectory() && entry.name.startsWith('run-'))

@@ -1,8 +1,4 @@
-import { existsSync } from 'node:fs';
 import { inject } from 'vitest';
+import { setTestRunLogPath } from '@/core/env.ts';
 
-if (existsSync('.env')) {
-  process.loadEnvFile('.env');
-}
-
-process.env.SQE3_RUN_LOG_PATH = inject('runLogPath');
+setTestRunLogPath(inject('runLogPath'));
