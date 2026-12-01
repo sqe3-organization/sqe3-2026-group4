@@ -13,7 +13,7 @@ import {
   gitBlobSha,
   loadRepositoryCsvCases,
   loadRepositoryJsonDatasets
-} from '../support/repositories.ts';
+} from '@tests/support/repositories.ts';
 
 describe(
   'GitLab REST API v4 - Repositories LLTC',

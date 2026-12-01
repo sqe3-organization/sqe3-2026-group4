@@ -6,6 +6,7 @@ export default defineConfig({
     alias: {
       '@': path.resolve(import.meta.dirname, './src'),
       '@tests': path.resolve(import.meta.dirname, './tests'),
+      '@scripts': path.resolve(import.meta.dirname, './scripts'),
     },
   },
   test: {
