@@ -26,10 +26,10 @@ which has a private constructor, a static `getInstance()` method and the
 shared `requestManager` export. `TC_LABEL_L4_001` verifies that repeated calls
 return the same instance.
 
-The existing Labels cases use a deterministic in-memory contract double so
-they can run without credentials. A future live Labels adapter can provide a
-Got client to the same shared manager without changing the response
-assertions.
+At the time of Lab 4, the Labels cases used a deterministic in-memory contract
+double so they could run without credentials. Lab 6 added Label endpoint
+builders and a credential-gated live check through the shared request manager;
+see [Alexis's Lab 6 report](../l6/l6_alexis.md).
 
 ## Activity 3 — Logging and reports
 
