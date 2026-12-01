@@ -32,6 +32,25 @@ Use a dedicated test project; successfully validated creations are removed
 during cleanup. Contract cases are split by read, create, update, lifecycle and
 live behavior under `tests/integration/labels/`.
 
+## Organizing feature tests
+
+Agents working on another feature should keep its integration tests focused
+and follow the Labels suite as a reference:
+
+- Split a large feature spec into files by responsibility, such as read,
+  create, update, lifecycle, and live API behavior. Keep each file small enough
+  to review independently.
+- Move shared feature-specific fixtures, API doubles, types, and assertions
+  into small modules under `tests/support/`; avoid recreating helpers in specs.
+- Preserve existing test case IDs, tags, and behavior. Give each test isolated
+  data and clean up resources it creates so serial and parallel runs are safe.
+- Update the feature's package scripts, test/CT configuration, and documentation
+  to discover and describe the new files.
+- Validate the feature suite, including serial and parallel runs where supported,
+  then run typecheck and lint. Check coverage or CT discovery if those workflows
+  are configured for the feature, and document any data collisions, external
+  dependencies, or remaining limitations.
+
 `GITLAB_RETRY_LIMIT` sets the HTTP retry limit and defaults to `0`.
 
 Copy `.env.example` to `.env` and supply the Wiki project IDs, an editor token
