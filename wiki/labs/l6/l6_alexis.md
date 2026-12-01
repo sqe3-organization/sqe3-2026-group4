@@ -22,6 +22,24 @@ After adding the credential-gated live check, the same aggregate figures were
 confirmed with 71/71 tests passing using
 `bun run test:labels:coverage --reporter=default`.
 
+The code-coverage percentage measures executed source statements and branches;
+it does not indicate how much of the API contract is covered. The feature-level
+matrix below tracks request and response behavior separately:
+
+| Request | Cases | Expected responses | Schema or outcome |
+| --- | --- | --- | --- |
+| GET collection | `TC_LABEL_GET_000`–`004` | 200, 404 | List, search, pagination, archived filter; error envelope for missing label |
+| POST collection | `TC_LABEL_POST_001`–`005` | 201, 400, 401 | Label response; missing required fields and invalid-token error |
+| PUT resource | `TC_LABEL_PUT_001`–`005` | 200, 400, 403 | Updated label; validation and authorization error envelopes |
+| DELETE resource | `TC_LABEL_DELETE_001`–`002` | 204, 404 | Empty successful response or error envelope |
+| Multi-endpoint flow | `TC_LABEL_E2E_001` | 200, 204 | Create, retrieve, update, filter, delete and verify absence |
+| Live GitLab flow | `TC_LABEL_L6_LIVE_001` | 200, 201 or 403 | Validates live list; continues create/read/update/delete if write access is granted |
+
+Error responses are checked against `LabelErrorSchema`; successful resource
+responses use `LabelSchema` or `LabelListSchema`. The live write case accepts
+403 to record a read-only credential limitation, so that result is not evidence
+of a completed live mutation flow.
+
 Run the metrics with:
 
 ```sh
@@ -83,18 +101,18 @@ bun run test:labels:serial
 bun run test:labels:parallel
 ```
 
-The baseline local evidence was:
+The divided five-file suite was measured on 2026-12-01:
 
 | Execution | Workers | Duration | Result |
 | --- | ---: | ---: | --- |
-| Serial | 1 | 576 ms | 21/21 passed |
-| Parallel | 4 | 699 ms | 21/21 passed |
+| Serial | 1 | 2.00 s | 23/23 passed |
+| Parallel | 4 | 3.08 s | 23/23 passed |
 
-The parallel run did not reduce duration in this one-file suite because Vitest
-parallelized worker startup but the suite itself is already small and
-in-memory. The suite creates a new `LabelApiDouble` and unique UUID resources
-for every test, so there is no shared in-process label state or resource
-collision. Cleanup is limited to IDs created by that test.
+Both runs passed, but parallel execution was slower for this small suite.
+Vitest's worker startup and per-file isolation outweigh the test work here.
+Each test creates a fresh `LabelApiDouble` and unique UUID resources, so there
+is no shared label state or resource collision; cleanup is limited to IDs
+created by that test.
 
 Two limitations remain for larger or live runs:
 
