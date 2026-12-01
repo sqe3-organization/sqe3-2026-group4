@@ -13,18 +13,23 @@ Use Bun 1.4.4 or newer:
 
 ```sh
 bun install
-bun run src/index.ts
+bun run test
 ```
 
 Run `bun run lint` before opening a pull request. It checks the code with Oxlint.
 
-Tests use Vitest on Node.js (version in `.nvmrc`): `bun run test`.
+Tests use Vitest on Node.js (version in `.nvmrc`). `src/index.ts` is a
+Hello World placeholder; it does not start the test framework.
 Use `bun run test:ui` to open the Vitest UI.
 
 Lab 6 Labels commands: `bun run test:labels:serial`,
 `bun run test:labels:parallel`, `bun run test:labels:bail`, and
 `bun run test:labels:coverage`. Parallel execution uses isolated
-in-memory Label fixtures; `--bail=1` stops at the first failed test.
+in-memory Label fixtures; `--bail=1` stops at the first failed test. When
+`GITLAB_PROJECT_ID` and `GITLAB_TOKEN_EDITOR` are set, the Labels suite also
+checks the live API and attempts a uniquely named create/update/delete flow.
+Use a dedicated test project; successfully validated creations are removed
+during cleanup.
 
 `GITLAB_RETRY_LIMIT` sets the HTTP retry limit and defaults to `0`.
 
@@ -116,5 +121,4 @@ Use the environment that matches the collection: `project-labels`,
 
 ## Demo video
 
-Video showing the Postman collections and the automation framework running:
-**TODO — paste the video link here**.
+No demo video link is currently available.
