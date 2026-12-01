@@ -60,6 +60,8 @@ jobs:
           GITLAB_README_BLOB_SHA: ${{ vars.GITLAB_README_BLOB_SHA }}
           GITLAB_TOKEN_EDITOR: ${{ secrets.GITLAB_TOKEN_EDITOR }}
         run: bun scripts/tmp/generate-individual-test-reports.ts scripts/tmp/vitest.ct-repositories.config.ts
+      - name: Run Labels checks
+        run: bun scripts/tmp/generate-individual-test-reports.ts scripts/tmp/vitest.ct-labels.config.ts
       - name: Upload Wiki test reports
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
