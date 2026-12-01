@@ -42,6 +42,8 @@ and follow the Labels suite as a reference:
   to review independently.
 - Move shared feature-specific fixtures, API doubles, types, and assertions
   into small modules under `tests/support/`; avoid recreating helpers in specs.
+- For local HTTP tests, reuse `LOOPBACK_HOST` and `LOOPBACK_BASE_URL` from
+  `tests/support/loopback.ts`; do not hardcode `127.0.0.1` or its URL prefix.
 - Preserve existing test case IDs, tags, and behavior. Give each test isolated
   data and clean up resources it creates so serial and parallel runs are safe.
 - Update the feature's package scripts, test/CT configuration, and documentation
@@ -52,6 +54,17 @@ and follow the Labels suite as a reference:
   dependencies, or remaining limitations.
 
 `GITLAB_RETRY_LIMIT` sets the HTTP retry limit and defaults to `0`.
+
+## Environment configuration
+
+`src/core/env.ts` is the single place that loads `.env` (once per process) and
+provides environment values. When adding a variable:
+
+- Add its accessor to the `environment` object in `src/core/env.ts`.
+- Add a blank, non-secret example to `.env.example` and document any default.
+- Read it through `environment.<name>`; do not read `process.env` or call
+  `process.loadEnvFile` in feature code, tests, or CT configuration.
+- Use `setTestRunLogPath()` in the test setup for the injected per-run log path.
 
 Copy `.env.example` to `.env` and supply the Wiki project IDs, an editor token
 with `api` scope, and a separate reader token with `read_api` scope. To run the

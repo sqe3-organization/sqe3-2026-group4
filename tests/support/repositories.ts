@@ -4,7 +4,11 @@ import path from 'node:path';
 import type { Got, Response } from 'got';
 import { expect } from 'vitest';
 import { createGitLabClient } from '@/core/client.ts';
-import { DEFAULT_BASE_URL, resolveGitLabToken } from '@/core/env.ts';
+import {
+  DEFAULT_BASE_URL,
+  environment,
+  resolveGitLabToken,
+} from '@/core/env.ts';
 import { logTestStep } from '@/core/logger.ts';
 import { requestManager } from '@/core/request-manager.ts';
 import { repositoryEndpoints } from '@/domains/repositories/repository.endpoints.ts';
@@ -124,21 +128,27 @@ export class RepositoryContext {
   private branchCreated = false;
 
   constructor() {
-    this.projectId = process.env.GITLAB_PROJECT_ID || '86160682';
+    this.projectId = environment.gitlabProjectId || '86160682';
     this.writeProjectId =
-      process.env.GITLAB_REPOSITORIES_WRITE_PROJECT_ID ||
-      process.env.GITLAB_PROJECT_ID ||
+      environment.gitlabRepositoriesWriteProjectId ||
+      environment.gitlabProjectId ||
       this.projectId;
-    this.ref = process.env.GITLAB_REPOSITORY_REF || 'bee3de554beadc2569fc232da1b807d2f0d47d72';
+    this.ref =
+      environment.gitlabRepositoryRef ||
+      'bee3de554beadc2569fc232da1b807d2f0d47d72';
     this.readmeBlobSha =
-      process.env.GITLAB_README_BLOB_SHA || '38475efa6b4cd07666eacc81bafcb9d9c5b4664a';
-    this.privateProjectId = process.env.GITLAB_PRIVATE_PROJECT_ID || '86430922';
-    this.privateRef = process.env.GITLAB_PRIVATE_REF || 'master';
-    this.missingRef = process.env.GITLAB_MISSING_REF || 'sqe3-missing-ref-nonexistent';
-    this.missingPath = process.env.GITLAB_MISSING_PATH || 'sqe3-absent-path-nonexistent';
+      environment.gitlabReadmeBlobSha ||
+      '38475efa6b4cd07666eacc81bafcb9d9c5b4664a';
+    this.privateProjectId = environment.gitlabPrivateProjectId || '86430922';
+    this.privateRef = environment.gitlabPrivateRef || 'master';
+    this.missingRef =
+      environment.gitlabMissingRef || 'sqe3-missing-ref-nonexistent';
+    this.missingPath =
+      environment.gitlabMissingPath || 'sqe3-absent-path-nonexistent';
     this.missingBlobSha =
-      process.env.GITLAB_MISSING_BLOB_SHA || '0000000000000000000000000000000000000000';
-    this.baseUrl = process.env.GITLAB_BASE_URL || DEFAULT_BASE_URL;
+      environment.gitlabMissingBlobSha ||
+      '0000000000000000000000000000000000000000';
+    this.baseUrl = environment.gitlabBaseUrl || DEFAULT_BASE_URL;
     this.runId = Date.now();
     this.runDirectory = `sqe3-auto-tests/${this.runId}`;
     this.testBranch = `sqe3-auto-tests/${this.runId}`;

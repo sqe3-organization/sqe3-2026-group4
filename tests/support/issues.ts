@@ -3,7 +3,7 @@ import path from 'node:path';
 import type { Got, Response } from 'got';
 import { expect } from 'vitest';
 import { createGitLabClient } from '@/core/client.ts';
-import { DEFAULT_BASE_URL } from '@/core/env.ts';
+import { DEFAULT_BASE_URL, environment } from '@/core/env.ts';
 import { logTestStep } from '@/core/logger.ts';
 import { requestManager } from '@/core/request-manager.ts';
 import { issueEndpoints } from '@/domains/issues/issue.endpoints.ts';
@@ -88,14 +88,16 @@ export class IssueContext {
   private mockServer: GitLabIssuesMockServer | null = null;
 
   constructor() {
-    this.projectId = process.env.GITLAB_PROJECT_ID || '829471';
-    this.baseUrl = process.env.GITLAB_BASE_URL || DEFAULT_BASE_URL;
+    this.projectId = environment.gitlabProjectId || '829471';
+    this.baseUrl = environment.gitlabBaseUrl || DEFAULT_BASE_URL;
     this.runId = Date.now();
     this.rebuildClients();
   }
 
   async init(): Promise<void> {
-    const hasLiveAuth = process.env.GITLAB_TOKEN_REPORTER && !process.env.GITLAB_TOKEN_REPORTER.startsWith('glpat-test-');
+    const hasLiveAuth =
+      environment.gitlabTokenReporter &&
+      !environment.gitlabTokenReporter.startsWith('glpat-test-');
     if (!hasLiveAuth) {
       this.mockServer = new GitLabIssuesMockServer();
       this.baseUrl = await this.mockServer.start();
@@ -105,9 +107,10 @@ export class IssueContext {
   }
 
   private rebuildClients(): void {
-    const tokenReporter = process.env.GITLAB_TOKEN_REPORTER || 'glpat-test-reporter-token';
-    const tokenOwner = process.env.GITLAB_TOKEN_OWNER || 'glpat-test-owner-token';
-    const tokenGuest = process.env.GITLAB_TOKEN_GUEST || 'glpat-test-guest-token';
+    const tokenReporter =
+      environment.gitlabTokenReporter || 'glpat-test-reporter-token';
+    const tokenOwner = environment.gitlabTokenOwner || 'glpat-test-owner-token';
+    const tokenGuest = environment.gitlabTokenGuest || 'glpat-test-guest-token';
 
     this.reporterClient = createGitLabClient({ baseUrl: this.baseUrl, token: tokenReporter });
     this.ownerClient = createGitLabClient({ baseUrl: this.baseUrl, token: tokenOwner });
