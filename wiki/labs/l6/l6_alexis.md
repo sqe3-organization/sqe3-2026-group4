@@ -18,6 +18,9 @@ Labels domain and the real request path without requiring GitLab credentials.
 After adding the Labels and loopback tests, aggregate coverage changed from
 69.56% to 85.22% statements, from 50.51% to 71.28% branches, from 61.29% to
 88.88% functions and from 68.91% to 85.09% lines.
+After adding the credential-gated live check, the same aggregate figures were
+confirmed with 71/71 tests passing using
+`bun run test:labels:coverage --reporter=default`.
 
 Run the metrics with:
 
@@ -41,7 +44,7 @@ error envelopes.
 
 Schema validation is now enforced in:
 
-- the 22 Labels integration cases;
+- the 23 Labels integration cases;
 - dynamic create and update datasets;
 - the loopback HTTP end-to-end test;
 - the Label unit tests.
@@ -121,8 +124,10 @@ Remaining improvements are:
 - add OpenAPI-to-Zod drift checks only as a review step until the
   organizational schema source is stable.
 
-The Labels CT configuration is now wired to the continuous-testing workflow,
-but credentials and live project data are deliberately not committed.
+The Labels CT configuration is wired to the continuous-testing workflow.
+GitHub Actions does not provide the live Labels credentials or project variables,
+so the credential-gated live case is skipped there; the contract and unit tests
+still run in their respective CT and CI workflows.
 
 ## Credentials validation
 
@@ -131,6 +136,8 @@ Labels collection. The authenticated identity could read the public project,
 but the supplied credential received HTTP 403 on label creation. The live test
 therefore verifies read access and schema validation unconditionally and
 reports 403 as an environment/permission condition when mutation is attempted.
-No label was created or left behind. Full live create/read/update/delete
-execution requires a dedicated project where the editor credential has at least
-Maintainer access.
+No label was created or left behind during this validation. If the test
+credential can write, the case creates a uniquely named label, reads and updates
+it, and deletes it in `finally`. Full live create/read/update/delete execution
+requires a dedicated project where the editor credential has label write
+permission.
