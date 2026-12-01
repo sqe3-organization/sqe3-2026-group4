@@ -16,10 +16,10 @@ No token or private project identifier is committed.
 
 ## Activity 2 — Shared framework patterns
 
-The repository tests use the common client and domain schemas while the shared
-Singleton `RequestManager` is exercised directly by the Wiki, Issues and Labels
-modules. This keeps the repository module read-only and avoids adding mutation
-state to a feature that only reads trees and blobs.
+At the time of this Lab 4 report, the repository tests were read-only and used
+the shared Got client directly. The later Lab 5 implementation routes
+Repositories requests through the Singleton `RequestManager` and adds
+branch-isolated file CRUD with teardown; see [Maddock's Lab 5 report](../l5/l5_maddock.md).
 
 ## Activity 3 — Logging and reports
 

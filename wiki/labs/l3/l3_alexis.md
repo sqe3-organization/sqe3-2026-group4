@@ -197,9 +197,14 @@ required for the local contract job.
 It verifies a `200` response, the JSON media type and an empty array. This is a
 safe first request because it does not depend on a previously created label.
 
-The implementation is in [`labels.spec.ts`](../../../tests/integration/labels.spec.ts).
-The `LabelApiDouble` is deliberately local and deterministic; it models the
-HTTP status/body contract so the assertions can run without a GitLab token.
+The original implementation was in one `labels.spec.ts` file. It has since
+been split into [read](../../../tests/integration/labels/labels-read.spec.ts),
+[create](../../../tests/integration/labels/labels-create.spec.ts),
+[update](../../../tests/integration/labels/labels-update.spec.ts),
+[lifecycle](../../../tests/integration/labels/labels-lifecycle.spec.ts) and
+[live](../../../tests/integration/labels/labels-live.spec.ts) specs. The
+contract specs use a deterministic `LabelApiDouble`; the live spec exercises
+the shared request manager against GitLab when credentials are configured.
 
 ### 5.2 Assertions and schemas
 
@@ -222,9 +227,8 @@ successful create operations are registered in `createdIds`. `afterEach`
 deletes only those IDs and accepts `204` or already-absent `404`, reproducing
 the collection's cleanup rule without touching unrelated data.
 
-The same lifecycle can be used by a live adapter later: create resources,
-register the returned IDs immediately, run assertions, then clean up in a
-`finally`/teardown boundary even when an assertion fails.
+Lab 6 adds a credential-gated live test with `finally` cleanup for resources
+created during a successful live write flow.
 
 ---
 
@@ -236,23 +240,23 @@ register the returned IDs immediately, run assertions, then clean up in a
 
 | Postman LLTC | TypeScript check | Main verification |
 | --- | --- | --- |
-| `TC_LABEL_POST_001` | `labels.spec.ts` | Create, schema, field values and retrieval. |
-| `TC_LABEL_POST_002` | `labels.spec.ts` | Missing name returns validation response. |
-| `TC_LABEL_POST_003` | `labels.spec.ts` | Missing color returns validation response. |
-| `TC_LABEL_POST_004` | `labels.spec.ts` | Invalid token returns `401`; no resource is created. |
-| `TC_LABEL_POST_005` | `labels.spec.ts` | `priority=0` and `archived=true` persist. |
-| `TC_LABEL_GET_001` | `labels.spec.ts` | Search and `per_page=1` behavior. |
-| `TC_LABEL_GET_002` | `labels.spec.ts` | Encoded title retrieves the same ID. |
-| `TC_LABEL_GET_003` | `labels.spec.ts` | Nonexistent label returns `404`. |
-| `TC_LABEL_GET_004` | `labels.spec.ts` | Archived filter excludes active labels. |
-| `TC_LABEL_PUT_001` | `labels.spec.ts` | Color and description update. |
-| `TC_LABEL_PUT_002` | `labels.spec.ts` | Rename and retrieve by new title. |
-| `TC_LABEL_PUT_003` | `labels.spec.ts` | Empty update is rejected; original state remains. |
-| `TC_LABEL_PUT_004` | `labels.spec.ts` | Negative priority is rejected without partial mutation. |
-| `TC_LABEL_PUT_005` | `labels.spec.ts` | Reader token cannot mutate the label. |
-| `TC_LABEL_DELETE_001` | `labels.spec.ts` | `204` delete followed by `404` retrieval. |
-| `TC_LABEL_DELETE_002` | `labels.spec.ts` | Nonexistent deletion returns `404`. |
-| `TC_LABEL_E2E_001` | `labels.spec.ts` | Complete create-read-update-filter-delete lifecycle. |
+| `TC_LABEL_POST_001` | `labels-create.spec.ts` | Create, schema, field values and retrieval. |
+| `TC_LABEL_POST_002` | `labels-create.spec.ts` | Missing name returns validation response. |
+| `TC_LABEL_POST_003` | `labels-create.spec.ts` | Missing color returns validation response. |
+| `TC_LABEL_POST_004` | `labels-create.spec.ts` | Invalid token returns `401`; no resource is created. |
+| `TC_LABEL_POST_005` | `labels-create.spec.ts` | `priority=0` and `archived=true` persist. |
+| `TC_LABEL_GET_001` | `labels-read.spec.ts` | Search and `per_page=1` behavior. |
+| `TC_LABEL_GET_002` | `labels-read.spec.ts` | Encoded title retrieves the same ID. |
+| `TC_LABEL_GET_003` | `labels-read.spec.ts` | Nonexistent label returns `404`. |
+| `TC_LABEL_GET_004` | `labels-read.spec.ts` | Archived filter excludes active labels. |
+| `TC_LABEL_PUT_001` | `labels-update.spec.ts` | Color and description update. |
+| `TC_LABEL_PUT_002` | `labels-update.spec.ts` | Rename and retrieve by new title. |
+| `TC_LABEL_PUT_003` | `labels-update.spec.ts` | Empty update is rejected; original state remains. |
+| `TC_LABEL_PUT_004` | `labels-update.spec.ts` | Negative priority is rejected without partial mutation. |
+| `TC_LABEL_PUT_005` | `labels-update.spec.ts` | Reader token cannot mutate the label. |
+| `TC_LABEL_DELETE_001` | `labels-lifecycle.spec.ts` | `204` delete followed by `404` retrieval. |
+| `TC_LABEL_DELETE_002` | `labels-lifecycle.spec.ts` | Nonexistent deletion returns `404`. |
+| `TC_LABEL_E2E_001` | `labels-lifecycle.spec.ts` | Complete create-read-update-filter-delete lifecycle. |
 
 The additional `TC_LABEL_GET_000` is the no-preconditioned first request from
 Activity 5; it is not counted as one of the 17 Lab 2 LLTCs.
@@ -263,19 +267,20 @@ Activity 5; it is not counted as one of the 17 Lab 2 LLTCs.
   client with Vitest.
 - **Zod + TypeScript:** Zod validates external JSON at runtime while TypeScript
   describes the code at compile time.
-- **Form encoding:** the live adapter must send `form` fields for create and
-  update, not JSON, and must URL-encode label titles in path parameters.
+- **Live request serialization:** the Postman collection sends form fields.
+  The current Got live test sends JSON; its supplied credentials only have
+  read permission, so GitLab write-side serialization still needs validation
+  with an authorized test project.
 - **Node/Bun:** type checking and scripts follow the versions declared in
   `package.json` and `.node-version`; the recorded local command should name
   the actual runtime used.
 
 ### 6.3 Validation and evidence
 
-The local suite is intentionally independent of GitLab. Its result is evidence
-for the response assertions, schemas, lifecycle and cleanup logic. It is not
-evidence that GitLab accepted a request. A live validation must additionally
-run the Postman collection or a live Got adapter with a dedicated project,
-manager token and read-only token, and must attach the sanitized Newman report.
+The contract suite is independent of GitLab. Its results validate response
+assertions and schemas, but do not establish that GitLab accepted a request.
+The current live spec uses the shared Got request manager and needs a dedicated
+project plus an editor token to verify successful writes.
 
 Recorded local validation on **November 15, 2026**:
 
@@ -286,13 +291,9 @@ Recorded local validation on **November 15, 2026**:
 | Live GitLab/Newman run | Not run: no project ID or token is stored in the repository. |
 | Bun typecheck | Not run in this environment because Bun is not installed; the repository still declares `bun check --no-script` as the project command. |
 
-The local Vitest run used a single thread to accommodate the Windows sandbox:
-
-```text
-vitest run --pool=threads --no-file-parallelism tests/integration/labels.spec.ts
-Test Files  1 passed (1)
-Tests       18 passed (18)
-```
+The November 15 run recorded above used the pre-split single-file suite. The
+current serial command is `bun run test:labels:serial`; its result includes
+the four focused spec files.
 
 ## Sources
 
