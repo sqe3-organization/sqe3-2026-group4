@@ -8,7 +8,7 @@ import { logTestStep } from '@/core/logger.ts';
 import { requestManager } from '@/core/request-manager.ts';
 import { issueEndpoints } from '@/domains/issues/issue.endpoints.ts';
 import { IssueSchema, IssueListSchema, type Issue } from '@/domains/issues/issue.schema.ts';
-import { GitLabIssuesMockServer } from './issues-server.ts';
+import { GitLabIssuesMockServer } from '@tests/support/issues-server.ts';
 
 export interface DynamicJsonCase {
   case_id: string;

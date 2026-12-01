@@ -8,9 +8,9 @@ import {
   resolveGitLabRetryLimit,
   resolveGitLabToken,
   type GitLabClientConfig,
-} from './env.ts';
+} from '@/core/env.ts';
 
-export type { GitLabClientConfig } from './env.ts';
+export type { GitLabClientConfig } from '@/core/env.ts';
 
 function createHeaders(
   token: string,
