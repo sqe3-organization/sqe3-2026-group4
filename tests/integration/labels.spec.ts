@@ -19,6 +19,8 @@ import {
   assertSoftly,
   throwSoftAssertionFailures,
 } from '@/core/soft-assertions.ts';
+import { createGitLabClient } from '@/core/client.ts';
+import { labelEndpoints } from '@/domains/labels/label.endpoints.ts';
 
 type Token = 'manager' | 'reader' | 'invalid';
 type LabelInput = {
@@ -437,5 +439,91 @@ describe(
 
     throwSoftAssertionFailures(failures);
   });
+
+  it.skipIf(
+    !process.env.GITLAB_PROJECT_ID ||
+      !process.env.GITLAB_TOKEN_EDITOR ||
+      process.env.GITLAB_TOKEN_EDITOR.startsWith('glpat-test-'),
+  )(
+    'TC_LABEL_L6_LIVE_001: validates live Labels access and write permissions',
+    async () => {
+      const projectId = process.env.GITLAB_PROJECT_ID!;
+      const client = createGitLabClient({
+        baseUrl: process.env.GITLAB_BASE_URL,
+        token: process.env.GITLAB_TOKEN_EDITOR,
+      });
+      const name = `sqe3-live-label-${randomUUID()}`;
+      const updatedName = `${name}-updated`;
+      let labelId: number | undefined;
+
+      try {
+        const listed = await requestManager.request<unknown[]>(
+          'GET',
+          labelEndpoints.labels(projectId),
+          {
+            client,
+            testCase: 'TC_LABEL_L6_LIVE_001_LIST',
+          },
+        );
+        expect(listed.statusCode).toBe(200);
+        LabelListSchema.parse(listed.body);
+
+        const created = await requestManager.request<unknown>(
+          'POST',
+          labelEndpoints.labels(projectId),
+          {
+            client,
+            testCase: 'TC_LABEL_L6_LIVE_001_CREATE',
+            json: { name, color: '#FFAA00', description: 'Live Lab 6 label' },
+          },
+        );
+        expect([201, 403]).toContain(created.statusCode);
+        if (created.statusCode === 403) {
+          logTestStep(
+            'TC_LABEL_L6_LIVE_001',
+            'Live read passed; write permission is absent (GitLab 403)',
+          );
+          return;
+        }
+        const label = LabelSchema.parse(created.body);
+        labelId = label.id;
+
+        const read = await requestManager.request<unknown>(
+          'GET',
+          labelEndpoints.label(projectId, labelId),
+          {
+            client,
+            testCase: 'TC_LABEL_L6_LIVE_001_READ',
+          },
+        );
+        expect(read.statusCode).toBe(200);
+        expect(LabelSchema.parse(read.body).name).toBe(name);
+
+        const updated = await requestManager.request<unknown>(
+          'PUT',
+          labelEndpoints.label(projectId, labelId),
+          {
+            client,
+            testCase: 'TC_LABEL_L6_LIVE_001_UPDATE',
+            json: { new_name: updatedName, description: 'Updated Live Lab 6 label' },
+          },
+        );
+        expect(updated.statusCode).toBe(200);
+        expect(LabelSchema.parse(updated.body).name).toBe(updatedName);
+      } finally {
+        if (labelId !== undefined) {
+          await requestManager.request(
+            'DELETE',
+            labelEndpoints.label(projectId, labelId),
+            {
+              client,
+              responseType: 'text',
+              testCase: 'TC_LABEL_L6_LIVE_001_DELETE',
+            },
+          );
+        }
+      }
+    },
+  );
   },
 );
