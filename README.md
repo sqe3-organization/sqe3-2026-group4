@@ -54,6 +54,9 @@ and follow the Labels suite as a reference:
   dependencies, or remaining limitations.
 
 `GITLAB_RETRY_LIMIT` sets the HTTP retry limit and defaults to `0`.
+Environment values are loaded from `.env` once and centralized in
+`src/core/env.ts`. Use its `environment` configuration instead of reading
+`process.env` directly in application and test-support code.
 
 Copy `.env.example` to `.env` and supply the Wiki project IDs, an editor token
 with `api` scope, and a separate reader token with `read_api` scope. To run the

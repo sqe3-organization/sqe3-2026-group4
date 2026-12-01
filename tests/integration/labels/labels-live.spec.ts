@@ -3,13 +3,14 @@ import { describe, expect, it } from 'vitest';
 import { createGitLabClient } from '@/core/client.ts';
 import { logTestStep } from '@/core/logger.ts';
 import { requestManager } from '@/core/request-manager.ts';
+import { environment } from '@/core/env.ts';
 import { labelEndpoints } from '@/domains/labels/label.endpoints.ts';
 import { LabelListSchema, LabelSchema } from '@/domains/labels/label.schema.ts';
 
 const hasLiveCredentials =
-  Boolean(process.env.GITLAB_PROJECT_ID) &&
-  Boolean(process.env.GITLAB_TOKEN_EDITOR) &&
-  !process.env.GITLAB_TOKEN_EDITOR?.startsWith('glpat-test-');
+  Boolean(environment.gitlabProjectId) &&
+  Boolean(environment.gitlabTokenEditor) &&
+  !environment.gitlabTokenEditor?.startsWith('glpat-test-');
 
 describe(
   'GitLab REST API v4 - Project labels (live)',
@@ -18,10 +19,10 @@ describe(
     it.skipIf(!hasLiveCredentials)(
       'TC_LABEL_L6_LIVE_001: validates live Labels access and write permissions',
       async ({ skip }) => {
-        const projectId = process.env.GITLAB_PROJECT_ID!;
+        const projectId = environment.gitlabProjectId!;
         const client = createGitLabClient({
-          baseUrl: process.env.GITLAB_BASE_URL,
-          token: process.env.GITLAB_TOKEN_EDITOR,
+          baseUrl: environment.gitlabBaseUrl,
+          token: environment.gitlabTokenEditor,
         });
         const name = `sqe3-live-label-${randomUUID()}`;
         const updatedName = `${name}-updated`;

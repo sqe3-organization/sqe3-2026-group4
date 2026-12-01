@@ -1,11 +1,12 @@
 import { appendFileSync, mkdirSync, mkdtempSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import pino, { type Logger } from 'pino';
+import { environment } from './env.ts';
 
 export const LOG_FILE_NAME = 'execution.jsonl';
 
 export function createRunLogPath(): string {
-  const root = resolve(process.env.LOG_OUTPUT_DIR || 'logs');
+  const root = resolve(environment.logOutputDir || 'logs');
   mkdirSync(root, { recursive: true });
   const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
   const directory = mkdtempSync(join(root, `run-${timestamp}-`));
@@ -16,11 +17,11 @@ let activeLog: { path: string; logger: Logger } | undefined;
 
 function getLogger(): Logger {
   const logPath =
-    process.env.SQE3_RUN_LOG_PATH || activeLog?.path || createRunLogPath();
+    environment.testRunLogPath || activeLog?.path || createRunLogPath();
   if (activeLog?.path === logPath) return activeLog.logger;
   const logger = pino(
     {
-      level: process.env.LOG_LEVEL || 'info',
+      level: environment.logLevel || 'info',
       base: { framework: 'SQE3-GitLab-API' },
       timestamp: pino.stdTimeFunctions.isoTime,
     },

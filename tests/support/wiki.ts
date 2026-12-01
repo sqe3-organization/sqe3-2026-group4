@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { Got, OptionsInit, Response } from 'got';
 import { expect, test as base } from 'vitest';
 import { createGitLabClient } from '@/core/client.ts';
+import { environment } from '@/core/env.ts';
 import { requestManager } from '@/core/request-manager.ts';
 import { wikiEndpoints } from '@/domains/wiki/wiki.endpoints.ts';
 import {
@@ -64,13 +65,13 @@ class WikiSession {
   constructor(caseId: string) {
     this.caseId = caseId;
     this.project = projectId(
-      process.env.GITLAB_WIKI_PROJECT_ID ?? process.env.GITLAB_PROJECT_ID,
+      environment.gitlabWikiProjectId ?? environment.gitlabProjectId,
       'GITLAB_WIKI_PROJECT_ID',
     );
     this.editorToken = required(
-      process.env.GITLAB_TOKEN_EDITOR ??
-        process.env.GITLAB_TOKEN ??
-        process.env.GLAB_TOKEN,
+      environment.gitlabTokenEditor ??
+        environment.gitlabToken ??
+        environment.glabToken,
       'GITLAB_TOKEN_EDITOR',
     );
     this.editor = this.client(this.editorToken);
@@ -94,7 +95,7 @@ class WikiSession {
 
   private requireReaderToken(): string {
     const token = required(
-      process.env.GITLAB_TOKEN_READER,
+      environment.gitlabTokenReader,
       'GITLAB_TOKEN_READER',
     );
 
@@ -158,7 +159,7 @@ class WikiSession {
 
   emptyRoot(): string {
     const emptyProject = projectId(
-      process.env.GITLAB_WIKI_EMPTY_PROJECT_ID,
+      environment.gitlabWikiEmptyProjectId,
       'GITLAB_WIKI_EMPTY_PROJECT_ID',
     );
 
