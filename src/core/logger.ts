@@ -1,7 +1,7 @@
 import { appendFileSync, mkdirSync, mkdtempSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import pino, { type Logger } from 'pino';
-import { environment } from './env.ts';
+import { environment } from '@/core/env.ts';
 
 export const LOG_FILE_NAME = 'execution.jsonl';
 
