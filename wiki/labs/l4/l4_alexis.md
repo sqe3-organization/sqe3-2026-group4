@@ -70,15 +70,9 @@ with Zod, executed by the suite and cleaned up after each case.
 
 ## Activity 5 — Written tests, layers and validation
 
-The 18 existing Project labels contract checks were preserved. Three additional
-checks cover the Singleton and the validated dynamic create/update datasets,
-for a total of 21 tests in the Labels file.
-
-```text
-npm exec vitest -- run tests/integration/labels.spec.ts --pool=threads --maxWorkers=1
-Test Files  1 passed
-Tests       21 passed
-```
+The historical Lab 4 suite had 21 contract tests. Its single spec has since
+been split into read, mutation, lifecycle and live files. Run the current
+integration suite with `bun run test:labels:serial`.
 
 This result is local contract evidence, not a live GitLab execution result. A
 live run still requires a dedicated project, manager token and reader token.

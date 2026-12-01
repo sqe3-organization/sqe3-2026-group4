@@ -29,7 +29,8 @@ in-memory Label fixtures; `--bail=1` stops at the first failed test. When
 `GITLAB_PROJECT_ID` and `GITLAB_TOKEN_EDITOR` are set, the Labels suite also
 checks the live API and attempts a uniquely named create/update/delete flow.
 Use a dedicated test project; successfully validated creations are removed
-during cleanup.
+during cleanup. Contract cases are split by read, create, update, lifecycle and
+live behavior under `tests/integration/labels/`.
 
 `GITLAB_RETRY_LIMIT` sets the HTTP retry limit and defaults to `0`.
 
