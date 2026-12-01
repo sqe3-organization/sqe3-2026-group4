@@ -70,8 +70,9 @@ provides environment values. When adding a variable:
 
 Use `@/` for source files, `@tests/` for test modules, and `@scripts/` for
 scripts instead of relative paths. These aliases are configured in
-`tsconfig.json` and `vitest.config.ts`. Keep relative imports in Vitest
-configuration bootstrap files, which are loaded before Vitest's aliases apply.
+`tsconfig.json` and `vitest.config.ts`. Use the `node:` prefix for Node.js
+built-in module imports. Keep relative imports in Vitest configuration
+bootstrap files, which are loaded before Vitest's aliases apply.
 AI coding agents should follow [AGENTS.md](AGENTS.md).
 
 Copy `.env.example` to `.env` and supply the Wiki project IDs, an editor token
