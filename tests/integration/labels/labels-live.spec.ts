@@ -17,7 +17,7 @@ describe(
   () => {
     it.skipIf(!hasLiveCredentials)(
       'TC_LABEL_L6_LIVE_001: validates live Labels access and write permissions',
-      async () => {
+      async ({ skip }) => {
         const projectId = process.env.GITLAB_PROJECT_ID!;
         const client = createGitLabClient({
           baseUrl: process.env.GITLAB_BASE_URL,
@@ -55,7 +55,7 @@ describe(
               'TC_LABEL_L6_LIVE_001',
               'Live read passed; write permission is absent (GitLab 403)',
             );
-            return;
+            skip('The live token can read labels but cannot create them');
           }
 
           labelId = LabelSchema.pick({ id: true }).parse(created.body).id;

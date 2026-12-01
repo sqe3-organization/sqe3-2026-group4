@@ -18,9 +18,11 @@ Labels domain and the real request path without requiring GitLab credentials.
 After adding the Labels and loopback tests, aggregate coverage changed from
 69.56% to 85.22% statements, from 50.51% to 71.28% branches, from 61.29% to
 88.88% functions and from 68.91% to 85.09% lines.
-After adding the credential-gated live check, the same aggregate figures were
-confirmed with 71/71 tests passing using
-`bun run test:labels:coverage --reporter=default`.
+The Labels coverage command enforces minimums of 80% statements, 65% branches,
+85% functions and 80% lines. A run that falls below any threshold fails.
+The latest run passed all four thresholds: 70 tests passed and the live write
+case was skipped after GitLab returned 403; coverage was 85.22% statements,
+71.28% branches, 88.88% functions and 85.09% lines.
 
 The code-coverage percentage measures executed source statements and branches;
 it does not indicate how much of the API contract is covered. The feature-level
@@ -33,12 +35,12 @@ matrix below tracks request and response behavior separately:
 | PUT resource | `TC_LABEL_PUT_001`–`005` | 200, 400, 403 | Updated label; validation and authorization error envelopes |
 | DELETE resource | `TC_LABEL_DELETE_001`–`002` | 204, 404 | Empty successful response or error envelope |
 | Multi-endpoint flow | `TC_LABEL_E2E_001` | 200, 204 | Create, retrieve, update, filter, delete and verify absence |
-| Live GitLab flow | `TC_LABEL_L6_LIVE_001` | 200, 201 or 403 | Validates live list; continues create/read/update/delete if write access is granted |
+| Live GitLab flow | `TC_LABEL_L6_LIVE_001` | 200, 201 or 403 | Validates live list; continues create/read/update/delete if write access is granted; reports skipped on 403 |
 
 Error responses are checked against `LabelErrorSchema`; successful resource
-responses use `LabelSchema` or `LabelListSchema`. The live write case accepts
-403 to record a read-only credential limitation, so that result is not evidence
-of a completed live mutation flow.
+responses use `LabelSchema` or `LabelListSchema`. If GitLab returns 403 for
+creation, the test is reported as skipped after validating live read access;
+this is not counted as a completed live mutation flow.
 
 Run the metrics with:
 
@@ -152,10 +154,9 @@ still run in their respective CT and CI workflows.
 A live read check against GitLab project `86160682` passed and returned a valid
 Labels collection. The authenticated identity could read the public project,
 but the supplied credential received HTTP 403 on label creation. The live test
-therefore verifies read access and schema validation unconditionally and
-reports 403 as an environment/permission condition when mutation is attempted.
-No label was created or left behind during this validation. If the test
-credential can write, the case creates a uniquely named label, reads and updates
-it, and deletes it in `finally`. Full live create/read/update/delete execution
-requires a dedicated project where the editor credential has label write
-permission.
+therefore verifies read access and schema validation, then marks the live
+mutation flow as skipped instead of passing it as a complete E2E run. No label
+was created or left behind during this validation. If the test credential can
+write, the case creates a uniquely named label, reads and updates it, and
+deletes it in `finally`. Full live create/read/update/delete execution requires
+a dedicated project where the editor credential has label write permission.
