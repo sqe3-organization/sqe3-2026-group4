@@ -72,6 +72,7 @@ Use `@/` for source files, `@tests/` for test modules, and `@scripts/` for
 scripts instead of relative paths. These aliases are configured in
 `tsconfig.json` and `vitest.config.ts`. Keep relative imports in Vitest
 configuration bootstrap files, which are loaded before Vitest's aliases apply.
+AI coding agents should follow [AGENTS.md](AGENTS.md).
 
 Copy `.env.example` to `.env` and supply the Wiki project IDs, an editor token
 with `api` scope, and a separate reader token with `read_api` scope. To run the
