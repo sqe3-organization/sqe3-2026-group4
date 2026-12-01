@@ -42,6 +42,8 @@ and follow the Labels suite as a reference:
   to review independently.
 - Move shared feature-specific fixtures, API doubles, types, and assertions
   into small modules under `tests/support/`; avoid recreating helpers in specs.
+- For local HTTP tests, reuse `LOOPBACK_HOST` and `LOOPBACK_BASE_URL` from
+  `tests/support/loopback.ts`; do not hardcode `127.0.0.1` or its URL prefix.
 - Preserve existing test case IDs, tags, and behavior. Give each test isolated
   data and clean up resources it creates so serial and parallel runs are safe.
 - Update the feature's package scripts, test/CT configuration, and documentation
