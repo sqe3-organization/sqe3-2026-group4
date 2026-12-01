@@ -21,6 +21,11 @@ Run `bun run lint` before opening a pull request. It checks the code with Oxlint
 Tests use Vitest on Node.js (version in `.nvmrc`): `bun run test`.
 Use `bun run test:ui` to open the Vitest UI.
 
+Lab 6 Labels commands: `bun run test:labels:serial`,
+`bun run test:labels:parallel`, `bun run test:labels:bail`, and
+`bun run test:labels:coverage`. Parallel execution uses isolated
+in-memory Label fixtures; `--bail=1` stops at the first failed test.
+
 `GITLAB_RETRY_LIMIT` sets the HTTP retry limit and defaults to `0`.
 
 Copy `.env.example` to `.env` and supply the Wiki project IDs, an editor token

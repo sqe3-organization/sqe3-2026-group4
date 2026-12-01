@@ -15,6 +15,10 @@ import {
 import { logTestStep } from '@/core/logger.ts';
 import { RequestManager, requestManager } from '@/core/request-manager.ts';
 import { labelsDatasets } from '@tests/support/labels-datasets.ts';
+import {
+  assertSoftly,
+  throwSoftAssertionFailures,
+} from '@/core/soft-assertions.ts';
 
 type Token = 'manager' | 'reader' | 'invalid';
 type LabelInput = {
@@ -417,6 +421,21 @@ describe(
         description: variant.description,
       });
     }
+  });
+
+  it('TC_LABEL_L6_001: collects soft assertions across the response contract', () => {
+    const label = createLabel();
+    const response = api.get(label.id);
+    const parsed = LabelSchema.parse(response.body);
+
+    const failures = assertSoftly([
+      () => expect(response.statusCode).toBe(200),
+      () => expect(parsed.id).toBe(label.id),
+      () => expect(parsed.name).toBe(label.name),
+      () => expect(parsed.archived).toBe(false),
+    ]);
+
+    throwSoftAssertionFailures(failures);
   });
   },
 );
