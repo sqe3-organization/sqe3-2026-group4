@@ -123,3 +123,14 @@ Remaining improvements are:
 
 The Labels CT configuration is now wired to the continuous-testing workflow,
 but credentials and live project data are deliberately not committed.
+
+## Credentials validation
+
+A live read check against GitLab project `86160682` passed and returned a valid
+Labels collection. The authenticated identity could read the public project,
+but the supplied credential received HTTP 403 on label creation. The live test
+therefore verifies read access and schema validation unconditionally and
+reports 403 as an environment/permission condition when mutation is attempted.
+No label was created or left behind. Full live create/read/update/delete
+execution requires a dedicated project where the editor credential has at least
+Maintainer access.
