@@ -54,9 +54,17 @@ and follow the Labels suite as a reference:
   dependencies, or remaining limitations.
 
 `GITLAB_RETRY_LIMIT` sets the HTTP retry limit and defaults to `0`.
-Environment values are loaded from `.env` once and centralized in
-`src/core/env.ts`. Use its `environment` configuration instead of reading
-`process.env` directly in application and test-support code.
+
+## Environment configuration
+
+`src/core/env.ts` is the single place that loads `.env` (once per process) and
+provides environment values. When adding a variable:
+
+- Add its accessor to the `environment` object in `src/core/env.ts`.
+- Add a blank, non-secret example to `.env.example` and document any default.
+- Read it through `environment.<name>`; do not read `process.env` or call
+  `process.loadEnvFile` in feature code, tests, or CT configuration.
+- Use `setTestRunLogPath()` in the test setup for the injected per-run log path.
 
 Copy `.env.example` to `.env` and supply the Wiki project IDs, an editor token
 with `api` scope, and a separate reader token with `read_api` scope. To run the
