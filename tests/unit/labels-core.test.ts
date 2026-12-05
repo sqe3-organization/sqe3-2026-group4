@@ -13,6 +13,7 @@ import {
 } from '@/core/soft-assertions.ts';
 import { createGitLabClient } from '@/core/client.ts';
 import { RequestManager } from '@/core/request-manager.ts';
+import { LOOPBACK_BASE_URL, LOOPBACK_HOST } from '@tests/support/loopback.ts';
 
 describe('Labels domain: routes and response schemas', () => {
   it('builds collection and resource endpoints', () => {
@@ -89,12 +90,14 @@ describe('Labels API end-to-end loopback', () => {
       );
     });
 
-    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    await new Promise<void>((resolve) =>
+      server.listen(0, LOOPBACK_HOST, resolve),
+    );
     const address = server.address() as AddressInfo;
 
     try {
       const client = createGitLabClient({
-        baseUrl: `http://127.0.0.1:${address.port}/api/v4/`,
+        baseUrl: `${LOOPBACK_BASE_URL}:${address.port}/api/v4/`,
         token: 'loopback-placeholder',
       });
       const response = await RequestManager.getInstance().request<unknown[]>(
