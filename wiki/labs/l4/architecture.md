@@ -42,10 +42,12 @@ flowchart TD
 | Core | `src/core/` configures Got, sends requests through the shared `RequestManager`, records Pino events and summarizes the execution log. |
 
 Wiki, Issues and Repositories dispatch HTTP requests through the shared
-`RequestManager`. Labels has a deterministic in-memory contract suite and a
-live API check; both use the Labels domain routes and response schemas. The
-live Labels lifecycle uses a unique label name and removes successfully
-validated creations during teardown.
+`RequestManager`. Labels is dual-mode: with `GITLAB_LABELS_PROJECT_ID` and
+`GITLAB_TOKEN_EDITOR` it dispatches every case through the shared
+`RequestManager` to GitLab, and without them it uses a deterministic in-memory
+double. Both modes use the Labels domain routes and response schemas. Live
+labels use unique UUID-prefixed names and remove every created label during
+teardown.
 
 ## Folder structure
 

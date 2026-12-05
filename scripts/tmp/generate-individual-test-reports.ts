@@ -1,5 +1,5 @@
-import { generateTestReports } from '../generate-test-reports.ts';
-import { environment } from '../../src/core/env.ts';
+import { generateTestReports } from '@scripts/generate-test-reports.ts';
+import { environment } from '@/core/env.ts';
 
 const config =
   process.argv[2] ??

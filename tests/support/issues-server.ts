@@ -1,7 +1,10 @@
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import type { Issue } from '@/domains/issues/issue.schema.ts';
-import { LOOPBACK_BASE_URL, LOOPBACK_HOST } from './loopback.ts';
+import {
+  LOOPBACK_BASE_URL,
+  LOOPBACK_HOST,
+} from '@tests/support/loopback.ts';
 
 export class GitLabIssuesMockServer {
   private server: http.Server | null = null;

@@ -6,7 +6,7 @@ import {
   loadCsvEdgeCases,
   expectValidIssue,
   expectValidIssueList,
-} from '../support/issues.ts';
+} from '@tests/support/issues.ts';
 import { type Issue } from '@/domains/issues/issue.schema.ts';
 import { logTestStep } from '@/core/logger.ts';
 

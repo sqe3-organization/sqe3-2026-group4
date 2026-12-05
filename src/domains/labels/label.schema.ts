@@ -29,4 +29,3 @@ export const LabelErrorSchema = z.object({
 });
 
 export type Label = z.infer<typeof LabelSchema>;
-export type LabelError = z.infer<typeof LabelErrorSchema>;

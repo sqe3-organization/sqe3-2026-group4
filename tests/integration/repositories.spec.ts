@@ -12,12 +12,12 @@ import {
   expectValidTree,
   gitBlobSha,
   loadRepositoryCsvCases,
-  loadRepositoryJsonDatasets
-} from '../support/repositories.ts';
+  loadRepositoryJsonDatasets,
+} from '@tests/support/repositories.ts';
 
 describe(
   'GitLab REST API v4 - Repositories LLTC',
-  { tags: ['repositories'] },
+  { tags: ['repositories'], timeout: 30_000 },
   () => {
     let ctx: RepositoryContext;
     const dynamicDatasets = loadRepositoryJsonDatasets();
@@ -43,16 +43,21 @@ describe(
         'TC_REPO_SMOKE_001: @smoke Should verify service health via GET /version using RequestManager',
         { tags: ['smoke', 'functional', 'repositories'] },
         async () => {
-          const response = await requestManager.request<{ version: string; revision: string }>(
-            'GET',
-            'version',
-            { client: ctx.editorClient, testCase: 'TC_REPO_SMOKE_001' }
-          );
+          const response = await requestManager.request<{
+            version: string;
+            revision: string;
+          }>('GET', 'version', {
+            client: ctx.editorClient,
+            testCase: 'TC_REPO_SMOKE_001',
+          });
 
           expect(response.statusCode).toBe(200);
           expect(response.body.version).toBeDefined();
-          logTestStep('TC_REPO_SMOKE_001', `Service health verified: version=${response.body.version}`);
-        }
+          logTestStep(
+            'TC_REPO_SMOKE_001',
+            `Service health verified: version=${response.body.version}`,
+          );
+        },
       );
 
       it(
@@ -70,16 +75,16 @@ describe(
           const concurrentInstances = await Promise.all([
             RequestManager.getInstance(),
             RequestManager.getInstance(),
-            RequestManager.getInstance()
+            RequestManager.getInstance(),
           ]);
           expect(concurrentInstances[0]).toBe(instanceA);
           expect(concurrentInstances[1]).toBe(instanceA);
           expect(concurrentInstances[2]).toBe(instanceA);
           logTestStep(
             'TC_REPO_SMOKE_002',
-            'Verified Singleton instance reference identity across synchronous and concurrent calls'
+            'Verified Singleton instance reference identity across synchronous and concurrent calls',
           );
-        }
+        },
       );
 
       it(
@@ -88,18 +93,25 @@ describe(
         async () => {
           const response = await ctx.getTreeViaManager(
             { ref: ctx.ref, recursive: 'false' },
-            'TC_REPO_SMOKE_003'
+            'TC_REPO_SMOKE_003',
           );
           expect(response.statusCode).toBe(200);
-          expect(response.headers['content-type']).toContain('application/json');
+          expect(response.headers['content-type']).toContain(
+            'application/json',
+          );
 
           const tree = expectValidTree(response.body);
           expect(tree.length).toBeGreaterThan(0);
-          expect(tree.some((entry) => entry.name === 'README.md' && entry.type === 'blob')).toBe(
-            true
+          expect(
+            tree.some(
+              (entry) => entry.name === 'README.md' && entry.type === 'blob',
+            ),
+          ).toBe(true);
+          logTestStep(
+            'TC_REPO_SMOKE_003',
+            `Smoke tree listed: count=${tree.length}`,
           );
-          logTestStep('TC_REPO_SMOKE_003', `Smoke tree listed: count=${tree.length}`);
-        }
+        },
       );
 
       it(
@@ -108,17 +120,22 @@ describe(
         async () => {
           const response = await requestManager.request('GET', 'user', {
             client: ctx.editorClient,
-            testCase: 'TC_REPO_SMOKE_004'
+            testCase: 'TC_REPO_SMOKE_004',
           });
 
           expect(response.statusCode).toBe(200);
-          expect(response.headers['content-type']).toContain('application/json');
+          expect(response.headers['content-type']).toContain(
+            'application/json',
+          );
 
           const user = expectValidGitLabUser(response.body);
           expect(typeof user.id).toBe('number');
           expect(user.username.length).toBeGreaterThan(0);
-          logTestStep('TC_REPO_SMOKE_004', `Editor token authenticated as ${user.username}`);
-        }
+          logTestStep(
+            'TC_REPO_SMOKE_004',
+            `Editor token authenticated as ${user.username}`,
+          );
+        },
       );
     });
 
@@ -132,15 +149,23 @@ describe(
         async () => {
           const response = await ctx.getTreeViaManager(
             { ref: ctx.ref, recursive: 'false' },
-            'TC_REPO_GET_001'
+            'TC_REPO_GET_001',
           );
           const tree = expectValidTree(response.body);
 
           expect(tree.length).toBeGreaterThan(0);
-          expect(tree.some((entry) => entry.name === 'README.md' && entry.type === 'blob')).toBe(true);
-          expect(tree.some((entry) => entry.name === 'docs' && entry.type === 'tree')).toBe(true);
+          expect(
+            tree.some(
+              (entry) => entry.name === 'README.md' && entry.type === 'blob',
+            ),
+          ).toBe(true);
+          expect(
+            tree.some(
+              (entry) => entry.name === 'docs' && entry.type === 'tree',
+            ),
+          ).toBe(true);
           expect(tree.some((entry) => entry.path.includes('/'))).toBe(false);
-        }
+        },
       );
 
       it(
@@ -149,17 +174,21 @@ describe(
         async () => {
           const response = await ctx.getTreeViaManager(
             { ref: ctx.ref, recursive: 'true' },
-            'TC_REPO_GET_002'
+            'TC_REPO_GET_002',
           );
           const tree = expectValidTree(response.body);
 
-          expect(tree.some((entry) => entry.path === 'docs/activity-1.md')).toBe(true);
-          expect(tree.some((entry) => entry.path.startsWith('docs/images/'))).toBe(true);
+          expect(
+            tree.some((entry) => entry.path === 'docs/activity-1.md'),
+          ).toBe(true);
+          expect(
+            tree.some((entry) => entry.path.startsWith('docs/images/')),
+          ).toBe(true);
 
           const readme = tree.find((entry) => entry.path === 'README.md');
           expect(readme).toBeDefined();
           expect(readme?.id).toBe(ctx.readmeBlobSha);
-        }
+        },
       );
 
       it(
@@ -168,14 +197,18 @@ describe(
         async () => {
           const response = await ctx.getTreeViaManager(
             { ref: ctx.ref, path: 'docs', recursive: 'false' },
-            'TC_REPO_GET_003'
+            'TC_REPO_GET_003',
           );
           const tree = expectValidTree(response.body);
 
           expect(tree.length).toBeGreaterThan(0);
-          expect(tree.every((entry) => entry.path.startsWith('docs/'))).toBe(true);
-          expect(tree.some((entry) => entry.path.startsWith('docs/images/'))).toBe(false);
-        }
+          expect(tree.every((entry) => entry.path.startsWith('docs/'))).toBe(
+            true,
+          );
+          expect(
+            tree.some((entry) => entry.path.startsWith('docs/images/')),
+          ).toBe(false);
+        },
       );
 
       it(
@@ -184,22 +217,27 @@ describe(
         async () => {
           const response = await ctx.getTreeViaManager(
             { ref: ctx.ref, path: 'docs/images', recursive: 'false' },
-            'TC_REPO_GET_004'
+            'TC_REPO_GET_004',
           );
           const tree = expectValidTree(response.body);
 
           expect(tree.length).toBeGreaterThan(0);
-          expect(tree.every((entry) => /^docs\/images\/[^/]+$/.test(entry.path))).toBe(true);
-        }
+          expect(
+            tree.every((entry) => /^docs\/images\/[^/]+$/.test(entry.path)),
+          ).toBe(true);
+        },
       );
 
       it(
         'TC_REPO_GET_005: @regression Should traverse one-entry tree pages without duplicates',
-        { tags: ['boundary', 'functional', 'regression', 'repositories'], timeout: 30_000 },
+        {
+          tags: ['boundary', 'functional', 'regression', 'repositories'],
+          timeout: 30_000,
+        },
         async () => {
           const firstPage = await ctx.getTreeViaManager(
             { ref: ctx.ref, per_page: 1, page: 1 },
-            'TC_REPO_GET_005'
+            'TC_REPO_GET_005',
           );
           const pageOne = expectValidTree(firstPage.body);
 
@@ -208,10 +246,14 @@ describe(
           expect(firstPage.headers['x-total-pages']).toBe('4');
 
           const collected = [];
-          for (let page = 1; page <= Number(firstPage.headers['x-total-pages']); page += 1) {
+          for (
+            let page = 1;
+            page <= Number(firstPage.headers['x-total-pages']);
+            page += 1
+          ) {
             const response = await ctx.getTreeViaManager(
               { ref: ctx.ref, per_page: 1, page },
-              'TC_REPO_GET_005'
+              'TC_REPO_GET_005',
             );
             const pageEntries = expectValidTree(response.body);
             expect(pageEntries).toHaveLength(1);
@@ -225,20 +267,20 @@ describe(
             (
               await ctx.getTreeViaManager(
                 { ref: ctx.ref, recursive: 'false' },
-                'TC_REPO_GET_005'
+                'TC_REPO_GET_005',
               )
-            ).body
+            ).body,
           );
           expect(collected.map((entry) => entry.path).sort()).toEqual(
-            root.map((entry) => entry.path).sort()
+            root.map((entry) => entry.path).sort(),
           );
 
           const beyondLastPage = await ctx.getTreeViaManager(
             { ref: ctx.ref, per_page: 1, page: 5 },
-            'TC_REPO_GET_005'
+            'TC_REPO_GET_005',
           );
           expect(expectValidTree(beyondLastPage.body)).toHaveLength(0);
-        }
+        },
       );
 
       it(
@@ -247,7 +289,7 @@ describe(
         async () => {
           const response = await ctx.getTreeViaManager(
             { ref: ctx.missingRef },
-            'TC_REPO_GET_006'
+            'TC_REPO_GET_006',
           );
 
           expect(response.statusCode).toBe(404);
@@ -256,10 +298,10 @@ describe(
 
           const recovery = await ctx.getTreeViaManager(
             { ref: ctx.ref, recursive: 'false' },
-            'TC_REPO_GET_006'
+            'TC_REPO_GET_006',
           );
           expect(expectValidTree(recovery.body).length).toBeGreaterThan(0);
-        }
+        },
       );
 
       it(
@@ -268,7 +310,7 @@ describe(
         async () => {
           const response = await ctx.getTreeViaManager(
             { ref: ctx.ref, path: ctx.missingPath },
-            'TC_REPO_GET_007'
+            'TC_REPO_GET_007',
           );
 
           expect(response.statusCode).toBe(404);
@@ -277,20 +319,25 @@ describe(
 
           const recovery = await ctx.getTreeViaManager(
             { ref: ctx.ref, path: 'docs', recursive: 'false' },
-            'TC_REPO_GET_007'
+            'TC_REPO_GET_007',
           );
           expect(expectValidTree(recovery.body).length).toBeGreaterThan(0);
-        }
+        },
       );
 
       it(
         'TC_REPO_GET_008: @regression Should retrieve blob metadata and Base64 content with a verifiable SHA',
         { tags: ['functional', 'regression', 'repositories'] },
         async () => {
-          const response = await ctx.getBlobViaManager(ctx.readmeBlobSha, 'TC_REPO_GET_008');
+          const response = await ctx.getBlobViaManager(
+            ctx.readmeBlobSha,
+            'TC_REPO_GET_008',
+          );
 
           expect(response.statusCode).toBe(200);
-          expect(response.headers['content-type']).toContain('application/json');
+          expect(response.headers['content-type']).toContain(
+            'application/json',
+          );
 
           const blob = expectValidBlob(response.body);
           expect(blob.sha).toBe(ctx.readmeBlobSha);
@@ -301,19 +348,24 @@ describe(
           expect(decoded.toString('utf8')).toContain('# Laboratorio Semana 1');
           expect(decoded).toHaveLength(blob.size);
           expect(gitBlobSha(decoded)).toBe(ctx.readmeBlobSha);
-        }
+        },
       );
 
       it(
         'TC_REPO_GET_009: @regression Should retrieve raw UTF-8 blob bytes with a verifiable SHA',
         { tags: ['functional', 'regression', 'repositories'] },
         async () => {
-          const response = await ctx.getRawBlobViaManager(ctx.readmeBlobSha, 'TC_REPO_GET_009');
+          const response = await ctx.getRawBlobViaManager(
+            ctx.readmeBlobSha,
+            'TC_REPO_GET_009',
+          );
 
           expect(response.statusCode).toBe(200);
           expect(response.body).toContain('# Laboratorio Semana 1');
-          expect(gitBlobSha(Buffer.from(response.body, 'utf8'))).toBe(ctx.readmeBlobSha);
-        }
+          expect(gitBlobSha(Buffer.from(response.body, 'utf8'))).toBe(
+            ctx.readmeBlobSha,
+          );
+        },
       );
 
       it(
@@ -326,49 +378,62 @@ describe(
             {
               client: ctx.anonymousClient,
               searchParams: { ref: ctx.ref, recursive: 'false' },
-              testCase: 'TC_REPO_GET_010'
-            }
+              testCase: 'TC_REPO_GET_010',
+            },
           );
           const authenticated = await ctx.getTreeViaManager(
             { ref: ctx.ref, recursive: 'false' },
-            'TC_REPO_GET_010'
+            'TC_REPO_GET_010',
           );
 
           const anonymousTree = expectValidTree(anonymous.body);
           const authenticatedTree = expectValidTree(authenticated.body);
           expect(anonymousTree.length).toBeGreaterThan(0);
-          expect(anonymousTree.some((entry) => entry.name === 'README.md')).toBe(true);
+          expect(
+            anonymousTree.some((entry) => entry.name === 'README.md'),
+          ).toBe(true);
           expect(anonymousTree).toEqual(authenticatedTree);
-        }
+        },
       );
 
       it(
         'TC_REPO_GET_011: @regression Should reject an unavailable blob ID and recover at a valid blob',
         { tags: ['negative', 'regression', 'repositories'] },
         async () => {
-          const response = await ctx.getBlobViaManager(ctx.missingBlobSha, 'TC_REPO_GET_011');
+          const response = await ctx.getBlobViaManager(
+            ctx.missingBlobSha,
+            'TC_REPO_GET_011',
+          );
 
           expect(response.statusCode).toBe(404);
           const error = expectValidGitLabError(response.body);
           expect(typeof error.message).toBe('string');
 
-          const recovery = await ctx.getBlobViaManager(ctx.readmeBlobSha, 'TC_REPO_GET_011');
+          const recovery = await ctx.getBlobViaManager(
+            ctx.readmeBlobSha,
+            'TC_REPO_GET_011',
+          );
           expect(recovery.statusCode).toBe(200);
-        }
+        },
       );
 
       it(
         'TC_REPO_GET_012: @regression Should reject raw retrieval of an unavailable blob with an error payload',
         { tags: ['negative', 'regression', 'repositories'] },
         async () => {
-          const response = await ctx.getRawBlobViaManager(ctx.missingBlobSha, 'TC_REPO_GET_012');
+          const response = await ctx.getRawBlobViaManager(
+            ctx.missingBlobSha,
+            'TC_REPO_GET_012',
+          );
 
           expect(response.statusCode).toBe(404);
-          expect(response.headers['content-type']).toContain('application/json');
+          expect(response.headers['content-type']).toContain(
+            'application/json',
+          );
 
           const error = expectValidGitLabError(JSON.parse(response.body));
           expect(error.message).toMatch(/not found/i);
-        }
+        },
       );
 
       it(
@@ -381,8 +446,8 @@ describe(
             {
               client: ctx.anonymousClient,
               searchParams: { ref: ctx.privateRef },
-              testCase: 'TC_REPO_GET_013'
-            }
+              testCase: 'TC_REPO_GET_013',
+            },
           );
           expect(anonymous.statusCode).toBe(404);
 
@@ -392,12 +457,12 @@ describe(
             {
               client: ctx.editorClient,
               searchParams: { ref: ctx.privateRef },
-              testCase: 'TC_REPO_GET_013'
-            }
+              testCase: 'TC_REPO_GET_013',
+            },
           );
           expect(authenticated.statusCode).toBe(200);
           expect(expectValidTree(authenticated.body).length).toBeGreaterThan(0);
-        }
+        },
       );
 
       it(
@@ -410,8 +475,8 @@ describe(
             {
               client: ctx.invalidTokenClient,
               searchParams: { ref: ctx.ref },
-              testCase: 'TC_REPO_GET_014'
-            }
+              testCase: 'TC_REPO_GET_014',
+            },
           );
 
           expect(response.statusCode).toBe(401);
@@ -420,10 +485,10 @@ describe(
 
           const recovery = await ctx.getTreeViaManager(
             { ref: ctx.ref, recursive: 'false' },
-            'TC_REPO_GET_014'
+            'TC_REPO_GET_014',
           );
           expect(expectValidTree(recovery.body).length).toBeGreaterThan(0);
-        }
+        },
       );
 
       it(
@@ -431,14 +496,22 @@ describe(
         { tags: ['e2e', 'functional', 'regression', 'repositories'] },
         async () => {
           const root = expectValidTree(
-            (await ctx.getTreeViaManager({ ref: ctx.ref, recursive: 'false' }, 'TC_REPO_E2E_001'))
-              .body
+            (
+              await ctx.getTreeViaManager(
+                { ref: ctx.ref, recursive: 'false' },
+                'TC_REPO_E2E_001',
+              )
+            ).body,
           );
           expect(root.length).toBeGreaterThan(0);
 
           const recursive = expectValidTree(
-            (await ctx.getTreeViaManager({ ref: ctx.ref, recursive: 'true' }, 'TC_REPO_E2E_001'))
-              .body
+            (
+              await ctx.getTreeViaManager(
+                { ref: ctx.ref, recursive: 'true' },
+                'TC_REPO_E2E_001',
+              )
+            ).body,
           );
           const readme = recursive.find((entry) => entry.path === 'README.md');
           if (!readme) {
@@ -446,23 +519,34 @@ describe(
           }
           const sha = readme.id;
 
-          const blobResponse = await ctx.getBlobViaManager(sha, 'TC_REPO_E2E_001');
+          const blobResponse = await ctx.getBlobViaManager(
+            sha,
+            'TC_REPO_E2E_001',
+          );
           expect(blobResponse.statusCode).toBe(200);
           const blob = expectValidBlob(blobResponse.body);
           expect(blob.sha).toBe(sha);
           expect(blob.size).toBe(194);
 
-          const rawResponse = await ctx.getRawBlobViaManager(sha, 'TC_REPO_E2E_001');
+          const rawResponse = await ctx.getRawBlobViaManager(
+            sha,
+            'TC_REPO_E2E_001',
+          );
           expect(rawResponse.statusCode).toBe(200);
-          expect(rawResponse.body).toBe(Buffer.from(blob.content, 'base64').toString('utf8'));
+          expect(rawResponse.body).toBe(
+            Buffer.from(blob.content, 'base64').toString('utf8'),
+          );
 
           const secondRecursive = expectValidTree(
             (
-              await ctx.getTreeViaManager({ ref: ctx.ref, recursive: 'true' }, 'TC_REPO_E2E_001')
-            ).body
+              await ctx.getTreeViaManager(
+                { ref: ctx.ref, recursive: 'true' },
+                'TC_REPO_E2E_001',
+              )
+            ).body,
           );
           expect(secondRecursive).toEqual(recursive);
-        }
+        },
       );
     });
 
@@ -471,8 +555,10 @@ describe(
     // -------------------------------------------------------------
     describe('03 - Repository Files CRUD Lifecycle (@e2e)', () => {
       const lifecyclePath = 'crud-lifecycle.md';
-      const initialContent = '# CRUD lifecycle\n\nInitial version created by TC_REPO_CRUD_001.';
-      const updatedContent = '# CRUD lifecycle\n\nUpdated version written by TC_REPO_CRUD_003.';
+      const initialContent =
+        '# CRUD lifecycle\n\nInitial version created by TC_REPO_CRUD_001.';
+      const updatedContent =
+        '# CRUD lifecycle\n\nUpdated version written by TC_REPO_CRUD_003.';
 
       it(
         'TC_REPO_CRUD_001: @regression Should create a file on an isolated test branch and verify commit metadata',
@@ -484,11 +570,13 @@ describe(
             `${ctx.runDirectory}/${lifecyclePath}`,
             initialContent,
             'text',
-            'TC_REPO_CRUD_001'
+            'TC_REPO_CRUD_001',
           );
 
           expect(response.statusCode).toBe(201);
-          expect(response.headers['content-type']).toContain('application/json');
+          expect(response.headers['content-type']).toContain(
+            'application/json',
+          );
 
           const commit = expectValidFileCommit(response.body);
           expect(commit.file_path).toBe(`${ctx.runDirectory}/${lifecyclePath}`);
@@ -496,14 +584,17 @@ describe(
 
           const readBack = await ctx.getFileViaManager(
             `${ctx.runDirectory}/${lifecyclePath}`,
-            'TC_REPO_CRUD_001'
+            'TC_REPO_CRUD_001',
           );
           const created = expectValidFile(readBack.body);
           expect(created.content_sha256).toMatch(/^[0-9a-f]{64}$/);
           expect(created.blob_id).toMatch(/^[0-9a-f]{40}$/);
           expect(created.commit_id).toMatch(/^[0-9a-f]{40}$/);
-          logTestStep('TC_REPO_CRUD_001', `File created on branch ${ctx.testBranch}`);
-        }
+          logTestStep(
+            'TC_REPO_CRUD_001',
+            `File created on branch ${ctx.testBranch}`,
+          );
+        },
       );
 
       it(
@@ -512,7 +603,7 @@ describe(
         async () => {
           const response = await ctx.getFileViaManager(
             `${ctx.runDirectory}/${lifecyclePath}`,
-            'TC_REPO_CRUD_002'
+            'TC_REPO_CRUD_002',
           );
 
           expect(response.statusCode).toBe(200);
@@ -523,8 +614,11 @@ describe(
           const decoded = Buffer.from(file.content ?? '', 'base64');
           expect(decoded.toString('utf8')).toBe(initialContent);
           expect(gitBlobSha(decoded)).toBe(file.blob_id);
-          logTestStep('TC_REPO_CRUD_002', `File read back with verified blob sha ${file.blob_id}`);
-        }
+          logTestStep(
+            'TC_REPO_CRUD_002',
+            `File read back with verified blob sha ${file.blob_id}`,
+          );
+        },
       );
 
       it(
@@ -535,7 +629,7 @@ describe(
             `${ctx.runDirectory}/${lifecyclePath}`,
             updatedContent,
             'text',
-            'TC_REPO_CRUD_003'
+            'TC_REPO_CRUD_003',
           );
 
           expect(response.statusCode).toBe(200);
@@ -545,14 +639,17 @@ describe(
 
           const verify = await ctx.getFileViaManager(
             `${ctx.runDirectory}/${lifecyclePath}`,
-            'TC_REPO_CRUD_003'
+            'TC_REPO_CRUD_003',
           );
           const verified = expectValidFile(verify.body);
           const decoded = Buffer.from(verified.content ?? '', 'base64');
           expect(decoded.toString('utf8')).toBe(updatedContent);
           expect(gitBlobSha(decoded)).toBe(verified.blob_id);
-          logTestStep('TC_REPO_CRUD_003', 'File updated and new content verified');
-        }
+          logTestStep(
+            'TC_REPO_CRUD_003',
+            'File updated and new content verified',
+          );
+        },
       );
 
       it(
@@ -561,18 +658,21 @@ describe(
         async () => {
           const deleteResponse = await ctx.deleteFileViaManager(
             `${ctx.runDirectory}/${lifecyclePath}`,
-            'TC_REPO_CRUD_004'
+            'TC_REPO_CRUD_004',
           );
           expect([200, 204]).toContain(deleteResponse.statusCode);
 
           const confirmResponse = await ctx.getFileViaManager(
             `${ctx.runDirectory}/${lifecyclePath}`,
-            'TC_REPO_CRUD_004'
+            'TC_REPO_CRUD_004',
           );
           expect(confirmResponse.statusCode).toBe(404);
           expectValidGitLabError(confirmResponse.body);
-          logTestStep('TC_REPO_CRUD_004', 'File deleted and removal confirmed with 404');
-        }
+          logTestStep(
+            'TC_REPO_CRUD_004',
+            'File deleted and removal confirmed with 404',
+          );
+        },
       );
 
       it(
@@ -586,13 +686,16 @@ describe(
             'Anonymous clients must not create files',
             'text',
             'TC_REPO_AUTH_001',
-            ctx.anonymousClient
+            ctx.anonymousClient,
           );
 
           expect(response.statusCode).toBe(401);
           expectValidGitLabError(response.body);
-          logTestStep('TC_REPO_AUTH_001', 'Anonymous creation rejected with 401');
-        }
+          logTestStep(
+            'TC_REPO_AUTH_001',
+            'Anonymous creation rejected with 401',
+          );
+        },
       );
 
       it(
@@ -604,13 +707,16 @@ describe(
             'Invalid tokens must not create files',
             'text',
             'TC_REPO_AUTH_002',
-            ctx.invalidTokenClient
+            ctx.invalidTokenClient,
           );
 
           expect(response.statusCode).toBe(401);
           expectValidGitLabError(response.body);
-          logTestStep('TC_REPO_AUTH_002', 'Invalid token creation rejected with 401');
-        }
+          logTestStep(
+            'TC_REPO_AUTH_002',
+            'Invalid token creation rejected with 401',
+          );
+        },
       );
     });
 
@@ -630,11 +736,13 @@ describe(
               filePath,
               testCase.content,
               testCase.encoding,
-              testCase.case_id
+              testCase.case_id,
             );
 
             expect(response.statusCode).toBe(testCase.expected_status);
-            expect(response.headers['content-type']).toContain('application/json');
+            expect(response.headers['content-type']).toContain(
+              'application/json',
+            );
 
             const commit = expectValidFileCommit(response.body);
             expect(commit.file_path).toBe(filePath);
@@ -642,9 +750,12 @@ describe(
 
             const expected = Buffer.from(
               testCase.content,
-              testCase.encoding === 'base64' ? 'base64' : 'utf8'
+              testCase.encoding === 'base64' ? 'base64' : 'utf8',
             );
-            const readBack = await ctx.getFileViaManager(filePath, testCase.case_id);
+            const readBack = await ctx.getFileViaManager(
+              filePath,
+              testCase.case_id,
+            );
             const stored = expectValidFile(readBack.body);
             const decoded = Buffer.from(stored.content ?? '', 'base64');
             expect(decoded).toEqual(expected);
@@ -652,9 +763,9 @@ describe(
             expect(ctx.getTrackedCount()).toBeGreaterThan(0);
             logTestStep(
               testCase.case_id,
-              `Created and verified dataset file with blob sha ${stored.blob_id}`
+              `Created and verified dataset file with blob sha ${stored.blob_id}`,
             );
-          }
+          },
         );
       }
 
@@ -670,11 +781,14 @@ describe(
                 testCase.content,
                 testCase.encoding,
                 testCase.case_id,
-                ctx.anonymousClient
+                ctx.anonymousClient,
               );
               expect(response.statusCode).toBe(testCase.expected_status);
               expectValidGitLabError(response.body);
-              logTestStep(testCase.case_id, `Negative case rejected with HTTP ${response.statusCode}`);
+              logTestStep(
+                testCase.case_id,
+                `Negative case rejected with HTTP ${response.statusCode}`,
+              );
               return;
             }
 
@@ -686,7 +800,7 @@ describe(
                 filePath,
                 testCase.content,
                 testCase.encoding,
-                `${testCase.case_id}_FIRST`
+                `${testCase.case_id}_FIRST`,
               );
               expect(firstResponse.statusCode).toBe(201);
             }
@@ -694,7 +808,7 @@ describe(
             const payload: Record<string, unknown> = {
               content: testCase.content,
               encoding: testCase.encoding,
-              commit_message: `SQE3 automated test ${testCase.case_id}: rejected create attempt`
+              commit_message: `SQE3 automated test ${testCase.case_id}: rejected create attempt`,
             };
             if (testCase.negative_kind !== 'missing_branch') {
               payload.branch = ctx.testBranch;
@@ -706,18 +820,27 @@ describe(
               {
                 client: ctx.editorClient,
                 json: payload,
-                testCase: testCase.case_id
-              }
+                testCase: testCase.case_id,
+                ...(testCase.negative_kind === 'missing_branch' && {
+                  retry: {
+                    limit: 1,
+                    methods: ['POST'],
+                    statusCodes: [502],
+                  },
+                }),
+              },
             );
 
             expect(response.statusCode).toBe(testCase.expected_status);
-            expect(response.headers['content-type']).toContain('application/json');
+            expect(response.headers['content-type']).toContain(
+              'application/json',
+            );
             expectValidGitLabError(response.body);
             logTestStep(
               testCase.case_id,
-              `Negative case rejected with HTTP ${response.statusCode}`
+              `Negative case rejected with HTTP ${response.statusCode}`,
             );
-          }
+          },
         );
       }
     });
@@ -738,7 +861,7 @@ describe(
               filePath,
               row.content,
               row.encoding,
-              row.case_id
+              row.case_id,
             );
 
             expect(response.statusCode).toBe(row.expected_status);
@@ -746,24 +869,30 @@ describe(
             if (row.expected_status === 201) {
               const expected = Buffer.from(
                 row.content,
-                row.encoding === 'base64' ? 'base64' : 'utf8'
+                row.encoding === 'base64' ? 'base64' : 'utf8',
               );
-              const readBack = await ctx.getFileViaManager(filePath, row.case_id);
+              const readBack = await ctx.getFileViaManager(
+                filePath,
+                row.case_id,
+              );
               const stored = expectValidFile(readBack.body);
               const decoded = Buffer.from(stored.content ?? '', 'base64');
               expect(decoded).toEqual(expected);
               expect(gitBlobSha(decoded)).toBe(stored.blob_id);
-              logTestStep(row.case_id, `CSV row verified with blob sha ${stored.blob_id}`);
+              logTestStep(
+                row.case_id,
+                `CSV row verified with blob sha ${stored.blob_id}`,
+              );
             } else {
               expectValidGitLabError(response.body);
               logTestStep(
                 row.case_id,
-                `CSV negative row rejected with expected status ${response.statusCode}`
+                `CSV negative row rejected with expected status ${response.statusCode}`,
               );
             }
-          }
+          },
         );
       }
     });
-  }
+  },
 );

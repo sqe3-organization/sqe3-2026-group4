@@ -13,23 +13,24 @@ describe(
       context = new LabelsContractContext();
     });
 
-    afterEach(() => {
-      context.cleanup();
+    afterEach(async () => {
+      await context.cleanup();
     });
 
     it(
       'TC_LABEL_GET_000: lists labels without a preconditioned resource',
       { tags: ['smoke', 'boundary'] },
-      () => {
-        const response = context.api.list();
+      async () => {
+        const response = await context.api.list();
         expectJson(response, 200);
-        expect(LabelListSchema.parse(response.body)).toEqual([]);
+        const labels = LabelListSchema.parse(response.body);
+        if (!context.isLive) expect(labels).toEqual([]);
       },
     );
 
-    it('TC_LABEL_GET_001: applies search and one-item pagination', () => {
-      context.createLabel();
-      const response = context.api.list({
+    it('TC_LABEL_GET_001: applies search and one-item pagination', async () => {
+      await context.createLabel();
+      const response = await context.api.list({
         search: context.labelName,
         perPage: 1,
       });
@@ -39,32 +40,32 @@ describe(
       expect(response.headers['x-per-page']).toBe('1');
     });
 
-    it('TC_LABEL_GET_002: retrieves a label by its encoded title', () => {
-      const label = context.createLabel();
-      const response = context.api.get(encodeURIComponent(label.name));
+    it('TC_LABEL_GET_002: retrieves a label by its encoded title', async () => {
+      const label = await context.createLabel();
+      const response = await context.api.get(encodeURIComponent(label.name));
 
       expectJson(response, 200);
       expect(LabelSchema.parse(response.body).id).toBe(label.id);
     });
 
-    it('TC_LABEL_GET_003: returns 404 for a nonexistent label', () => {
-      const response = context.api.get(
+    it('TC_LABEL_GET_003: returns 404 for a nonexistent label', async () => {
+      const response = await context.api.get(
         encodeURIComponent(`ausente-${context.runId}`),
       );
 
       expectError(response, 404);
     });
 
-    it('TC_LABEL_GET_004: filters only archived labels', () => {
-      context.createLabel({
+    it('TC_LABEL_GET_004: filters only archived labels', async () => {
+      await context.createLabel({
         name: `${context.labelName}-archived`,
         archived: true,
       });
-      context.createLabel({
+      await context.createLabel({
         name: `${context.labelName}-active`,
         archived: false,
       });
-      const response = context.api.list({
+      const response = await context.api.list({
         search: context.labelName,
         archived: true,
       });

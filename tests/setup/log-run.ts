@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import type { TestProject } from 'vitest/node';
-import { generateExecutionReport } from '../../src/core/log-reporter.ts';
-import { createRunLogPath } from '../../src/core/logger.ts';
+import { generateExecutionReport } from '@/core/log-reporter.ts';
+import { createRunLogPath } from '@/core/logger.ts';
 
 declare module 'vitest' {
   interface ProvidedContext {

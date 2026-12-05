@@ -1,8 +1,8 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { z } from 'zod';
-import { environment } from './env.ts';
-import { LOG_FILE_NAME } from './logger.ts';
+import { environment } from '@/core/env.ts';
+import { LOG_FILE_NAME } from '@/core/logger.ts';
 
 const LogEntry = z.object({
   level: z.number(),

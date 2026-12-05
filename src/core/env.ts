@@ -41,6 +41,9 @@ export const environment = Object.freeze({
   get gitlabProjectId() {
     return process.env.GITLAB_PROJECT_ID;
   },
+  get gitlabLabelsProjectId() {
+    return process.env.GITLAB_LABELS_PROJECT_ID;
+  },
   get gitlabWikiProjectId() {
     return process.env.GITLAB_WIKI_PROJECT_ID;
   },

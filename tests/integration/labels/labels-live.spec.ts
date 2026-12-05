@@ -6,20 +6,16 @@ import { requestManager } from '@/core/request-manager.ts';
 import { environment } from '@/core/env.ts';
 import { labelEndpoints } from '@/domains/labels/label.endpoints.ts';
 import { LabelListSchema, LabelSchema } from '@/domains/labels/label.schema.ts';
-
-const hasLiveCredentials =
-  Boolean(environment.gitlabProjectId) &&
-  Boolean(environment.gitlabTokenEditor) &&
-  !environment.gitlabTokenEditor?.startsWith('glpat-test-');
+import { hasLiveLabelsCredentials } from '@tests/support/labels-contract-context.ts';
 
 describe(
   'GitLab REST API v4 - Project labels (live)',
-  { tags: ['labels', 'regression'] },
+  { tags: ['labels', 'regression', 'e2e'] },
   () => {
-    it.skipIf(!hasLiveCredentials)(
-      'TC_LABEL_L6_LIVE_001: validates live Labels access and write permissions',
-      async ({ skip }) => {
-        const projectId = environment.gitlabProjectId!;
+    it.skipIf(!hasLiveLabelsCredentials())(
+      'TC_LABEL_L6_LIVE_001: validates live Labels create, read, update and delete',
+      async () => {
+        const projectId = environment.gitlabLabelsProjectId!;
         const client = createGitLabClient({
           baseUrl: environment.gitlabBaseUrl,
           token: environment.gitlabTokenEditor,
@@ -50,15 +46,7 @@ describe(
               },
             },
           );
-          expect([201, 403]).toContain(created.statusCode);
-          if (created.statusCode === 403) {
-            logTestStep(
-              'TC_LABEL_L6_LIVE_001',
-              'Live read passed; write permission is absent (GitLab 403)',
-            );
-            skip('The live token can read labels but cannot create them');
-          }
-
+          expect(created.statusCode).toBe(201);
           labelId = LabelSchema.pick({ id: true }).parse(created.body).id;
           LabelSchema.parse(created.body);
 
@@ -86,7 +74,7 @@ describe(
           expect(LabelSchema.parse(updated.body).name).toBe(updatedName);
         } finally {
           if (labelId !== undefined) {
-            await requestManager.request(
+            const removed = await requestManager.request(
               'DELETE',
               labelEndpoints.label(projectId, labelId),
               {
@@ -94,6 +82,11 @@ describe(
                 responseType: 'text',
                 testCase: 'TC_LABEL_L6_LIVE_001_DELETE',
               },
+            );
+            expect([204, 404]).toContain(removed.statusCode);
+            logTestStep(
+              'TC_LABEL_L6_LIVE_001',
+              'Removed the live label created by this test',
             );
           }
         }

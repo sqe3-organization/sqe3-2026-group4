@@ -6,8 +6,8 @@ import {
   type OptionsInit,
   type Response,
 } from 'got';
-import { createGitLabClient } from './client.ts';
-import { logApiTransaction, logRequestFailure } from './logger.ts';
+import { createGitLabClient } from '@/core/client.ts';
+import { logApiTransaction, logRequestFailure } from '@/core/logger.ts';
 
 type RequestOptions = Omit<
   OptionsInit,
