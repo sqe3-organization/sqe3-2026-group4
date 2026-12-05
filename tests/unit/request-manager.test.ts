@@ -53,6 +53,10 @@ describe('RequestManager', () => {
       statusCode: 201,
       testCase: 'CREATE',
       durationMs: expect.any(Number),
+      endpoint,
+      bodyFields: { content: 'Example', title: 'Unit guide' },
+      contentType: 'application/json',
+      responseProps: ['slug'],
     });
   });
 
@@ -91,6 +95,7 @@ describe('RequestManager', () => {
       errorCode: 'ECONNRESET',
       testCase: 'READ',
       durationMs: expect.any(Number),
+      endpoint: 'unit-guide',
     });
   });
 
@@ -114,6 +119,7 @@ describe('RequestManager', () => {
       statusCode: 429,
       testCase: undefined,
       durationMs: expect.any(Number),
+      endpoint: 'unit-guide',
     });
     expect(logRequestFailure).not.toHaveBeenCalled();
   });

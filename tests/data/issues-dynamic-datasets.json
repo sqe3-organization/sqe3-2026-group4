@@ -52,6 +52,24 @@
         "labels": "security,critical,backend,triage-needed"
       },
       "expected_status": 201
+    },
+    {
+      "case_id": "DYN_POS_006",
+      "description_scenario": "Issue type set explicitly to issue",
+      "payload": {
+        "title": "Checkout total ignores the discount code",
+        "issue_type": "issue"
+      },
+      "expected_status": 201
+    },
+    {
+      "case_id": "DYN_POS_007",
+      "description_scenario": "Issue type incident",
+      "payload": {
+        "title": "Payments service down for 10 minutes",
+        "issue_type": "incident"
+      },
+      "expected_status": 201
     }
   ],
   "negative_edge_cases": [
@@ -72,7 +90,7 @@
         "description": "Empty string title should be rejected by server validation"
       },
       "expected_status": 400,
-      "expected_error": "title is empty"
+      "expected_error": "title can't be blank"
     },
     {
       "case_id": "DYN_NEG_003",

@@ -51,6 +51,9 @@ jobs:
           GITLAB_TOKEN_REPORTER: ${{ secrets.GITLAB_TOKEN_REPORTER }}
           GITLAB_TOKEN_GUEST: ${{ secrets.GITLAB_TOKEN_GUEST }}
         run: bun scripts/tmp/generate-individual-test-reports.ts scripts/tmp/vitest.ct-issues.config.ts
+      - name: Check the Issues OpenAPI contract against GitLab
+        if: ${{ !cancelled() }}
+        run: bun run contract:issues:check
       - name: Run Repositories checks
         env:
           GITLAB_BASE_URL: ${{ vars.GITLAB_BASE_URL }}

@@ -25,4 +25,23 @@ export const IssueSchema = z.object({
 
 export const IssueListSchema = z.array(IssueSchema);
 
+// With ?with_labels_details=true GitLab returns objects instead of names.
+export const LabelDetailSchema = z.object({
+  id: z.number(),
+  name: z.string(),
+  color: z.string(),
+  description: z.string().nullable(),
+  text_color: z.string(),
+});
+
+export const IssueWithLabelDetailsSchema = IssueSchema.extend({
+  labels: z.array(LabelDetailSchema),
+});
+
+// Error bodies: { message: "..." }, { message: { field: [...] } } or { error: "..." }.
+export const IssueErrorSchema = z.union([
+  z.object({ message: z.union([z.string(), z.record(z.string(), z.array(z.string()))]) }),
+  z.object({ error: z.string() }),
+]);
+
 export type Issue = z.infer<typeof IssueSchema>;
