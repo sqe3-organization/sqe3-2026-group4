@@ -20,9 +20,12 @@ After adding the Labels and loopback tests, aggregate coverage changed from
 88.88% functions and from 68.91% to 85.09% lines.
 The Labels coverage command enforces minimums of 80% statements, 65% branches,
 85% functions and 80% lines. A run that falls below any threshold fails.
-The latest run passed all four thresholds: 70 tests passed and the live write
-case was skipped after GitLab returned 403; coverage was 85.22% statements,
-71.28% branches, 88.88% functions and 85.09% lines.
+On the Lab 6 branch, the coverage run passed all four thresholds: 70 tests
+passed and the live case was skipped because the configured project was
+read-only; coverage was 85.22% statements, 71.28% branches, 88.88% functions
+and 85.09% lines. After the review, setting `GITLAB_LABELS_PROJECT_ID` to a
+writable project runs the same Labels cases live; that run passed 23/23
+integration cases.
 
 The code-coverage percentage measures executed source statements and branches;
 it does not indicate how much of the API contract is covered. The feature-level
@@ -35,12 +38,14 @@ matrix below tracks request and response behavior separately:
 | PUT resource | `TC_LABEL_PUT_001`–`005` | 200, 400, 403 | Updated label; validation and authorization error envelopes |
 | DELETE resource | `TC_LABEL_DELETE_001`–`002` | 204, 404 | Empty successful response or error envelope |
 | Multi-endpoint flow | `TC_LABEL_E2E_001` | 200, 204 | Create, retrieve, update, filter, delete and verify absence |
-| Live GitLab flow | `TC_LABEL_L6_LIVE_001` | 200, 201 or 403 | Validates live list; continues create/read/update/delete if write access is granted; reports skipped on 403 |
+| Live GitLab flow | `TC_LABEL_L6_LIVE_001` | 200, 201, 204 | Full live create/read/update/delete flow with owned-label cleanup |
 
 Error responses are checked against `LabelErrorSchema`; successful resource
-responses use `LabelSchema` or `LabelListSchema`. If GitLab returns 403 for
-creation, the test is reported as skipped after validating live read access;
-this is not counted as a completed live mutation flow.
+responses use `LabelSchema` or `LabelListSchema`. When
+`GITLAB_LABELS_PROJECT_ID` and `GITLAB_TOKEN_EDITOR` are configured, the read,
+create, update, lifecycle and live cases all dispatch to GitLab through the
+shared `RequestManager`. When they are absent, the same cases use the
+deterministic in-memory double and the live E2E case is skipped.
 
 Run the metrics with:
 
@@ -49,10 +54,12 @@ bun run test:labels:coverage
 bun run test:coverage
 ```
 
-The Labels integration suite remains an in-memory contract double. It executes
-real framework code and HTTP-style lifecycle behavior, but it does not replace
-a live GitLab environment. The loopback test closes that gap for the shared
-transport and response-schema path.
+The Labels integration suite is dual-mode. With a writable
+`GITLAB_LABELS_PROJECT_ID` and `GITLAB_TOKEN_EDITOR`, every case uses the live
+GitLab API through the shared `RequestManager`; without them, the same cases
+use the deterministic in-memory double so offline CI remains stable. The
+loopback unit test additionally covers the shared transport and
+response-schema path.
 
 ## Activity 2 — API response schema verification
 
@@ -112,9 +119,10 @@ The divided five-file suite was measured on 2026-12-01:
 
 Both runs passed, but parallel execution was slower for this small suite.
 Vitest's worker startup and per-file isolation outweigh the test work here.
-Each test creates a fresh `LabelApiDouble` and unique UUID resources, so there
-is no shared label state or resource collision; cleanup is limited to IDs
-created by that test.
+Each test creates a fresh context with unique UUID resources, so there is no
+shared label state or resource collision; cleanup is limited to IDs created by
+that test. In live mode the same UUID prefixes keep concurrent runs isolated,
+and every created label is still deleted during cleanup.
 
 Two limitations remain for larger or live runs:
 
@@ -136,7 +144,7 @@ Pino events, Vitest UI/watch mode and generated JSON/Markdown log summaries.
 
 Remaining improvements are:
 
-- add live Labels credentials and project variables to CT;
+- configure the live Labels project variable and tokens in GitHub Actions;
 - upload and inspect a Labels coverage threshold in CI;
 - run live and contract suites separately;
 - preserve the serial baseline and parallel timing for each run;
@@ -144,19 +152,20 @@ Remaining improvements are:
 - add OpenAPI-to-Zod drift checks only as a review step until the
   organizational schema source is stable.
 
-The Labels CT configuration is wired to the continuous-testing workflow.
-GitHub Actions does not provide the live Labels credentials or project variables,
-so the credential-gated live case is skipped there; the contract and unit tests
-still run in their respective CT and CI workflows.
+The Labels CT configuration is wired to the continuous-testing workflow and the
+Labels step now receives `GITLAB_LABELS_PROJECT_ID`, `GITLAB_TOKEN_EDITOR` and
+`GITLAB_TOKEN_READER`. When those Actions values are configured, CT executes the
+live suite; otherwise it falls back to the contract double, so the job remains
+green without external credentials.
 
 ## Credentials validation
 
-A live read check against GitLab project `86160682` passed and returned a valid
-Labels collection. The authenticated identity could read the public project,
-but the supplied credential received HTTP 403 on label creation. The live test
-therefore verifies read access and schema validation, then marks the live
-mutation flow as skipped instead of passing it as a complete E2E run. No label
-was created or left behind during this validation. If the test credential can
-write, the case creates a uniquely named label, reads and updates it, and
-deletes it in `finally`. Full live create/read/update/delete execution requires
-a dedicated project where the editor credential has label write permission.
+The original read-only target, project `86160682`, returned HTTP 403 on label
+creation because the token had no write role there. After the review, a
+dedicated writable project (`82742355`) was configured through
+`GITLAB_LABELS_PROJECT_ID`. The full integration suite then ran live and passed
+23/23, including create, read, update, delete and the E2E flow. Every created
+label was tracked and deleted during cleanup, so no test data remained. To
+repeat the live run, set `GITLAB_LABELS_PROJECT_ID` and `GITLAB_TOKEN_EDITOR`
+to a project and token with label write permission. If the variables are
+absent, the suite automatically uses the in-memory double.
