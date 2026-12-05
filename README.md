@@ -24,13 +24,19 @@ Use `bun run test:ui` to open the Vitest UI.
 
 Lab 6 Labels commands: `bun run test:labels:serial`,
 `bun run test:labels:parallel`, `bun run test:labels:bail`, and
-`bun run test:labels:coverage`. Parallel execution uses isolated
-in-memory Label fixtures; `--bail=1` stops at the first failed test. When
-`GITLAB_PROJECT_ID` and `GITLAB_TOKEN_EDITOR` are set, the Labels suite also
-checks the live API and attempts a uniquely named create/update/delete flow.
-Use a dedicated test project; successfully validated creations are removed
-during cleanup. Contract cases are split by read, create, update, lifecycle and
-live behavior under `tests/integration/labels/`.
+`bun run test:labels:coverage`. Parallel execution uses UUID-prefixed fixtures;
+`--bail=1` stops at the first failed test. Set `GITLAB_LABELS_PROJECT_ID` to a
+dedicated project where `GITLAB_TOKEN_EDITOR` can create and delete labels.
+With that variable and token present, every Labels integration case runs live
+through the shared `RequestManager` against GitLab, including read, create,
+update, lifecycle and the E2E flow. Without them, the same cases run against
+the deterministic in-memory double, so offline CI still works. Set
+`GITLAB_TOKEN_READER` to a read-only token to exercise the write-rejection case
+against a real role; when it is absent or equal to the editor token, that case
+falls back to an invalid-token check. Use a dedicated test project; every
+successfully created label is removed during cleanup. Contract cases are split
+by read, create, update, lifecycle and live behavior under
+`tests/integration/labels/`.
 
 ## Organizing feature tests
 

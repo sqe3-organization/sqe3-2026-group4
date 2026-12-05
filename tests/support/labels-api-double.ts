@@ -5,22 +5,20 @@ import {
   LabelSchema,
   type Label,
 } from '@/domains/labels/label.schema.ts';
+import type {
+  LabelApi,
+  LabelInput,
+  LabelListOptions,
+  LabelResponse,
+  LabelToken,
+} from '@tests/support/labels-api.ts';
 
-export type LabelToken = 'manager' | 'reader' | 'invalid';
-
-export type LabelInput = {
-  name?: string;
-  color?: string;
-  description?: string;
-  priority?: number;
-  archived?: boolean;
-};
-
-export type LabelResponse<T> = {
-  statusCode: number;
-  headers: Record<string, string>;
-  body: T;
-};
+export type {
+  LabelInput,
+  LabelListOptions,
+  LabelResponse,
+  LabelToken,
+} from '@tests/support/labels-api.ts';
 
 const jsonHeaders = { 'content-type': 'application/json' };
 
@@ -36,11 +34,14 @@ function error(statusCode: number, message: string): LabelResponse<unknown> {
   return json(statusCode, { message });
 }
 
-export class LabelApiDouble {
+export class LabelApiDouble implements LabelApi {
   private readonly labels = new Map<number, Label>();
   private nextId = 1;
 
-  create(input: LabelInput, token: LabelToken): LabelResponse<unknown> {
+  async create(
+    input: LabelInput,
+    token: LabelToken = 'manager',
+  ): Promise<LabelResponse<unknown>> {
     const auth = this.authorizeMutation(token);
     if (auth) return auth;
 
@@ -62,10 +63,10 @@ export class LabelApiDouble {
     return json(201, LabelSchema.parse(label));
   }
 
-  list(
-    options: { search?: string; archived?: boolean; perPage?: number } = {},
+  async list(
+    options: LabelListOptions = {},
     token: LabelToken = 'manager',
-  ): LabelResponse<unknown> {
+  ): Promise<LabelResponse<unknown>> {
     if (token === 'invalid') return error(401, 'Unauthorized');
 
     let rows = [...this.labels.values()];
@@ -81,10 +82,10 @@ export class LabelApiDouble {
     };
   }
 
-  get(
+  async get(
     identifier: number | string,
     token: LabelToken = 'manager',
-  ): LabelResponse<unknown> {
+  ): Promise<LabelResponse<unknown>> {
     if (token === 'invalid') return error(401, 'Unauthorized');
     const label = this.find(identifier);
     return label
@@ -92,18 +93,27 @@ export class LabelApiDouble {
       : error(404, 'Not Found');
   }
 
-  update(
+  async update(
     id: number,
     input: LabelInput & { new_name?: string },
-    token: LabelToken,
-  ): LabelResponse<unknown> {
+    token: LabelToken = 'manager',
+  ): Promise<LabelResponse<unknown>> {
     if (token === 'invalid') return error(401, 'Unauthorized');
     if (token === 'reader') return error(403, 'Forbidden');
 
     const current = this.labels.get(id);
     if (!current) return error(404, 'Not Found');
-    if (!input.new_name && !input.color)
-      return error(400, 'new_name or color is required');
+    const hasUpdate =
+      input.new_name !== undefined ||
+      input.color !== undefined ||
+      input.description !== undefined ||
+      input.priority !== undefined ||
+      input.archived !== undefined;
+    if (!hasUpdate)
+      return error(
+        400,
+        'new_name, color, description, priority or archived is required',
+      );
     if (input.color && !this.validColor(input.color))
       return error(400, 'color is invalid');
     if (input.priority !== undefined && input.priority < 0)
@@ -123,7 +133,10 @@ export class LabelApiDouble {
     return json(200, LabelSchema.parse(updated));
   }
 
-  delete(id: number, token: LabelToken): LabelResponse<string | unknown> {
+  async delete(
+    id: number,
+    token: LabelToken = 'manager',
+  ): Promise<LabelResponse<string | unknown>> {
     const auth = this.authorizeMutation(token);
     if (auth) return auth;
     if (!this.labels.delete(id)) return error(404, 'Not Found');
@@ -161,8 +174,10 @@ export function expectJson<T>(
 
 export function expectError(
   response: LabelResponse<unknown>,
-  status: number,
+  status: number | number[],
 ): void {
-  expectJson(response, status);
+  const expected = Array.isArray(status) ? status : [status];
+  expect(expected).toContain(response.statusCode);
+  expect(response.headers['content-type']).toContain('application/json');
   expect(LabelErrorSchema.safeParse(response.body).success).toBe(true);
 }
