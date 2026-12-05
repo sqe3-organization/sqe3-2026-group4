@@ -61,6 +61,11 @@ jobs:
           GITLAB_TOKEN_EDITOR: ${{ secrets.GITLAB_TOKEN_EDITOR }}
         run: bun scripts/tmp/generate-individual-test-reports.ts scripts/tmp/vitest.ct-repositories.config.ts
       - name: Run Labels checks
+        env:
+          GITLAB_BASE_URL: ${{ vars.GITLAB_BASE_URL }}
+          GITLAB_LABELS_PROJECT_ID: ${{ vars.GITLAB_LABELS_PROJECT_ID }}
+          GITLAB_TOKEN_EDITOR: ${{ secrets.GITLAB_TOKEN_EDITOR }}
+          GITLAB_TOKEN_READER: ${{ secrets.GITLAB_TOKEN_READER }}
         run: bun scripts/tmp/generate-individual-test-reports.ts scripts/tmp/vitest.ct-labels.config.ts
       - name: Upload Wiki test reports
         if: ${{ !cancelled() }}
