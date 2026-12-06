@@ -6,6 +6,7 @@ import {
   LabelsContractContext,
 } from '@tests/support/labels-contract-context.ts';
 import { labelsDatasets } from '@tests/support/labels-datasets.ts';
+import { skipIfGitLabRateLimited } from '@tests/support/gitlab-rate-limit.ts';
 
 describe(
   'GitLab REST API v4 - Project labels (create)',
@@ -49,12 +50,13 @@ describe(
       );
     });
 
-    it('TC_LABEL_POST_004: rejects creation with an invalid token', async () => {
+    it('TC_LABEL_POST_004: rejects creation with an invalid token', async ({ skip }) => {
       const response = await context.api.create(
         { name: context.labelName, color: context.color },
         'invalid',
       );
 
+      skipIfGitLabRateLimited(response.statusCode, skip);
       expectError(response, 401);
       const listed = await context.api.list({ search: context.labelName });
       expect(listed.body).toEqual([]);

@@ -6,6 +6,7 @@ import {
   expectGitLabError,
   liveIssues,
 } from '@tests/support/issues.ts';
+import { skipIfGitLabRateLimited } from '@tests/support/gitlab-rate-limit.ts';
 
 // The 403 cases use an issue in a public project where the owner token has
 // no rights (gitlab-org/gitlab by default), so nothing can change there.
@@ -33,8 +34,9 @@ describe.skipIf(!liveIssues.ready)(
     it(
       'TC_ISSUE_AUTH_001: rejects an invalid token with 401',
       { tags: ['smoke', 'regression'] },
-      async () => {
+      async ({ skip }) => {
         const response = await ctx.list({}, 'TC_ISSUE_AUTH_001', ctx.invalidToken);
+        skipIfGitLabRateLimited(response.statusCode, skip);
         expectGitLabError(response, 401, /401 Unauthorized/);
       },
     );
@@ -42,7 +44,7 @@ describe.skipIf(!liveIssues.ready)(
     it(
       'TC_ISSUE_AUTH_002: does not create an issue with an invalid token',
       { tags: ['regression'] },
-      async () => {
+      async ({ skip }) => {
         const response = await requestManager.request(
           'POST',
           issueEndpoints.issues(ctx.project),
@@ -52,6 +54,7 @@ describe.skipIf(!liveIssues.ready)(
             testCase: 'TC_ISSUE_AUTH_002',
           },
         );
+        skipIfGitLabRateLimited(response.statusCode, skip);
         expectGitLabError(response, 401, /401 Unauthorized/);
 
         const check = await ctx.list({ labels: ctx.runLabel, state: 'all' }, 'TC_ISSUE_AUTH_002');
@@ -62,8 +65,9 @@ describe.skipIf(!liveIssues.ready)(
     it(
       'TC_ISSUE_AUTH_003: hides a private project from anonymous users',
       { tags: ['regression'] },
-      async () => {
+      async ({ skip }) => {
         const response = await ctx.list({}, 'TC_ISSUE_AUTH_003', ctx.anonymous);
+        skipIfGitLabRateLimited(response.statusCode, skip);
         if (visibility === 'private') {
           // GitLab answers 404, not 403, so it does not reveal that the project exists
           expectGitLabError(response, 404, /404 Project Not Found/);

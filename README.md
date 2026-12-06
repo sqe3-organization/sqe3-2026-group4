@@ -37,6 +37,9 @@ falls back to an invalid-token check. Use a dedicated test project; every
 successfully created label is removed during cleanup. Contract cases are split
 by read, create, update, lifecycle and live behavior under
 `tests/integration/labels/`.
+Live authentication and anonymous-access checks report HTTP 429 responses as
+skipped, with a reason; the assertion is not verified and should be retried
+after GitLab's rate-limit window.
 
 ## Organizing feature tests
 
