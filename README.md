@@ -13,15 +13,76 @@ Use Bun 1.4.4 or newer:
 
 ```sh
 bun install
-bun run src/index.ts
+bun run test
 ```
 
 Run `bun run lint` before opening a pull request. It checks the code with Oxlint.
 
-Tests use Vitest on Node.js (version in `.nvmrc`): `bun run test`.
+Tests use Vitest on Node.js (version in `.nvmrc`). `src/index.ts` is a
+Hello World placeholder; it does not start the test framework.
 Use `bun run test:ui` to open the Vitest UI.
 
+Lab 6 Labels commands: `bun run test:labels:serial`,
+`bun run test:labels:parallel`, `bun run test:labels:bail`, and
+`bun run test:labels:coverage`. Parallel execution uses UUID-prefixed fixtures;
+`--bail=1` stops at the first failed test. Set `GITLAB_LABELS_PROJECT_ID` to a
+dedicated project where `GITLAB_TOKEN_EDITOR` can create and delete labels.
+With that variable and token present, every Labels integration case runs live
+through the shared `RequestManager` against GitLab, including read, create,
+update, lifecycle and the E2E flow. Without them, the same cases run against
+the deterministic in-memory double, so offline CI still works. Set
+`GITLAB_TOKEN_READER` to a read-only token to exercise the write-rejection case
+against a real role; when it is absent or equal to the editor token, that case
+falls back to an invalid-token check. Use a dedicated test project; every
+successfully created label is removed during cleanup. Contract cases are split
+by read, create, update, lifecycle and live behavior under
+`tests/integration/labels/`.
+Live authentication and anonymous-access checks report HTTP 429 responses as
+skipped, with a reason; the assertion is not verified and should be retried
+after GitLab's rate-limit window.
+
+## Organizing feature tests
+
+Agents working on another feature should keep its integration tests focused
+and follow the Labels suite as a reference:
+
+- Split a large feature spec into files by responsibility, such as read,
+  create, update, lifecycle, and live API behavior. Keep each file small enough
+  to review independently.
+- Move shared feature-specific fixtures, API doubles, types, and assertions
+  into small modules under `tests/support/`; avoid recreating helpers in specs.
+- For local HTTP tests, reuse `LOOPBACK_HOST` and `LOOPBACK_BASE_URL` from
+  `tests/support/loopback.ts`; do not hardcode `127.0.0.1` or its URL prefix.
+- Preserve existing test case IDs, tags, and behavior. Give each test isolated
+  data and clean up resources it creates so serial and parallel runs are safe.
+- Update the feature's package scripts, test/CT configuration, and documentation
+  to discover and describe the new files.
+- Validate the feature suite, including serial and parallel runs where supported,
+  then run typecheck and lint. Check coverage or CT discovery if those workflows
+  are configured for the feature, and document any data collisions, external
+  dependencies, or remaining limitations.
+
 `GITLAB_RETRY_LIMIT` sets the HTTP retry limit and defaults to `0`.
+
+## Environment configuration
+
+`src/core/env.ts` is the single place that loads `.env` (once per process) and
+provides environment values. When adding a variable:
+
+- Add its accessor to the `environment` object in `src/core/env.ts`.
+- Add a blank, non-secret example to `.env.example` and document any default.
+- Read it through `environment.<name>`; do not read `process.env` or call
+  `process.loadEnvFile` in feature code, tests, or CT configuration.
+- Use `setTestRunLogPath()` in the test setup for the injected per-run log path.
+
+## TypeScript import aliases
+
+Use `@/` for source files, `@tests/` for test modules, and `@scripts/` for
+scripts instead of relative paths. These aliases are configured in
+`tsconfig.json` and `vitest.config.ts`. Use the `node:` prefix for Node.js
+built-in module imports. Keep relative imports in Vitest configuration
+bootstrap files, which are loaded before Vitest's aliases apply.
+AI coding agents should follow [AGENTS.md](AGENTS.md).
 
 Copy `.env.example` to `.env` and supply the Wiki project IDs, an editor token
 with `api` scope, and a separate reader token with `read_api` scope. To run the
@@ -111,5 +172,4 @@ Use the environment that matches the collection: `project-labels`,
 
 ## Demo video
 
-Video showing the Postman collections and the automation framework running:
-**TODO — paste the video link here**.
+No demo video link is currently available.

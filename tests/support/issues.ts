@@ -1,14 +1,26 @@
-import fs from 'node:fs';
-import path from 'node:path';
+import { readFileSync } from 'node:fs';
+import { performance } from 'node:perf_hooks';
+import { resolve } from 'node:path';
 import type { Got, Response } from 'got';
 import { expect } from 'vitest';
 import { createGitLabClient } from '@/core/client.ts';
-import { DEFAULT_BASE_URL } from '@/core/env.ts';
+import { runWithConcurrency } from '@/core/concurrency.ts';
+import { environment } from '@/core/env.ts';
+import { readGitLabError, type GitLabError } from '@/core/gitlab-error.ts';
 import { logTestStep } from '@/core/logger.ts';
+import { ContractValidator, loadContract } from '@/core/openapi-contract.ts';
 import { requestManager } from '@/core/request-manager.ts';
 import { issueEndpoints } from '@/domains/issues/issue.endpoints.ts';
-import { IssueSchema, IssueListSchema, type Issue } from '@/domains/issues/issue.schema.ts';
-import { GitLabIssuesMockServer } from './issues-server.ts';
+import {
+  IssueErrorSchema,
+  IssueListSchema,
+  IssueSchema,
+  type Issue,
+} from '@/domains/issues/issue.schema.ts';
+
+// ---------------------------------------------------------------------------
+// Datasets
+// ---------------------------------------------------------------------------
 
 export interface DynamicJsonCase {
   case_id: string;
@@ -18,6 +30,7 @@ export interface DynamicJsonCase {
     description?: string;
     labels?: string;
     confidential?: boolean;
+    issue_type?: string;
   };
   expected_status: number;
   expected_error?: string;
@@ -38,184 +51,281 @@ export function loadDynamicJsonDatasets(): {
   positive_boundary_cases: DynamicJsonCase[];
   negative_edge_cases: DynamicJsonCase[];
 } {
-  const filePath = path.resolve(process.cwd(), 'tests/data/issues-dynamic-datasets.json');
-  const raw = fs.readFileSync(filePath, 'utf-8');
-  return JSON.parse(raw);
+  const filePath = resolve('tests/data/issues-dynamic-datasets.json');
+  return JSON.parse(readFileSync(filePath, 'utf-8'));
+}
+
+// Splits one CSV line. A quoted value can contain commas, and "" inside quotes
+// is an escaped quote (the Lab 5 version kept both quotes in the title).
+export function splitCsvLine(line: string): string[] {
+  const values: string[] = [];
+  let current = '';
+  let quoted = false;
+  for (let i = 0; i < line.length; i++) {
+    const char = line[i];
+    if (quoted && char === '"' && line[i + 1] === '"') {
+      current += '"';
+      i++;
+    } else if (char === '"') {
+      quoted = !quoted;
+    } else if (char === ',' && !quoted) {
+      values.push(current);
+      current = '';
+    } else {
+      current += char;
+    }
+  }
+  values.push(current);
+  return values.map((value) => value.trim());
 }
 
 export function loadCsvEdgeCases(): CsvEdgeCase[] {
-  const filePath = path.resolve(process.cwd(), 'tests/data/issues-edge-cases.csv');
-  const raw = fs.readFileSync(filePath, 'utf-8').trim().split('\n');
-  const [headerLine, ...dataLines] = raw;
-  if (!headerLine) return [];
-
-  return dataLines.map((line) => {
-    const parts = line.match(/(?:^|,)("(?:[^"]|"")*"|[^,]*)/g)?.map((s) => s.replace(/^,/, '').replace(/^"|"$/g, '').trim()) ?? [];
+  const filePath = resolve('tests/data/issues-edge-cases.csv');
+  const [header, ...rows] = readFileSync(filePath, 'utf-8').trim().split('\n');
+  if (!header) return [];
+  return rows.map((line) => {
+    const [caseId, title, description, labels, confidential, status, rule] =
+      splitCsvLine(line);
     return {
-      case_id: parts[0] ?? '',
-      title: parts[1] ?? '',
-      description: parts[2] ?? '',
-      labels: parts[3] ?? '',
-      confidential: parts[4] === 'true',
-      expected_status: Number(parts[5] || 200),
-      validation_rule: parts[6] ?? '',
+      case_id: caseId ?? '',
+      title: title ?? '',
+      description: description ?? '',
+      labels: labels ?? '',
+      confidential: confidential === 'true',
+      expected_status: Number(status),
+      validation_rule: rule ?? '',
     };
   });
 }
 
-export function expectJson(response: Response<unknown>, expectedStatus: number): void {
-  expect(response.statusCode).toBe(expectedStatus);
-  expect(response.headers['content-type']).toContain('application/json');
+// ---------------------------------------------------------------------------
+// Schema checks: Zod (our contract) + Ajv against GitLab's OpenAPI document
+// ---------------------------------------------------------------------------
+
+export const ISSUES_CONTRACT_PATH = 'tests/contracts/gitlab-issues.openapi.json';
+
+// Fields that must always come back in an issue and can never be null.
+export const CORE_ISSUE_FIELDS = [
+  'id',
+  'iid',
+  'project_id',
+  'title',
+  'state',
+  'created_at',
+  'updated_at',
+  'labels',
+  'author',
+  'confidential',
+  'web_url',
+];
+
+const contract = new ContractValidator(loadContract(ISSUES_CONTRACT_PATH), {
+  APIEntitiesIssue: CORE_ISSUE_FIELDS,
+  APIEntitiesIssueDetails: CORE_ISSUE_FIELDS,
+});
+
+export function expectContract(
+  schemaName: string,
+  body: unknown,
+  options: { list?: boolean } = {},
+): void {
+  const result = contract.validate(schemaName, body, options);
+  expect(result.errors, `response does not match ${schemaName}`).toEqual([]);
 }
 
-export function expectValidIssue(body: unknown): Issue {
+export function expectValidIssue(body: unknown, schemaName = 'APIEntitiesIssueDetails'): Issue {
+  expectContract(schemaName, body);
   return IssueSchema.parse(body);
 }
 
 export function expectValidIssueList(body: unknown): Issue[] {
+  expectContract('APIEntitiesIssue', body, { list: true });
   return IssueListSchema.parse(body);
 }
 
-export class IssueContext {
-  readonly projectId: string;
-  baseUrl: string;
-  readonly runId: number;
-  reporterClient!: Got;
-  ownerClient!: Got;
-  guestClient!: Got;
-  unauthorizedClient!: Got;
-  private readonly ownedIssueIids = new Set<number>();
-  private mockServer: GitLabIssuesMockServer | null = null;
+export function expectGitLabError(
+  response: Response<unknown>,
+  status: number,
+  message?: RegExp,
+): GitLabError {
+  expect(response.statusCode).toBe(status);
+  expect(response.headers['content-type']).toContain('application/json');
+  IssueErrorSchema.parse(response.body);
+  const error = readGitLabError(response.statusCode, response.body);
+  expect(error).toBeDefined();
+  if (message) expect(error?.message).toMatch(message);
+  return error as GitLabError;
+}
 
-  constructor() {
-    this.projectId = process.env.GITLAB_PROJECT_ID || '829471';
-    this.baseUrl = process.env.GITLAB_BASE_URL || DEFAULT_BASE_URL;
-    this.runId = Date.now();
-    this.rebuildClients();
+// ---------------------------------------------------------------------------
+// Live context
+// ---------------------------------------------------------------------------
+
+export const liveIssues = {
+  projectId: environment.gitlabIssuesProjectId ?? '',
+  token: environment.gitlabIssuesToken ?? '',
+  foreignProjectId: environment.gitlabForeignProjectId || '278964',
+  foreignIssueIid: Number(environment.gitlabForeignIssueIid || 1),
+  get ready(): boolean {
+    return this.projectId !== '' && this.token !== '';
+  },
+};
+
+if (!liveIssues.ready) {
+  console.warn(
+    'Issues live suite skipped: set GITLAB_ISSUES_PROJECT_ID and GITLAB_ISSUES_TOKEN (see .env.example).',
+  );
+}
+
+type Query = Record<string, string | number | boolean>;
+
+// The shared client waits 10 s. From the GitHub runner GitLab sometimes takes
+// longer than that, and a CT run failed only because of it.
+const ISSUES_TIMEOUT_MS = 30_000;
+
+export interface CleanupSummary {
+  removed: number;
+  failed: number[];
+  durationMs: number;
+}
+
+export class IssueContext {
+  readonly runLabel: string;
+  readonly project: string;
+  projectNumericId = 0;
+  readonly owner: Got;
+  readonly invalidToken: Got;
+  readonly anonymous: Got;
+  private readonly created = new Set<number>();
+
+  // `scope` goes into the run label so each spec file only sees and deletes
+  // its own issues, also when the files run in parallel.
+  constructor(scope: string) {
+    this.runLabel = `sqe3-l6-${scope}-${Date.now().toString(36)}`;
+    this.project = encodeURIComponent(liveIssues.projectId);
+    const timeoutMs = ISSUES_TIMEOUT_MS;
+    this.owner = createGitLabClient({ token: liveIssues.token, timeoutMs });
+    this.invalidToken = createGitLabClient({ token: 'glpat-invalid-on-purpose', timeoutMs });
+    this.anonymous = createGitLabClient({ token: '', timeoutMs });
   }
 
   async init(): Promise<void> {
-    const hasLiveAuth = process.env.GITLAB_TOKEN_REPORTER && !process.env.GITLAB_TOKEN_REPORTER.startsWith('glpat-test-');
-    if (!hasLiveAuth) {
-      this.mockServer = new GitLabIssuesMockServer();
-      this.baseUrl = await this.mockServer.start();
-      this.rebuildClients();
-      logTestStep('MOCK_HTTP_SERVER', `Initialized local HTTP API contract server on ${this.baseUrl}`);
+    const response = await requestManager.request<{ id: number }>(
+      'GET',
+      `projects/${this.project}`,
+      { client: this.owner, testCase: 'SETUP' },
+    );
+    if (response.statusCode !== 200) {
+      throw new Error(
+        `Cannot open project ${liveIssues.projectId} with the owner token (HTTP ${response.statusCode})`,
+      );
     }
+    this.projectNumericId = response.body.id;
+    logTestStep(
+      'SETUP',
+      `Project ${liveIssues.projectId} (id ${this.projectNumericId}), run label ${this.runLabel}`,
+    );
   }
 
-  private rebuildClients(): void {
-    const tokenReporter = process.env.GITLAB_TOKEN_REPORTER || 'glpat-test-reporter-token';
-    const tokenOwner = process.env.GITLAB_TOKEN_OWNER || 'glpat-test-owner-token';
-    const tokenGuest = process.env.GITLAB_TOKEN_GUEST || 'glpat-test-guest-token';
-
-    this.reporterClient = createGitLabClient({ baseUrl: this.baseUrl, token: tokenReporter });
-    this.ownerClient = createGitLabClient({ baseUrl: this.baseUrl, token: tokenOwner });
-    this.guestClient = createGitLabClient({ baseUrl: this.baseUrl, token: tokenGuest });
-    this.unauthorizedClient = createGitLabClient({ baseUrl: this.baseUrl, token: 'invalid_token_xyz' });
+  withRunLabel(labels?: string): string {
+    return [labels, this.runLabel].filter(Boolean).join(',');
   }
 
-  trackIssue(iid: number): void {
-    this.ownedIssueIids.add(iid);
-  }
-
-  getTrackedCount(): number {
-    return this.ownedIssueIids.size;
-  }
-
-  getTrackedIids(): number[] {
-    return Array.from(this.ownedIssueIids);
-  }
-
-  async createIssueViaManager(
+  async create(
     payload: Record<string, unknown>,
-    testCase = 'TC_ISSUE_CREATE',
+    testCase: string,
   ): Promise<Response<Issue | Record<string, unknown>>> {
-    logTestStep(testCase, `Creating issue via Singleton RequestManager at ${this.baseUrl}`);
-    const response = await requestManager.request<Issue>('POST', issueEndpoints.issues(this.projectId), {
-      client: this.reporterClient,
-      json: payload,
-      testCase,
-    });
-
-    if (response.statusCode === 201 && (response.body as Issue)?.iid) {
-      this.trackIssue((response.body as Issue).iid);
-    }
-
+    const json = { ...payload, labels: this.withRunLabel(payload.labels as string | undefined) };
+    const response = await requestManager.request<Issue>(
+      'POST',
+      issueEndpoints.issues(this.project),
+      { client: this.owner, json, testCase },
+    );
+    const iid = (response.body as Issue | undefined)?.iid;
+    if (response.statusCode === 201 && iid) this.created.add(iid);
     return response;
   }
 
-  async getIssueViaManager(
-    iid: number,
-    testCase = 'TC_ISSUE_GET',
-  ): Promise<Response<Issue | Record<string, unknown>>> {
-    logTestStep(testCase, `Retrieving issue iid=${iid} via Singleton RequestManager`);
-    return requestManager.request<Issue>('GET', issueEndpoints.issue(this.projectId, iid), {
-      client: this.reporterClient,
-      testCase,
-    });
+  get(iid: number, testCase: string, client = this.owner) {
+    return requestManager.request<Issue | Record<string, unknown>>(
+      'GET',
+      issueEndpoints.issue(this.project, iid),
+      { client, testCase },
+    );
   }
 
-  async listIssuesViaManager(
-    testCase = 'TC_ISSUE_LIST',
-  ): Promise<Response<Issue[] | Record<string, unknown>>> {
-    logTestStep(testCase, `Listing project issues via Singleton RequestManager`);
-    return requestManager.request<Issue[]>('GET', issueEndpoints.issues(this.projectId), {
-      client: this.reporterClient,
-      testCase,
-    });
+  list(query: Query, testCase: string, client = this.owner) {
+    return requestManager.request<Issue[] | Record<string, unknown>>(
+      'GET',
+      issueEndpoints.issues(this.project),
+      { client, testCase, searchParams: query },
+    );
   }
 
-  async updateIssueViaManager(
-    iid: number,
-    payload: Record<string, unknown>,
-    testCase = 'TC_ISSUE_UPDATE',
-  ): Promise<Response<Issue | Record<string, unknown>>> {
-    logTestStep(testCase, `Updating issue iid=${iid} via Singleton RequestManager`);
-    return requestManager.request<Issue>('PUT', issueEndpoints.issue(this.projectId, iid), {
-      client: this.reporterClient,
-      json: payload,
-      testCase,
-    });
+  update(iid: number, payload: Record<string, unknown>, testCase: string) {
+    return requestManager.request<Issue | Record<string, unknown>>(
+      'PUT',
+      issueEndpoints.issue(this.project, iid),
+      { client: this.owner, json: payload, testCase },
+    );
   }
 
-  async deleteIssueViaManager(
-    iid: number,
-    testCase = 'TC_ISSUE_DELETE',
-    client = this.ownerClient,
-  ): Promise<Response<unknown>> {
-    logTestStep(testCase, `Deleting issue iid=${iid} via Singleton RequestManager`);
-    const response = await requestManager.request('DELETE', issueEndpoints.issue(this.projectId, iid), {
-      client,
-      testCase,
-    });
-    if (response.statusCode === 204 || response.statusCode === 200) {
-      this.ownedIssueIids.delete(iid);
-    }
+  async remove(iid: number, testCase: string, client = this.owner) {
+    const response = await requestManager.request(
+      'DELETE',
+      issueEndpoints.issue(this.project, iid),
+      { client, testCase },
+    );
+    if (response.statusCode === 204) this.created.delete(iid);
     return response;
   }
 
-  async cleanupAll(testCase = 'TEARDOWN_CLEANUP'): Promise<void> {
-    const totalToClean = this.ownedIssueIids.size;
-    logTestStep(testCase, `Executing automated post-condition teardown for ${totalToClean} tracked issues`);
+  tracked(): number[] {
+    return [...this.created];
+  }
 
-    for (const iid of Array.from(this.ownedIssueIids)) {
-      try {
-        const delRes = await requestManager.request('DELETE', issueEndpoints.issue(this.projectId, iid), {
-          client: this.ownerClient,
-          testCase,
-        });
-        logTestStep(testCase, `Teardown: successfully removed issue iid=${iid} (HTTP ${delRes.statusCode})`);
-      } catch (err: any) {
-        logTestStep(testCase, `Teardown: failed to delete issue ${iid}: ${err.message}`);
-      } finally {
-        this.ownedIssueIids.delete(iid);
-      }
+  // Deletes what the tests created, five requests at a time by default.
+  async cleanupTracked(testCase = 'TEARDOWN', limit = 5): Promise<CleanupSummary> {
+    const iids = this.tracked();
+    const start = performance.now();
+    const results = await runWithConcurrency(iids, limit, (iid) => this.remove(iid, testCase));
+    const failed = iids.filter((_, index) => {
+      const result = results[index];
+      return result?.status !== 'fulfilled' || ![204, 404].includes(result.value.statusCode);
+    });
+    for (const iid of iids) if (!failed.includes(iid)) this.created.delete(iid);
+    const summary = {
+      removed: iids.length - failed.length,
+      failed,
+      durationMs: Math.round(performance.now() - start),
+    };
+    if (iids.length > 0) {
+      logTestStep(
+        testCase,
+        `Removed ${summary.removed}/${iids.length} issues in ${summary.durationMs} ms` +
+          (failed.length ? `, could not remove: ${failed.join(', ')}` : ''),
+      );
     }
+    return summary;
+  }
 
-    if (this.mockServer) {
-      await this.mockServer.stop();
-      logTestStep(testCase, 'Stopped local HTTP API contract server');
+  // Last safety net: anything still carrying this run's label (for example an
+  // issue from a test that crashed before tracking it) is deleted, and then
+  // the label that GitLab created on the fly is removed too.
+  async sweep(): Promise<void> {
+    const leftovers = await this.list(
+      { labels: this.runLabel, state: 'all', per_page: 100 },
+      'TEARDOWN_SWEEP',
+    );
+    if (Array.isArray(leftovers.body)) {
+      for (const issue of leftovers.body as Issue[]) this.created.add(issue.iid);
     }
+    await this.cleanupTracked('TEARDOWN_SWEEP');
+    const label = await requestManager.request(
+      'DELETE',
+      `projects/${this.project}/labels/${encodeURIComponent(this.runLabel)}`,
+      { client: this.owner, testCase: 'TEARDOWN_SWEEP' },
+    );
+    logTestStep('TEARDOWN_SWEEP', `Label ${this.runLabel} removed (HTTP ${label.statusCode})`);
   }
 }

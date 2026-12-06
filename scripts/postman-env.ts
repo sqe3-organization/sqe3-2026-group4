@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 interface PostmanVariable {
   key: string;
   value: string;
-  type: 'secret' | 'default';
+  type: 'secret';
   enabled: boolean;
 }
 
@@ -20,7 +20,9 @@ function loadDotEnv(path = '.env'): Record<string, string> {
   try {
     raw = readFileSync(path, 'utf8');
   } catch {
-    throw new Error(`Missing ${path}. Copy .env.example to .env and fill it in.`);
+    throw new Error(
+      `Missing ${path}. Copy .env.example to .env and fill it in.`,
+    );
   }
 
   for (const line of raw.split('\n')) {
@@ -35,12 +37,18 @@ function loadDotEnv(path = '.env'): Record<string, string> {
 function required(env: Record<string, string>, name: string): string {
   const value = env[name] ?? '';
 
-  if (!value) throw new Error(`Set ${name} in .env before generating the Postman environments.`);
+  if (!value)
+    throw new Error(
+      `Set ${name} in .env before generating the Postman environments.`,
+    );
 
   return value;
 }
 
-function environment(name: string, values: Record<string, string>): PostmanEnvironment {
+function environment(
+  name: string,
+  values: Record<string, string>,
+): PostmanEnvironment {
   return {
     name,
     values: Object.entries(values).map(([key, value]) => ({
@@ -99,5 +107,7 @@ mkdirSync('reports/postman', { recursive: true });
 for (const [slug, content] of Object.entries(environments)) {
   const file = `reports/postman/${slug}.postman_environment.json`;
   writeFileSync(file, `${JSON.stringify(content, null, 2)}\n`, { mode: 0o600 });
-  console.log(`${file} (${content.values.map((variable) => variable.key).join(', ')})`);
+  console.log(
+    `${file} (${content.values.map((variable) => variable.key).join(', ')})`,
+  );
 }

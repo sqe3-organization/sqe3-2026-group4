@@ -12,7 +12,7 @@ flowchart TD
     specs --> fixtures
   end
   subgraph domains["Business layer — src/domains/"]
-    endpoints["Wiki, Issues and Repositories endpoints"]
+    endpoints["Wiki, Issues, Labels and Repositories endpoints"]
     schemas["Feature response schemas"]
   end
   subgraph core["Core layer — src/core/"]
@@ -31,17 +31,23 @@ flowchart TD
   fixtures --> schemas
   specs --> schemas
   fixtures --> manager
-  specs -->|"Repositories requests"| client
+  specs --> manager
   client -->|"HTTP"| gitlab["GitLab REST API"]
 ```
 
 | Layer | Responsibility |
 | --- | --- |
 | Test | `tests/unit/` validates the shared core. `tests/integration/` defines feature scenarios and assertions. `tests/support/` manages fixtures, data and cleanup, and `tests/setup/` prepares the environment and per-run log path. |
-| Business | `src/domains/` groups endpoint builders and Zod response schemas by feature. |
+| Business | `src/domains/` groups endpoint builders and Zod response schemas by feature, including Labels routes and schemas. |
 | Core | `src/core/` configures Got, sends requests through the shared `RequestManager`, records Pino events and summarizes the execution log. |
 
-Wiki uses the shared request manager for live requests. Repositories sends requests through the shared Got client. Labels exercises an in-memory simulation, so its domain contains response schemas. Issues combines simulated assertions with HTTP calls in its fixture.
+Wiki, Issues and Repositories dispatch HTTP requests through the shared
+`RequestManager`. Labels is dual-mode: with `GITLAB_LABELS_PROJECT_ID` and
+`GITLAB_TOKEN_EDITOR` it dispatches every case through the shared
+`RequestManager` to GitLab, and without them it uses a deterministic in-memory
+double. Both modes use the Labels domain routes and response schemas. Live
+labels use unique UUID-prefixed names and remove every created label during
+teardown.
 
 ## Folder structure
 
@@ -50,7 +56,7 @@ src/
 ├── core/                    # Environment, HTTP client, request manager, logs and reports
 └── domains/
     ├── issues/              # Issue routes and schemas
-    ├── labels/              # Label schemas
+    ├── labels/              # Label routes and schemas
     ├── repositories/        # Repository routes and schemas
     └── wiki/                # Wiki routes and schemas
 tests/

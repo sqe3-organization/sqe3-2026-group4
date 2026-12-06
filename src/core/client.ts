@@ -4,12 +4,13 @@ import {
   DEFAULT_BASE_URL,
   DEFAULT_TIMEOUT_MS,
   DEFAULT_USER_AGENT,
+  environment,
   resolveGitLabRetryLimit,
   resolveGitLabToken,
   type GitLabClientConfig,
-} from './env.ts';
+} from '@/core/env.ts';
 
-export type { GitLabClientConfig } from './env.ts';
+export type { GitLabClientConfig } from '@/core/env.ts';
 
 function createHeaders(
   token: string,
@@ -30,7 +31,7 @@ function createHeaders(
 export function createGitLabClient(config: GitLabClientConfig = {}): Got {
   return got.extend({
     prefixUrl:
-      config.baseUrl || process.env.GITLAB_BASE_URL || DEFAULT_BASE_URL,
+      config.baseUrl || environment.gitlabBaseUrl || DEFAULT_BASE_URL,
     responseType: 'json',
     throwHttpErrors: false,
     timeout: {
