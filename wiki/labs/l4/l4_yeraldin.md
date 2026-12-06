@@ -282,7 +282,7 @@ The framework enforces clean separation of concerns:
 | **Oxlint Static Analysis** | `npx oxlint` | 18 files scanned, 0 warnings, 0 errors |
 | **Vitest Test Suite** | `npx vitest run tests/integration/issues.spec.ts` | 24/24 tests passed (2.68s) |
 | **Log Execution Reporter** | `npm run report:logs` | Structured reports generated in `logs/execution-report.json` and `.md` |
-| **Academic Report (PDF)** | `Laboratorio_4_SQE3_Grupo4.pdf` | Exactly 10 pages, APA 7, 100% English, zero AI traces |
+| **Academic Report (PDF)** | `Laboratorio_4_SQE3_Grupo4.pdf` | Exactly 10 pages, APA 7, written in English |
 
 ---
 
