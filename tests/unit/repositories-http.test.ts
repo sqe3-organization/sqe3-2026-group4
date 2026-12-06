@@ -19,7 +19,7 @@ it('TC_REPO_HTTP_001: follows a repository tree entry to its blob over HTTP', as
   const content = Buffer.from('# Repositories HTTP fixture\n');
   const sha = gitBlobSha(content);
   const responses = new Map<string, unknown>([
-    [repositoryEndpoints.project(projectId), { default_branch: 'main' }],
+    [repositoryEndpoints.project(projectId), { default_branch: 'main', empty_repo: false }],
     [
       `${repositoryEndpoints.tree(projectId)}?ref=main`,
       [

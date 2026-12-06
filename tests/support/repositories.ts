@@ -123,6 +123,7 @@ export class RepositoryContext {
   private readonly trackedFilePaths = new Set<string>();
   private readonly token = environment.gitlabRepositoriesToken?.trim() ?? '';
   private branchCreated = false;
+  private writeRepositoryEmpty = false;
 
   constructor() {
     this.projectId = environment.gitlabProjectId || '86160682';
@@ -164,7 +165,9 @@ export class RepositoryContext {
       response.statusCode,
       `Expected access to GitLab fixture project ${this.writeProjectId} using GITLAB_REPOSITORIES_TOKEN.`,
     ).toBe(200);
-    this.defaultBranch = RepositoryProjectSchema.parse(response.body).default_branch;
+    const project = RepositoryProjectSchema.parse(response.body);
+    this.defaultBranch = project.default_branch;
+    this.writeRepositoryEmpty = project.empty_repo;
     logTestStep(
       'GLOBAL_SETUP',
       `Initialized RepositoryContext on ${this.baseUrl}: read project ${this.projectId}, write project ${this.writeProjectId} (default branch ${this.defaultBranch}), test branch ${this.testBranch}`
@@ -173,17 +176,22 @@ export class RepositoryContext {
 
   private rebuildClients(): void {
     const userAgent = 'SQE3-GitLab-Test-Framework/1.0 (Repositories-Module)';
-    this.editorClient = createGitLabClient({
-      baseUrl: this.baseUrl,
-      token: this.token,
-      userAgent
-    });
-    this.anonymousClient = createGitLabClient({ baseUrl: this.baseUrl, token: '', userAgent });
-    this.invalidTokenClient = createGitLabClient({
-      baseUrl: this.baseUrl,
-      token: 'invalid-token-sqe3',
-      userAgent
-    });
+    const clientFor = (token: string) => {
+      const client = createGitLabClient({ baseUrl: this.baseUrl, token, userAgent });
+      if (environment.gitlabRetryLimit !== undefined) return client;
+
+      return client.extend({
+        retry: {
+          limit: 2,
+          methods: ['GET'],
+          statusCodes: [],
+          errorCodes: ['ECONNRESET'],
+        },
+      });
+    };
+    this.editorClient = clientFor(this.token);
+    this.anonymousClient = clientFor('');
+    this.invalidTokenClient = clientFor('invalid-token-sqe3');
   }
 
   trackedFilePathList(): string[] {
@@ -232,6 +240,11 @@ export class RepositoryContext {
 
   async ensureTestCaseBranch(testCase: string): Promise<void> {
     if (this.branchCreated) return;
+    if (this.writeRepositoryEmpty || this.defaultBranch.startsWith('sqe3-auto-tests/')) {
+      throw new Error(
+        `Initialize fixture project ${this.writeProjectId} with a permanent default branch before running write tests.`,
+      );
+    }
     const bootstrapPath = `${this.runDirectory}/bootstrap.md`;
     const response = await this.createFileViaManager(
       bootstrapPath,

@@ -7,6 +7,7 @@ export const GitLabVersionSchema = z.object({
 
 export const RepositoryProjectSchema = z.object({
   default_branch: z.string().min(1),
+  empty_repo: z.boolean(),
 });
 
 export const TreeEntrySchema = z.object({
