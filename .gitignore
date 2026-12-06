@@ -7,3 +7,5 @@ coverage/
 /logs/
 /reports/
 /.vitest/
+bun.lock
+package-lock.json
