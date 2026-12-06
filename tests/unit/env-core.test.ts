@@ -13,12 +13,14 @@ const getters: Array<[keyof typeof environment, string]> = [
   ['gitlabBaseUrl', 'GITLAB_BASE_URL'],
   ['gitlabRetryLimit', 'GITLAB_RETRY_LIMIT'],
   ['gitlabTokenEditor', 'GITLAB_TOKEN_EDITOR'],
+  ['gitlabLabelsTokenEditor', 'GITLAB_LABELS_TOKEN_EDITOR'],
   ['gitlabToken', 'GITLAB_TOKEN'],
   ['glabToken', 'GLAB_TOKEN'],
   ['gitlabTokenReporter', 'GITLAB_TOKEN_REPORTER'],
   ['gitlabTokenOwner', 'GITLAB_TOKEN_OWNER'],
   ['gitlabTokenGuest', 'GITLAB_TOKEN_GUEST'],
   ['gitlabTokenReader', 'GITLAB_TOKEN_READER'],
+  ['gitlabLabelsTokenReader', 'GITLAB_LABELS_TOKEN_READER'],
   ['gitlabProjectId', 'GITLAB_PROJECT_ID'],
   ['gitlabLabelsProjectId', 'GITLAB_LABELS_PROJECT_ID'],
   ['gitlabIssuesProjectId', 'GITLAB_ISSUES_PROJECT_ID'],
@@ -68,6 +70,18 @@ describe('environment configuration', () => {
   it.each(getters)('reads %s from %s', (getter, key) => {
     process.env[key] = `value-for-${key}`;
     expect(environment[getter]).toBe(`value-for-${key}`);
+  });
+
+  it('prefers Labels-specific tokens and falls back to shared tokens', () => {
+    process.env.GITLAB_TOKEN_EDITOR = 'shared-editor';
+    process.env.GITLAB_TOKEN_READER = 'shared-reader';
+    expect(environment.gitlabLabelsTokenEditor).toBe('shared-editor');
+    expect(environment.gitlabLabelsTokenReader).toBe('shared-reader');
+
+    process.env.GITLAB_LABELS_TOKEN_EDITOR = 'labels-editor';
+    process.env.GITLAB_LABELS_TOKEN_READER = 'labels-reader';
+    expect(environment.gitlabLabelsTokenEditor).toBe('labels-editor');
+    expect(environment.gitlabLabelsTokenReader).toBe('labels-reader');
   });
 
   it('returns undefined when a variable is absent', () => {

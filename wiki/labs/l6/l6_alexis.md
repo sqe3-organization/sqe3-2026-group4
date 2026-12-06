@@ -31,18 +31,18 @@ The code-coverage percentage measures executed source statements and branches;
 it does not indicate how much of the API contract is covered. The feature-level
 matrix below tracks request and response behavior separately:
 
-| Request | Cases | Expected responses | Schema or outcome |
-| --- | --- | --- | --- |
-| GET collection | `TC_LABEL_GET_000`–`004` | 200, 404 | List, search, pagination, archived filter; error envelope for missing label |
-| POST collection | `TC_LABEL_POST_001`–`005` | 201, 400, 401 | Label response; missing required fields and invalid-token error |
-| PUT resource | `TC_LABEL_PUT_001`–`005` | 200, 400, 403 | Updated label; validation and authorization error envelopes |
-| DELETE resource | `TC_LABEL_DELETE_001`–`002` | 204, 404 | Empty successful response or error envelope |
-| Multi-endpoint flow | `TC_LABEL_E2E_001` | 200, 204 | Create, retrieve, update, filter, delete and verify absence |
-| Live GitLab flow | `TC_LABEL_L6_LIVE_001` | 200, 201, 204 | Full live create/read/update/delete flow with owned-label cleanup |
+| Request             | Cases                       | Expected responses | Schema or outcome                                                           |
+| ------------------- | --------------------------- | ------------------ | --------------------------------------------------------------------------- |
+| GET collection      | `TC_LABEL_GET_000`–`004`    | 200, 404           | List, search, pagination, archived filter; error envelope for missing label |
+| POST collection     | `TC_LABEL_POST_001`–`005`   | 201, 400, 401      | Label response; missing required fields and invalid-token error             |
+| PUT resource        | `TC_LABEL_PUT_001`–`005`    | 200, 400, 403      | Updated label; validation and authorization error envelopes                 |
+| DELETE resource     | `TC_LABEL_DELETE_001`–`002` | 204, 404           | Empty successful response or error envelope                                 |
+| Multi-endpoint flow | `TC_LABEL_E2E_001`          | 200, 204           | Create, retrieve, update, filter, delete and verify absence                 |
+| Live GitLab flow    | `TC_LABEL_L6_LIVE_001`      | 200, 201, 204      | Full live create/read/update/delete flow with owned-label cleanup           |
 
 Error responses are checked against `LabelErrorSchema`; successful resource
 responses use `LabelSchema` or `LabelListSchema`. When
-`GITLAB_LABELS_PROJECT_ID` and `GITLAB_TOKEN_EDITOR` are configured, the read,
+`GITLAB_LABELS_PROJECT_ID` and `GITLAB_LABELS_TOKEN_EDITOR` are configured, the read,
 create, update, lifecycle and live cases all dispatch to GitLab through the
 shared `RequestManager`. When they are absent, the same cases use the
 deterministic in-memory double and the live E2E case is skipped.
@@ -55,7 +55,7 @@ bun run test:coverage
 ```
 
 The Labels integration suite is dual-mode. With a writable
-`GITLAB_LABELS_PROJECT_ID` and `GITLAB_TOKEN_EDITOR`, every case uses the live
+`GITLAB_LABELS_PROJECT_ID` and `GITLAB_LABELS_TOKEN_EDITOR`, every case uses the live
 GitLab API through the shared `RequestManager`; without them, the same cases
 use the deterministic in-memory double so offline CI remains stable. The
 loopback unit test additionally covers the shared transport and
@@ -112,10 +112,10 @@ bun run test:labels:parallel
 
 The divided five-file suite was measured on 2026-12-01:
 
-| Execution | Workers | Duration | Result |
-| --- | ---: | ---: | --- |
-| Serial | 1 | 2.00 s | 23/23 passed |
-| Parallel | 4 | 3.08 s | 23/23 passed |
+| Execution | Workers | Duration | Result       |
+| --------- | ------: | -------: | ------------ |
+| Serial    |       1 |   2.00 s | 23/23 passed |
+| Parallel  |       4 |   3.08 s | 23/23 passed |
 
 Both runs passed, but parallel execution was slower for this small suite.
 Vitest's worker startup and per-file isolation outweigh the test work here.
@@ -153,8 +153,9 @@ Remaining improvements are:
   organizational schema source is stable.
 
 The Labels CT configuration is wired to the continuous-testing workflow and the
-Labels step now receives `GITLAB_LABELS_PROJECT_ID`, `GITLAB_TOKEN_EDITOR` and
-`GITLAB_TOKEN_READER`. When those Actions values are configured, CT executes the
+Labels step now receives `GITLAB_LABELS_PROJECT_ID`,
+`GITLAB_LABELS_TOKEN_EDITOR` and `GITLAB_LABELS_TOKEN_READER`, with the shared
+token variables retained as fallbacks. When those Actions values are configured, CT executes the
 live suite; otherwise it falls back to the contract double, so the job remains
 green without external credentials.
 
@@ -166,6 +167,6 @@ dedicated writable project (`82742355`) was configured through
 `GITLAB_LABELS_PROJECT_ID`. The full integration suite then ran live and passed
 23/23, including create, read, update, delete and the E2E flow. Every created
 label was tracked and deleted during cleanup, so no test data remained. To
-repeat the live run, set `GITLAB_LABELS_PROJECT_ID` and `GITLAB_TOKEN_EDITOR`
-to a project and token with label write permission. If the variables are
-absent, the suite automatically uses the in-memory double.
+repeat the live run, set `GITLAB_LABELS_PROJECT_ID` and
+`GITLAB_LABELS_TOKEN_EDITOR` to a project and token with label write permission.
+If the variables are absent, the suite automatically uses the in-memory double.
