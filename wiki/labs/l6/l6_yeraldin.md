@@ -3,7 +3,7 @@
 This page covers my part of Lab 6, the GitLab Issues API. Branch:
 `feat/l6-yeraldin-issues-api` (created from `refactor/import-aliases`).
 All runs below were made against a private GitLab project
-(`GITLAB_PROJECT_ID`) with an owner token (`GITLAB_TOKEN_OWNER`), both read
+(`GITLAB_ISSUES_PROJECT_ID`) with an owner token (`GITLAB_ISSUES_TOKEN`), both read
 from `.env`. Screenshots and raw logs are in `assets/yeraldin/`.
 
 ## Starting point
@@ -228,10 +228,10 @@ worker count grows.
 
 What is still missing:
 
-- CT needs the `GITLAB_TOKEN_OWNER` secret for my project. Without it the
-  live Issues suite is skipped (it prints why) instead of failing.
-- `GITLAB_PROJECT_ID` is shared with Repositories in CT; Issues should get
-  its own variable.
+- Each feature now has its own token and project variables in CT, so suites
+  do not share credentials. Issues uses the `GITLAB_ISSUES_TOKEN` secret and
+  the `GITLAB_ISSUES_PROJECT_ID` variable; without them the live suite is
+  skipped (it prints why) instead of failing.
 - Coverage is not tracked over time; the next step is to keep the JSON report
   as a CT artifact and compare cuts.
 - The 23 "possible now" parameters from the gap analysis.
@@ -263,8 +263,8 @@ What is still missing:
 
 ## How to run
 
-1. Copy `.env.example` to `.env` and set `GITLAB_PROJECT_ID` and
-   `GITLAB_TOKEN_OWNER` (a token with `api` scope, owner of the project).
+1. Copy `.env.example` to `.env` and set `GITLAB_ISSUES_PROJECT_ID` and
+   `GITLAB_ISSUES_TOKEN` (a token with `api` scope, owner of the project).
 2. `bun run test:issues` (or `:smoke`, `:regression`, `:serial`, `:parallel`,
    `:bail`).
 3. `bun run coverage:issues` for API coverage of the last run.

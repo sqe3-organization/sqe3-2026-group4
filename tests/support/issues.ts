@@ -162,8 +162,8 @@ export function expectGitLabError(
 // ---------------------------------------------------------------------------
 
 export const liveIssues = {
-  projectId: environment.gitlabProjectId ?? '',
-  token: environment.gitlabTokenOwner ?? '',
+  projectId: environment.gitlabIssuesProjectId ?? '',
+  token: environment.gitlabIssuesToken ?? '',
   foreignProjectId: environment.gitlabForeignProjectId || '278964',
   foreignIssueIid: Number(environment.gitlabForeignIssueIid || 1),
   get ready(): boolean {
@@ -173,7 +173,7 @@ export const liveIssues = {
 
 if (!liveIssues.ready) {
   console.warn(
-    'Issues live suite skipped: set GITLAB_PROJECT_ID and GITLAB_TOKEN_OWNER (see .env.example).',
+    'Issues live suite skipped: set GITLAB_ISSUES_PROJECT_ID and GITLAB_ISSUES_TOKEN (see .env.example).',
   );
 }
 
