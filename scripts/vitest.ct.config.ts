@@ -12,6 +12,9 @@ export default defineConfig({
   test: {
     ...baseConfig.test,
     include: ['tests/integration/**/*.spec.ts'],
+    bail: environment.vitestFailFast === 'true' ? 1 : 0,
+    fileParallelism: environment.vitestParallel === 'true',
+    maxWorkers: 2,
     reporters: [
       'default',
       ['junit', { outputFile: join(reportDir, 'junit.xml') }],

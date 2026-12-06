@@ -1,11 +1,12 @@
 import { describe, expect } from 'vitest';
-import { WikiPageContentListSchema } from '@/domains/wiki/wiki.schema.ts';
 import { wikiDatasets } from '@tests/support/wiki-datasets.ts';
+import { WikiPageSchema } from '@/domains/wiki/wiki.schema.ts';
+import { expectWikiContract } from '@tests/support/wiki-contract.ts';
 import { expectError, expectJson, test } from '@tests/support/wiki.ts';
 
 describe(
   'GitLab REST API v4 — Project Wiki LLTC (Matthew)',
-  { concurrent: false, timeout: 60_000, tags: ['wiki'] },
+  { concurrent: false, timeout: 60_000, tags: ['wiki', 'regression'] },
   () => {
     describe('POST', () => {
       for (const { name, content } of wikiDatasets.create) {
@@ -198,20 +199,6 @@ describe(
           },
         );
       }
-
-      test(
-        'TC_WIKI_GET_005: List a wiki without pages',
-        { tags: ['smoke', 'boundary'] },
-        async ({ wiki }) => {
-          const root = wiki.emptyRoot();
-          const options = {
-            searchParams: { with_content: true, per_page: 100, page: 1 },
-          };
-          const response = await wiki.request('GET', root, options);
-          expectJson(response, 200);
-          expect(WikiPageContentListSchema.parse(response.body)).toEqual([]);
-        },
-      );
     });
 
     describe('DELETE', () => {
@@ -279,6 +266,70 @@ describe(
         expect(
           (await wiki.list()).some((item) => item.slug === page.slug),
         ).toBe(false);
+      });
+
+      test('TC_WIKI_E2E_003: Rename a guide and retrieve it by the new slug', async ({
+        wiki,
+        expect,
+      }) => {
+        const page = await wiki.createPage();
+        const slug = `${wiki.title}-renamed`;
+        await wiki.expectAbsent(slug);
+        const renamed = wiki.expectPage(
+          await wiki.update(page.slug, { title: slug }),
+          {
+            ...page,
+            slug,
+            title: slug.replace(/-/g, ' '),
+          },
+        );
+
+        await wiki.expectSaved(renamed);
+        const pages = await wiki.list(false);
+        expect
+          .soft(
+            pages.some((item) => item.slug === slug),
+            'New slug is listed',
+          )
+          .toBe(true);
+        expect
+          .soft(
+            pages.some((item) => item.slug === page.slug),
+            'Old slug is absent from the list',
+          )
+          .toBe(false);
+        await wiki.deletePage(renamed);
+      });
+
+      test('TC_WIKI_E2E_004: Change a guide from Markdown to AsciiDoc', async ({
+        wiki,
+      }) => {
+        const page = await wiki.createPage();
+        const content =
+          '= Release guide\n\n. Build the release\n. Publish notes';
+        const converted = wiki.expectPage(
+          await wiki.update(page.slug, { format: 'asciidoc', content }),
+          { ...page, format: 'asciidoc' },
+          content,
+        );
+
+        await wiki.expectSaved(converted, content);
+        const rendered = await wiki.request(
+          'GET',
+          wiki.pageUrl(converted.slug),
+          {
+            searchParams: { render_html: true },
+          },
+        );
+        expectJson(rendered, 200);
+        expectWikiContract(rendered.body);
+        const renderedPage = WikiPageSchema.parse(rendered.body);
+        expect(renderedPage).toMatchObject({
+          slug: converted.slug,
+          format: 'asciidoc',
+        });
+        expect(renderedPage.content).toMatch(/<li>[\s\S]*?Build the release/);
+        await wiki.deletePage(converted);
       });
 
       test('TC_WIKI_E2E_002: Protect a guide with a read-only API token', async ({

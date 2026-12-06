@@ -7,8 +7,8 @@ import {
   expectValidFileCommit,
   expectValidGitLabError,
   gitBlobSha,
+  loadRepositoryJsonDatasets,
 } from '@tests/support/repositories.ts';
-import { loadRepositoryJsonDatasets } from '@tests/support/repositories.ts';
 import { useRepositoryContext } from '@tests/support/repositories-fixture.ts';
 import { skipIfGitLabRateLimited } from '@tests/support/gitlab-rate-limit.ts';
 
