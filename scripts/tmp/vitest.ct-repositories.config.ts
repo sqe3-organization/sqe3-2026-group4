@@ -5,6 +5,6 @@ export default defineConfig({
   ...ctConfig,
   test: {
     ...ctConfig.test,
-    include: ['tests/integration/repositories.spec.ts'],
+    include: ['tests/integration/repositories/**/*.spec.ts'],
   },
 });

@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Got, Response } from 'got';
@@ -113,7 +113,6 @@ export class RepositoryContext {
   readonly missingPath: string;
   readonly missingBlobSha: string;
   baseUrl: string;
-  readonly runId: number;
   readonly runDirectory: string;
   readonly testBranch: string;
   defaultBranch = '';
@@ -146,9 +145,8 @@ export class RepositoryContext {
       environment.gitlabMissingBlobSha ||
       '0000000000000000000000000000000000000000';
     this.baseUrl = environment.gitlabBaseUrl || DEFAULT_BASE_URL;
-    this.runId = Date.now();
-    this.runDirectory = `sqe3-auto-tests/${this.runId}`;
-    this.testBranch = `sqe3-auto-tests/${this.runId}`;
+    this.runDirectory = `sqe3-auto-tests/${randomUUID()}`;
+    this.testBranch = this.runDirectory;
     this.rebuildClients();
   }
 
@@ -161,7 +159,10 @@ export class RepositoryContext {
       repositoryEndpoints.project(this.writeProjectId),
       { client: this.editorClient, testCase: 'GLOBAL_SETUP' }
     );
-    expect(response.statusCode).toBe(200);
+    expect(
+      response.statusCode,
+      `Expected access to GitLab fixture project ${this.writeProjectId} using GITLAB_REPOSITORIES_TOKEN.`,
+    ).toBe(200);
     this.defaultBranch = response.body.default_branch;
     logTestStep(
       'GLOBAL_SETUP',
@@ -359,19 +360,14 @@ export class RepositoryContext {
       }
     }
 
-    if (this.branchCreated) {
-      try {
-        const response = await this.deleteBranchViaManager(`${testCase}_BRANCH`);
-        logTestStep(
-          `${testCase}_BRANCH`,
-          `Teardown: removed isolated test branch ${this.testBranch} (HTTP ${response.statusCode})`
-        );
-      } catch (err: unknown) {
-        logTestStep(
-          `${testCase}_BRANCH`,
-          `Teardown: failed to remove test branch ${this.testBranch}: ${err}`
-        );
-      }
-    }
+    if (!this.branchCreated) return;
+
+    const response = await this.deleteBranchViaManager(`${testCase}_BRANCH`);
+    expect(response.statusCode, `Could not delete test branch ${this.testBranch}`).toBe(204);
+    this.branchCreated = false;
+    logTestStep(
+      `${testCase}_BRANCH`,
+      `Teardown: removed isolated test branch ${this.testBranch} (HTTP ${response.statusCode})`
+    );
   }
 }
