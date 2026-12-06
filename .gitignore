@@ -7,3 +7,4 @@ coverage/
 /logs/
 /reports/
 /.vitest/
+package-lock.json
