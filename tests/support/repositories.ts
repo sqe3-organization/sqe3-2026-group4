@@ -4,11 +4,7 @@ import path from 'node:path';
 import type { Got, Response } from 'got';
 import { expect } from 'vitest';
 import { createGitLabClient } from '@/core/client.ts';
-import {
-  DEFAULT_BASE_URL,
-  environment,
-  resolveGitLabToken,
-} from '@/core/env.ts';
+import { DEFAULT_BASE_URL, environment } from '@/core/env.ts';
 import { logTestStep } from '@/core/logger.ts';
 import { requestManager } from '@/core/request-manager.ts';
 import { repositoryEndpoints } from '@/domains/repositories/repository.endpoints.ts';
@@ -125,6 +121,7 @@ export class RepositoryContext {
   anonymousClient!: Got;
   invalidTokenClient!: Got;
   private readonly trackedFilePaths = new Set<string>();
+  private readonly token = environment.gitlabRepositoriesToken?.trim() ?? '';
   private branchCreated = false;
 
   constructor() {
@@ -156,8 +153,7 @@ export class RepositoryContext {
   }
 
   async init(): Promise<void> {
-    const token = resolveGitLabToken();
-    expect(token, 'Set GITLAB_TOKEN_EDITOR (or GLAB_TOKEN) in .env; these tests hit gitlab.com')
+    expect(this.token, 'Set GITLAB_REPOSITORIES_TOKEN to run the live Repositories tests.')
       .not.toBe('');
 
     const response = await requestManager.request<{ default_branch: string }>(
@@ -177,7 +173,7 @@ export class RepositoryContext {
     const userAgent = 'SQE3-GitLab-Test-Framework/1.0 (Repositories-Module)';
     this.editorClient = createGitLabClient({
       baseUrl: this.baseUrl,
-      token: resolveGitLabToken(),
+      token: this.token,
       userAgent
     });
     this.anonymousClient = createGitLabClient({ baseUrl: this.baseUrl, token: '', userAgent });

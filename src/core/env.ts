@@ -53,6 +53,9 @@ export const environment = Object.freeze({
   get gitlabRepositoriesWriteProjectId() {
     return process.env.GITLAB_REPOSITORIES_WRITE_PROJECT_ID;
   },
+  get gitlabRepositoriesToken() {
+    return process.env.GITLAB_REPOSITORIES_TOKEN;
+  },
   get gitlabRepositoryRef() {
     return process.env.GITLAB_REPOSITORY_REF;
   },
