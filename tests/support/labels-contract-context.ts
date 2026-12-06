@@ -3,8 +3,7 @@ import { expect } from 'vitest';
 import { environment } from '@/core/env.ts';
 import { logTestStep } from '@/core/logger.ts';
 import { LabelSchema, type Label } from '@/domains/labels/label.schema.ts';
-import type { LabelApi, LabelInput } from '@tests/support/labels-api.ts';
-import { LiveLabelApi } from '@tests/support/labels-api.ts';
+import { LiveLabelApi, type LabelApi, type LabelInput } from '@tests/support/labels-api.ts';
 import {
   expectJson,
   LabelApiDouble,
