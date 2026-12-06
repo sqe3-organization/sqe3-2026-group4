@@ -66,12 +66,32 @@ jobs:
           GITLAB_TOKEN_EDITOR: ${{ secrets.GITLAB_TOKEN_EDITOR }}
           GITLAB_TOKEN_READER: ${{ secrets.GITLAB_TOKEN_READER }}
         run: bun run test:reports
+      - name: Download the GitLab OpenAPI document
+        id: openapi
+        if: ${{ !cancelled() }}
+        run: |
+          http_status=$(curl --silent --show-error --location \
+            --retry 2 --retry-max-time 20 --max-time 15 \
+            --output "$RUNNER_TEMP/gitlab-openapi.yaml" --write-out '%{http_code}' \
+            'https://gitlab.com/gitlab-org/gitlab/-/raw/master/doc/api/openapi/openapi_v3.yaml')
+          case "$http_status" in
+            200)
+              echo 'available=true' >> "$GITHUB_OUTPUT"
+              ;;
+            429)
+              echo '::warning::GitLab rate-limited the OpenAPI download. The Issues and Wiki contract comparisons were skipped.'
+              ;;
+            *)
+              echo "::error::GitLab OpenAPI download returned HTTP $http_status."
+              exit 1
+              ;;
+          esac
       - name: Check the Issues OpenAPI contract against GitLab
-        if: ${{ !cancelled() }}
-        run: bun run contract:issues:check
+        if: ${{ !cancelled() && steps.openapi.outputs.available == 'true' }}
+        run: bun run contract:issues:check "$RUNNER_TEMP/gitlab-openapi.yaml"
       - name: Check the Wiki OpenAPI contract against GitLab
-        if: ${{ !cancelled() }}
-        run: bun run contract:wiki:check
+        if: ${{ !cancelled() && steps.openapi.outputs.available == 'true' }}
+        run: bun run contract:wiki:check "$RUNNER_TEMP/gitlab-openapi.yaml"
       - name: Upload GitLab test reports
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
