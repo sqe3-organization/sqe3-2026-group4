@@ -16,7 +16,7 @@ import {
 // other files (or other people) in the project do not change the results.
 describe.skipIf(!liveIssues.ready)(
   'Issues API - list and read (live GitLab)',
-  { tags: ['issues'], timeout: 30_000 },
+  { tags: ['issues'], timeout: 60_000 },
   () => {
     const ctx = new IssueContext('read');
     let opened: Issue;

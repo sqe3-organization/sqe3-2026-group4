@@ -15,18 +15,18 @@ import {
 // different order the later steps broke for no real reason).
 describe.skipIf(!liveIssues.ready)(
   'Issues API - end-to-end flows (live GitLab)',
-  { tags: ['issues', 'e2e'], timeout: 60_000 },
+  { tags: ['issues', 'e2e'], timeout: 120_000 },
   () => {
     const ctx = new IssueContext('flow');
 
     beforeAll(async () => {
       await ctx.init();
-    });
+    }, 60_000);
 
     afterEach(async () => {
       const summary = await ctx.cleanupTracked();
       expect(summary.failed).toEqual([]);
-    }, 30_000);
+    }, 60_000);
 
     afterAll(async () => {
       await ctx.sweep();

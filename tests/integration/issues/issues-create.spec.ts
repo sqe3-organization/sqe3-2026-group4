@@ -16,19 +16,19 @@ const csvRows = loadCsvEdgeCases();
 
 describe.skipIf(!liveIssues.ready)(
   'Issues API - create from datasets (live GitLab)',
-  { tags: ['issues'], timeout: 30_000 },
+  { tags: ['issues'], timeout: 60_000 },
   () => {
     const ctx = new IssueContext('create');
 
     beforeAll(async () => {
       await ctx.init();
-    });
+    }, 60_000);
 
     // Teardown per test: whatever the test created is deleted right after it.
     afterEach(async () => {
       const summary = await ctx.cleanupTracked();
       expect(summary.failed).toEqual([]);
-    }, 30_000);
+    }, 60_000);
 
     afterAll(async () => {
       await ctx.sweep();

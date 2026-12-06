@@ -11,7 +11,7 @@ import {
 // no rights (gitlab-org/gitlab by default), so nothing can change there.
 describe.skipIf(!liveIssues.ready)(
   'Issues API - authentication and permissions (live GitLab)',
-  { tags: ['issues', 'negative'], timeout: 30_000 },
+  { tags: ['issues', 'negative'], timeout: 60_000 },
   () => {
     const ctx = new IssueContext('auth');
     let visibility = 'private';
@@ -24,7 +24,7 @@ describe.skipIf(!liveIssues.ready)(
         { client: ctx.owner, testCase: 'SETUP' },
       );
       visibility = project.body.visibility;
-    });
+    }, 60_000);
 
     afterAll(async () => {
       await ctx.sweep();

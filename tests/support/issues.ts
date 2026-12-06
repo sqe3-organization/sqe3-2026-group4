@@ -179,6 +179,10 @@ if (!liveIssues.ready) {
 
 type Query = Record<string, string | number | boolean>;
 
+// The shared client waits 10 s. From the GitHub runner GitLab sometimes takes
+// longer than that, and a CT run failed only because of it.
+const ISSUES_TIMEOUT_MS = 30_000;
+
 export interface CleanupSummary {
   removed: number;
   failed: number[];
@@ -199,9 +203,10 @@ export class IssueContext {
   constructor(scope: string) {
     this.runLabel = `sqe3-l6-${scope}-${Date.now().toString(36)}`;
     this.project = encodeURIComponent(liveIssues.projectId);
-    this.owner = createGitLabClient({ token: liveIssues.token });
-    this.invalidToken = createGitLabClient({ token: 'glpat-invalid-on-purpose' });
-    this.anonymous = createGitLabClient({ token: '' });
+    const timeoutMs = ISSUES_TIMEOUT_MS;
+    this.owner = createGitLabClient({ token: liveIssues.token, timeoutMs });
+    this.invalidToken = createGitLabClient({ token: 'glpat-invalid-on-purpose', timeoutMs });
+    this.anonymous = createGitLabClient({ token: '', timeoutMs });
   }
 
   async init(): Promise<void> {
