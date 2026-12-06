@@ -14,7 +14,7 @@ const PLACEHOLDER_TOKEN_PREFIX = 'glpat-test-';
 
 export function hasLiveLabelsCredentials(): boolean {
   const projectId = environment.gitlabLabelsProjectId;
-  const token = environment.gitlabTokenEditor;
+  const token = environment.gitlabLabelsTokenEditor;
   return Boolean(
     projectId && token && !token.startsWith(PLACEHOLDER_TOKEN_PREFIX),
   );
@@ -48,15 +48,16 @@ export class LabelsContractContext {
   constructor() {
     this.isLive = hasLiveLabelsCredentials();
     this.hasDistinctReaderToken = Boolean(
-      environment.gitlabTokenReader &&
-        environment.gitlabTokenReader !== environment.gitlabTokenEditor &&
-        !environment.gitlabTokenReader.startsWith(PLACEHOLDER_TOKEN_PREFIX),
+      environment.gitlabLabelsTokenReader &&
+      environment.gitlabLabelsTokenReader !==
+        environment.gitlabLabelsTokenEditor &&
+      !environment.gitlabLabelsTokenReader.startsWith(PLACEHOLDER_TOKEN_PREFIX),
     );
     this.api = this.isLive
       ? new LiveLabelApi(
           environment.gitlabLabelsProjectId!,
-          environment.gitlabTokenEditor!,
-          environment.gitlabTokenReader,
+          environment.gitlabLabelsTokenEditor!,
+          environment.gitlabLabelsTokenReader,
         )
       : new LabelApiDouble();
     logTestStep(

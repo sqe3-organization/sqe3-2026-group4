@@ -26,14 +26,16 @@ Lab 6 Labels commands: `bun run test:labels:serial`,
 `bun run test:labels:parallel`, `bun run test:labels:bail`, and
 `bun run test:labels:coverage`. Parallel execution uses UUID-prefixed fixtures;
 `--bail=1` stops at the first failed test. Set `GITLAB_LABELS_PROJECT_ID` to a
-dedicated project where `GITLAB_TOKEN_EDITOR` can create and delete labels.
-With that variable and token present, every Labels integration case runs live
+dedicated project where `GITLAB_LABELS_TOKEN_EDITOR` can create and delete
+labels. It takes precedence over `GITLAB_TOKEN_EDITOR`; likewise,
+`GITLAB_LABELS_TOKEN_READER` takes precedence over `GITLAB_TOKEN_READER`.
+With the project and editor token present, every Labels integration case runs live
 through the shared `RequestManager` against GitLab, including read, create,
 update, lifecycle and the E2E flow. Without them, the same cases run against
 the deterministic in-memory double, so offline CI still works. Set
-`GITLAB_TOKEN_READER` to a read-only token to exercise the write-rejection case
-against a real role; when it is absent or equal to the editor token, that case
-falls back to an invalid-token check. Use a dedicated test project; every
+the Labels reader token to a read-only token to exercise the write-rejection
+case against a real role; when it is absent or equal to the editor token, that
+case falls back to an invalid-token check. Use a dedicated test project; every
 successfully created label is removed during cleanup. Contract cases are split
 by read, create, update, lifecycle and live behavior under
 `tests/integration/labels/`.
@@ -146,12 +148,12 @@ for the workflow triggers and configuration.
 The Lab 2 collections live under `wiki/labs/l2/` and cover the four tested
 features of the GitLab REST API v4:
 
-| Feature | Collection |
-| --- | --- |
-| Project labels | `wiki/labs/l2/postman/alexis-lab2/alexis-project-labels.postman_collection.json` |
+| Feature        | Collection                                                                           |
+| -------------- | ------------------------------------------------------------------------------------ |
+| Project labels | `wiki/labs/l2/postman/alexis-lab2/alexis-project-labels.postman_collection.json`     |
 | Project issues | `wiki/labs/l2/postman/yeraldin-lab2/yeraldin-project-issues.postman_collection.json` |
-| Repositories | `wiki/labs/l2/assets/maddock/GitLab_Repositories_LLTC.postman_collection.json` |
-| Project wiki | `wiki/labs/l2/assets/matthew/GitLab_Wiki_LLTC.postman_collection.json` |
+| Repositories   | `wiki/labs/l2/assets/maddock/GitLab_Repositories_LLTC.postman_collection.json`       |
+| Project wiki   | `wiki/labs/l2/assets/matthew/GitLab_Wiki_LLTC.postman_collection.json`               |
 
 Each collection reads its values from an environment. Generate the environments
 from `.env` so no credential is committed; the files are written to the

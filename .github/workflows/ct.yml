@@ -65,6 +65,8 @@ jobs:
         env:
           GITLAB_BASE_URL: ${{ vars.GITLAB_BASE_URL }}
           GITLAB_LABELS_PROJECT_ID: ${{ vars.GITLAB_LABELS_PROJECT_ID }}
+          GITLAB_LABELS_TOKEN_EDITOR: ${{ secrets.GITLAB_LABELS_TOKEN_EDITOR }}
+          GITLAB_LABELS_TOKEN_READER: ${{ secrets.GITLAB_LABELS_TOKEN_READER }}
           GITLAB_TOKEN_EDITOR: ${{ secrets.GITLAB_TOKEN_EDITOR }}
           GITLAB_TOKEN_READER: ${{ secrets.GITLAB_TOKEN_READER }}
         run: bun scripts/tmp/generate-individual-test-reports.ts scripts/tmp/vitest.ct-labels.config.ts

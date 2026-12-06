@@ -20,6 +20,11 @@ export const environment = Object.freeze({
   get gitlabTokenEditor() {
     return process.env.GITLAB_TOKEN_EDITOR;
   },
+  get gitlabLabelsTokenEditor() {
+    return (
+      process.env.GITLAB_LABELS_TOKEN_EDITOR || process.env.GITLAB_TOKEN_EDITOR
+    );
+  },
   get gitlabToken() {
     return process.env.GITLAB_TOKEN;
   },
@@ -37,6 +42,11 @@ export const environment = Object.freeze({
   },
   get gitlabTokenReader() {
     return process.env.GITLAB_TOKEN_READER;
+  },
+  get gitlabLabelsTokenReader() {
+    return (
+      process.env.GITLAB_LABELS_TOKEN_READER || process.env.GITLAB_TOKEN_READER
+    );
   },
   get gitlabProjectId() {
     return process.env.GITLAB_PROJECT_ID;
