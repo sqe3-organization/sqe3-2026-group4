@@ -34,9 +34,12 @@
     "test:issues": "vitest run tests/integration/issues.spec.ts",
     "test:issues:smoke": "vitest run tests/integration/issues.spec.ts --tagsFilter=smoke",
     "test:issues:regression": "vitest run tests/integration/issues.spec.ts --tagsFilter=regression",
-    "test:repositories": "vitest run tests/integration/repositories.spec.ts",
-    "test:repositories:smoke": "vitest run tests/integration/repositories.spec.ts --tagsFilter=smoke",
-    "test:repositories:regression": "vitest run tests/integration/repositories.spec.ts --tagsFilter=regression"
+    "test:repositories": "vitest run tests/integration/repositories",
+    "test:repositories:serial": "vitest run tests/integration/repositories --maxWorkers=1",
+    "test:repositories:parallel": "vitest run tests/integration/repositories --maxWorkers=4",
+    "test:repositories:bail": "vitest run tests/integration/repositories --bail=1 --maxWorkers=1",
+    "test:repositories:smoke": "vitest run tests/integration/repositories --tagsFilter=smoke",
+    "test:repositories:regression": "vitest run tests/integration/repositories --tagsFilter=regression"
   },
   "dependencies": {
     "got": "16.2.0",

@@ -1,14 +1,10 @@
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Got, Response } from 'got';
 import { expect } from 'vitest';
 import { createGitLabClient } from '@/core/client.ts';
-import {
-  DEFAULT_BASE_URL,
-  environment,
-  resolveGitLabToken,
-} from '@/core/env.ts';
+import { DEFAULT_BASE_URL, environment } from '@/core/env.ts';
 import { logTestStep } from '@/core/logger.ts';
 import { requestManager } from '@/core/request-manager.ts';
 import { repositoryEndpoints } from '@/domains/repositories/repository.endpoints.ts';
@@ -18,6 +14,7 @@ import {
   GitLabUserSchema,
   RepositoryFileCommitSchema,
   RepositoryFileSchema,
+  RepositoryProjectSchema,
   RepositoryTreeSchema,
   type Blob,
   type GitLabError,
@@ -117,7 +114,6 @@ export class RepositoryContext {
   readonly missingPath: string;
   readonly missingBlobSha: string;
   baseUrl: string;
-  readonly runId: number;
   readonly runDirectory: string;
   readonly testBranch: string;
   defaultBranch = '';
@@ -125,7 +121,9 @@ export class RepositoryContext {
   anonymousClient!: Got;
   invalidTokenClient!: Got;
   private readonly trackedFilePaths = new Set<string>();
+  private readonly token = environment.gitlabRepositoriesToken?.trim() ?? '';
   private branchCreated = false;
+  private writeRepositoryEmpty = false;
 
   constructor() {
     this.projectId = environment.gitlabProjectId || '86160682';
@@ -149,24 +147,27 @@ export class RepositoryContext {
       environment.gitlabMissingBlobSha ||
       '0000000000000000000000000000000000000000';
     this.baseUrl = environment.gitlabBaseUrl || DEFAULT_BASE_URL;
-    this.runId = Date.now();
-    this.runDirectory = `sqe3-auto-tests/${this.runId}`;
-    this.testBranch = `sqe3-auto-tests/${this.runId}`;
+    this.runDirectory = `sqe3-auto-tests/${randomUUID()}`;
+    this.testBranch = this.runDirectory;
     this.rebuildClients();
   }
 
   async init(): Promise<void> {
-    const token = resolveGitLabToken();
-    expect(token, 'Set GITLAB_TOKEN_EDITOR (or GLAB_TOKEN) in .env; these tests hit gitlab.com')
+    expect(this.token, 'Set GITLAB_REPOSITORIES_TOKEN to run the live Repositories tests.')
       .not.toBe('');
 
-    const response = await requestManager.request<{ default_branch: string }>(
+    const response = await requestManager.request(
       'GET',
       repositoryEndpoints.project(this.writeProjectId),
       { client: this.editorClient, testCase: 'GLOBAL_SETUP' }
     );
-    expect(response.statusCode).toBe(200);
-    this.defaultBranch = response.body.default_branch;
+    expect(
+      response.statusCode,
+      `Expected access to GitLab fixture project ${this.writeProjectId} using GITLAB_REPOSITORIES_TOKEN.`,
+    ).toBe(200);
+    const project = RepositoryProjectSchema.parse(response.body);
+    this.defaultBranch = project.default_branch;
+    this.writeRepositoryEmpty = project.empty_repo;
     logTestStep(
       'GLOBAL_SETUP',
       `Initialized RepositoryContext on ${this.baseUrl}: read project ${this.projectId}, write project ${this.writeProjectId} (default branch ${this.defaultBranch}), test branch ${this.testBranch}`
@@ -175,17 +176,22 @@ export class RepositoryContext {
 
   private rebuildClients(): void {
     const userAgent = 'SQE3-GitLab-Test-Framework/1.0 (Repositories-Module)';
-    this.editorClient = createGitLabClient({
-      baseUrl: this.baseUrl,
-      token: resolveGitLabToken(),
-      userAgent
-    });
-    this.anonymousClient = createGitLabClient({ baseUrl: this.baseUrl, token: '', userAgent });
-    this.invalidTokenClient = createGitLabClient({
-      baseUrl: this.baseUrl,
-      token: 'invalid-token-sqe3',
-      userAgent
-    });
+    const clientFor = (token: string) => {
+      const client = createGitLabClient({ baseUrl: this.baseUrl, token, userAgent });
+      if (environment.gitlabRetryLimit !== undefined) return client;
+
+      return client.extend({
+        retry: {
+          limit: 2,
+          methods: ['GET'],
+          statusCodes: [],
+          errorCodes: ['ECONNRESET'],
+        },
+      });
+    };
+    this.editorClient = clientFor(this.token);
+    this.anonymousClient = clientFor('');
+    this.invalidTokenClient = clientFor('invalid-token-sqe3');
   }
 
   trackedFilePathList(): string[] {
@@ -234,6 +240,11 @@ export class RepositoryContext {
 
   async ensureTestCaseBranch(testCase: string): Promise<void> {
     if (this.branchCreated) return;
+    if (this.writeRepositoryEmpty || this.defaultBranch.startsWith('sqe3-auto-tests/')) {
+      throw new Error(
+        `Initialize fixture project ${this.writeProjectId} with a permanent default branch before running write tests.`,
+      );
+    }
     const bootstrapPath = `${this.runDirectory}/bootstrap.md`;
     const response = await this.createFileViaManager(
       bootstrapPath,
@@ -363,19 +374,14 @@ export class RepositoryContext {
       }
     }
 
-    if (this.branchCreated) {
-      try {
-        const response = await this.deleteBranchViaManager(`${testCase}_BRANCH`);
-        logTestStep(
-          `${testCase}_BRANCH`,
-          `Teardown: removed isolated test branch ${this.testBranch} (HTTP ${response.statusCode})`
-        );
-      } catch (err: unknown) {
-        logTestStep(
-          `${testCase}_BRANCH`,
-          `Teardown: failed to remove test branch ${this.testBranch}: ${err}`
-        );
-      }
-    }
+    if (!this.branchCreated) return;
+
+    const response = await this.deleteBranchViaManager(`${testCase}_BRANCH`);
+    expect(response.statusCode, `Could not delete test branch ${this.testBranch}`).toBe(204);
+    this.branchCreated = false;
+    logTestStep(
+      `${testCase}_BRANCH`,
+      `Teardown: removed isolated test branch ${this.testBranch} (HTTP ${response.statusCode})`
+    );
   }
 }

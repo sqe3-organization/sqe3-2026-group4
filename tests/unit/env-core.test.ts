@@ -24,6 +24,7 @@ const getters: Array<[keyof typeof environment, string]> = [
   ['gitlabWikiProjectId', 'GITLAB_WIKI_PROJECT_ID'],
   ['gitlabWikiEmptyProjectId', 'GITLAB_WIKI_EMPTY_PROJECT_ID'],
   ['gitlabRepositoriesWriteProjectId', 'GITLAB_REPOSITORIES_WRITE_PROJECT_ID'],
+  ['gitlabRepositoriesToken', 'GITLAB_REPOSITORIES_TOKEN'],
   ['gitlabRepositoryRef', 'GITLAB_REPOSITORY_REF'],
   ['gitlabReadmeBlobSha', 'GITLAB_README_BLOB_SHA'],
   ['gitlabPrivateProjectId', 'GITLAB_PRIVATE_PROJECT_ID'],
