@@ -316,6 +316,7 @@ describe(
           },
         );
         expect(anonymous.statusCode).toBe(404);
+        expectValidGitLabError(anonymous.body);
 
         const authenticated = await requestManager.request(
           'GET',

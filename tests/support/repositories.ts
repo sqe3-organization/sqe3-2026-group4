@@ -14,6 +14,7 @@ import {
   GitLabUserSchema,
   RepositoryFileCommitSchema,
   RepositoryFileSchema,
+  RepositoryProjectSchema,
   RepositoryTreeSchema,
   type Blob,
   type GitLabError,
@@ -154,7 +155,7 @@ export class RepositoryContext {
     expect(this.token, 'Set GITLAB_REPOSITORIES_TOKEN to run the live Repositories tests.')
       .not.toBe('');
 
-    const response = await requestManager.request<{ default_branch: string }>(
+    const response = await requestManager.request(
       'GET',
       repositoryEndpoints.project(this.writeProjectId),
       { client: this.editorClient, testCase: 'GLOBAL_SETUP' }
@@ -163,7 +164,7 @@ export class RepositoryContext {
       response.statusCode,
       `Expected access to GitLab fixture project ${this.writeProjectId} using GITLAB_REPOSITORIES_TOKEN.`,
     ).toBe(200);
-    this.defaultBranch = response.body.default_branch;
+    this.defaultBranch = RepositoryProjectSchema.parse(response.body).default_branch;
     logTestStep(
       'GLOBAL_SETUP',
       `Initialized RepositoryContext on ${this.baseUrl}: read project ${this.projectId}, write project ${this.writeProjectId} (default branch ${this.defaultBranch}), test branch ${this.testBranch}`

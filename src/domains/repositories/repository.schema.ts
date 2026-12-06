@@ -1,5 +1,14 @@
 import { z } from 'zod';
 
+export const GitLabVersionSchema = z.object({
+  version: z.string().min(1),
+  revision: z.string().min(1),
+});
+
+export const RepositoryProjectSchema = z.object({
+  default_branch: z.string().min(1),
+});
+
 export const TreeEntrySchema = z.object({
   id: z.string(),
   name: z.string(),

@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { RequestManager, requestManager } from '@/core/request-manager.ts';
 import { logTestStep } from '@/core/logger.ts';
+import { GitLabVersionSchema } from '@/domains/repositories/repository.schema.ts';
 import {
   expectValidGitLabUser,
   expectValidTree,
@@ -17,19 +18,16 @@ describe(
       'TC_REPO_SMOKE_001: @smoke Should verify service health via GET /version using RequestManager',
       { tags: ['smoke', 'functional', 'repositories'] },
       async () => {
-        const response = await requestManager.request<{
-          version: string;
-          revision: string;
-        }>('GET', 'version', {
+        const response = await requestManager.request('GET', 'version', {
           client: ctx.editorClient,
           testCase: 'TC_REPO_SMOKE_001',
         });
 
         expect(response.statusCode).toBe(200);
-        expect(response.body.version).toBeDefined();
+        const version = GitLabVersionSchema.parse(response.body);
         logTestStep(
           'TC_REPO_SMOKE_001',
-          `Service health verified: version=${response.body.version}`,
+          `Service health verified: version=${version.version}`,
         );
       },
     );
