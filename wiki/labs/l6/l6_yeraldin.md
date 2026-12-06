@@ -245,10 +245,9 @@ What is still missing:
 - The CSV reader from Lab 5 kept `""` inside quoted values (a title with
   quotes came out with doubled quotes). `splitCsvLine` fixes it and has unit
   tests.
-- The Lab 5 dataset was written with help of an AI assistant. Running it
-  against GitLab showed one wrong expectation: DYN_NEG_002 expected
-  `title is empty`, but GitLab answers `title can't be blank`. I corrected
-  the dataset. Its other negative cases matched the real API. I also added
+- Running the Lab 5 dataset against GitLab showed one wrong expectation:
+  DYN_NEG_002 expected `title is empty`, but GitLab answers
+  `title can't be blank`. I corrected the dataset. Its other negative cases matched the real API. I also added
   DYN_POS_006 and DYN_POS_007 for `issue_type`.
 - The three improvements proposed in Lab 5: teardown in batches is done and
   measured (numbers above), GitLab errors are typed (`readGitLabError`), and
