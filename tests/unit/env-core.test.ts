@@ -44,6 +44,8 @@ const getters: Array<[keyof typeof environment, string]> = [
   ['gitlabMissingBlobSha', 'GITLAB_MISSING_BLOB_SHA'],
   ['logOutputDir', 'LOG_OUTPUT_DIR'],
   ['logLevel', 'LOG_LEVEL'],
+  ['vitestParallel', 'VITEST_PARALLEL'],
+  ['vitestFailFast', 'VITEST_FAIL_FAST'],
   ['ctReportOutput', 'CT_REPORT_OUTPUT'],
   ['ctConfig', 'CT_CONFIG'],
   ['testRunLogPath', 'SQE3_RUN_LOG_PATH'],

@@ -4,6 +4,6 @@ import { environment } from '@/core/env.ts';
 const config =
   process.argv[2] ??
   environment.ctConfig ??
-  'scripts/tmp/vitest.ct-wiki.config.ts';
+  'scripts/individual/vitest.ct-wiki.config.ts';
 
 process.exitCode = generateTestReports(config);

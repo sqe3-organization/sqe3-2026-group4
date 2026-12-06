@@ -120,6 +120,12 @@ export const environment = Object.freeze({
   get logLevel() {
     return process.env.LOG_LEVEL;
   },
+  get vitestParallel() {
+    return process.env.VITEST_PARALLEL;
+  },
+  get vitestFailFast() {
+    return process.env.VITEST_FAIL_FAST;
+  },
   get ctReportOutput() {
     return process.env.CT_REPORT_OUTPUT;
   },
