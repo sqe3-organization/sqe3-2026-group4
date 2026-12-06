@@ -7,6 +7,7 @@ import {
   gitBlobSha,
 } from '@tests/support/repositories.ts';
 import { useRepositoryContext } from '@tests/support/repositories-fixture.ts';
+import { skipIfGitLabRateLimited } from '@tests/support/gitlab-rate-limit.ts';
 
 describe(
   '03 - Repository Files CRUD Lifecycle (@e2e)',
@@ -154,7 +155,7 @@ describe(
     it(
       'TC_REPO_AUTH_001: @regression Should reject an anonymous file creation attempt',
       { tags: ['negative', 'regression', 'repositories'] },
-      async () => {
+      async ({ skip }) => {
         await ctx.ensureTestCaseBranch('TC_REPO_AUTH_001');
 
         const response = await ctx.createFileViaManager(
@@ -165,6 +166,7 @@ describe(
           ctx.anonymousClient,
         );
 
+        skipIfGitLabRateLimited(response.statusCode, skip);
         expect(response.statusCode).toBe(401);
         expectValidGitLabError(response.body);
         logTestStep('TC_REPO_AUTH_001', 'Anonymous creation rejected with 401');
@@ -174,7 +176,7 @@ describe(
     it(
       'TC_REPO_AUTH_002: @regression Should reject a file creation attempt with an invalid token',
       { tags: ['negative', 'regression', 'repositories'] },
-      async () => {
+      async ({ skip }) => {
         const response = await ctx.createFileViaManager(
           `${ctx.runDirectory}/invalid-token.md`,
           'Invalid tokens must not create files',
@@ -183,6 +185,7 @@ describe(
           ctx.invalidTokenClient,
         );
 
+        skipIfGitLabRateLimited(response.statusCode, skip);
         expect(response.statusCode).toBe(401);
         expectValidGitLabError(response.body);
         logTestStep(

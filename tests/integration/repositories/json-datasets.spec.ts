@@ -10,6 +10,7 @@ import {
 } from '@tests/support/repositories.ts';
 import { loadRepositoryJsonDatasets } from '@tests/support/repositories.ts';
 import { useRepositoryContext } from '@tests/support/repositories-fixture.ts';
+import { skipIfGitLabRateLimited } from '@tests/support/gitlab-rate-limit.ts';
 
 describe(
   '04 - Dynamic JSON Datasets (@regression): Repository Files',
@@ -67,7 +68,7 @@ describe(
       it(
         `${testCase.case_id}: @regression Negative Edge Case: ${testCase.description_scenario}`,
         { tags: ['negative', 'regression', 'repositories'] },
-        async () => {
+        async ({ skip }) => {
           if (testCase.negative_kind === 'unauthorized') {
             await ctx.ensureTestCaseBranch(testCase.case_id);
             const response = await ctx.createFileViaManager(
@@ -77,6 +78,7 @@ describe(
               testCase.case_id,
               ctx.anonymousClient,
             );
+            skipIfGitLabRateLimited(response.statusCode, skip);
             expect(response.statusCode).toBe(testCase.expected_status);
             expectValidGitLabError(response.body);
             logTestStep(

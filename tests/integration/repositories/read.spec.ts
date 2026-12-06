@@ -8,6 +8,7 @@ import {
   gitBlobSha,
 } from '@tests/support/repositories.ts';
 import { useRepositoryContext } from '@tests/support/repositories-fixture.ts';
+import { skipIfGitLabRateLimited } from '@tests/support/gitlab-rate-limit.ts';
 
 describe(
   '02 - Read-only Repositories LLTCs (@regression)',
@@ -239,7 +240,7 @@ describe(
     it(
       'TC_REPO_GET_010: @regression Should read a public tree without credentials and match the authenticated baseline',
       { tags: ['functional', 'negative', 'regression', 'repositories'] },
-      async () => {
+      async ({ skip }) => {
         const anonymous = await requestManager.request(
           'GET',
           repositoryEndpoints.tree(ctx.projectId),
@@ -249,10 +250,12 @@ describe(
             testCase: 'TC_REPO_GET_010',
           },
         );
+        skipIfGitLabRateLimited(anonymous.statusCode, skip);
         const authenticated = await ctx.getTreeViaManager(
           { ref: ctx.ref, recursive: 'false' },
           'TC_REPO_GET_010',
         );
+        skipIfGitLabRateLimited(authenticated.statusCode, skip);
 
         const anonymousTree = expectValidTree(anonymous.body);
         const authenticatedTree = expectValidTree(authenticated.body);
@@ -335,7 +338,7 @@ describe(
     it(
       'TC_REPO_GET_014: @regression Should reject an invalid token and recover with the editor token',
       { tags: ['negative', 'regression', 'repositories'] },
-      async () => {
+      async ({ skip }) => {
         const response = await requestManager.request(
           'GET',
           repositoryEndpoints.tree(ctx.projectId),
@@ -346,6 +349,7 @@ describe(
           },
         );
 
+        skipIfGitLabRateLimited(response.statusCode, skip);
         expect(response.statusCode).toBe(401);
         const error = expectValidGitLabError(response.body);
         expect(error.message).toMatch(/401.*unauthorized/i);
