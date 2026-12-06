@@ -10,7 +10,9 @@ export const WikiPageSchema = WikiPageSummarySchema.extend({
   content: z.string(),
 });
 
-export const WikiPageListSchema = z.array(WikiPageSummarySchema);
+export const WikiPageListSchema = z.array(
+  WikiPageSummarySchema.extend({ content: z.never().optional() }),
+);
 export const WikiPageContentListSchema = z.array(WikiPageSchema);
 
 export const WikiErrorSchema = z.union([

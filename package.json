@@ -46,7 +46,16 @@
     "test:repositories:parallel": "vitest run tests/integration/repositories --maxWorkers=4",
     "test:repositories:bail": "vitest run tests/integration/repositories --bail=1 --maxWorkers=1",
     "test:repositories:smoke": "vitest run tests/integration/repositories --tagsFilter=smoke",
-    "test:repositories:regression": "vitest run tests/integration/repositories --tagsFilter=regression"
+    "test:repositories:regression": "vitest run tests/integration/repositories --tagsFilter=regression",
+    "test:wiki": "vitest run tests/integration/wiki --tagsFilter=wiki",
+    "test:wiki:smoke": "vitest run tests/integration/wiki --tagsFilter=\"wiki && smoke\"",
+    "test:wiki:regression": "vitest run tests/integration/wiki --tagsFilter=\"wiki && regression\"",
+    "test:wiki:serial": "vitest run tests/integration/wiki --tagsFilter=wiki --no-file-parallelism",
+    "test:wiki:parallel": "vitest run tests/integration/wiki --tagsFilter=wiki --fileParallelism --maxWorkers=2",
+    "test:wiki:bail": "vitest run tests/integration/wiki --tagsFilter=wiki --bail=1 --no-file-parallelism",
+    "contract:wiki": "bun scripts/wiki-openapi.ts",
+    "contract:wiki:check": "bun scripts/wiki-openapi.ts --check",
+    "coverage:wiki": "bun scripts/wiki-api-coverage.ts"
   },
   "dependencies": {
     "got": "16.2.0",
