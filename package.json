@@ -37,6 +37,7 @@
     "test:repositories": "vitest run tests/integration/repositories",
     "test:repositories:serial": "vitest run tests/integration/repositories --maxWorkers=1",
     "test:repositories:parallel": "vitest run tests/integration/repositories --maxWorkers=4",
+    "test:repositories:bail": "vitest run tests/integration/repositories --bail=1 --maxWorkers=1",
     "test:repositories:smoke": "vitest run tests/integration/repositories --tagsFilter=smoke",
     "test:repositories:regression": "vitest run tests/integration/repositories --tagsFilter=regression"
   },

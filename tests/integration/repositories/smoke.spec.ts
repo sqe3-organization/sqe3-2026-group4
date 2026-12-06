@@ -3,6 +3,10 @@ import { RequestManager, requestManager } from '@/core/request-manager.ts';
 import { logTestStep } from '@/core/logger.ts';
 import { GitLabVersionSchema } from '@/domains/repositories/repository.schema.ts';
 import {
+  assertSoftly,
+  throwSoftAssertionFailures,
+} from '@/core/soft-assertions.ts';
+import {
   expectValidGitLabUser,
   expectValidTree,
 } from '@tests/support/repositories.ts';
@@ -49,9 +53,13 @@ describe(
           RequestManager.getInstance(),
           RequestManager.getInstance(),
         ]);
-        expect(concurrentInstances[0]).toBe(instanceA);
-        expect(concurrentInstances[1]).toBe(instanceA);
-        expect(concurrentInstances[2]).toBe(instanceA);
+        throwSoftAssertionFailures(
+          assertSoftly([
+            () => expect(concurrentInstances[0]).toBe(instanceA),
+            () => expect(concurrentInstances[1]).toBe(instanceA),
+            () => expect(concurrentInstances[2]).toBe(instanceA),
+          ]),
+        );
         logTestStep(
           'TC_REPO_SMOKE_002',
           'Verified Singleton instance reference identity across synchronous and concurrent calls',
