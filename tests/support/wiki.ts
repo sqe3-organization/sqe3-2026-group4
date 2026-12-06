@@ -69,10 +69,10 @@ class WikiSession {
       'GITLAB_WIKI_PROJECT_ID',
     );
     this.editorToken = required(
-      environment.gitlabTokenEditor ??
-        environment.gitlabToken ??
+      environment.gitlabWikiTokenEditor ||
+        environment.gitlabToken ||
         environment.glabToken,
-      'GITLAB_TOKEN_EDITOR',
+      'GITLAB_WIKI_TOKEN_EDITOR',
     );
     this.editor = this.client(this.editorToken);
     this.root = wikiEndpoints.pages(this.project);
@@ -95,13 +95,13 @@ class WikiSession {
 
   private requireReaderToken(): string {
     const token = required(
-      environment.gitlabTokenReader,
-      'GITLAB_TOKEN_READER',
+      environment.gitlabWikiTokenReader,
+      'GITLAB_WIKI_TOKEN_READER',
     );
 
     if (token === this.editorToken)
       throw new Error(
-        'GITLAB_TOKEN_READER must be a separate read_api-only token.',
+        'GITLAB_WIKI_TOKEN_READER must be a separate read_api-only token.',
       );
 
     return token;

@@ -58,7 +58,7 @@ export const environment = Object.freeze({
     return process.env.GITLAB_ISSUES_PROJECT_ID;
   },
   get gitlabIssuesToken() {
-    return process.env.GITLAB_ISSUES_TOKEN;
+    return process.env.GITLAB_ISSUES_TOKEN || process.env.GITLAB_TOKEN_EDITOR;
   },
   get gitlabForeignProjectId() {
     return process.env.GITLAB_FOREIGN_PROJECT_ID;
@@ -68,6 +68,16 @@ export const environment = Object.freeze({
   },
   get issuesTeardownPerf() {
     return process.env.ISSUES_TEARDOWN_PERF;
+  },
+  get gitlabWikiTokenEditor() {
+    return (
+      process.env.GITLAB_WIKI_TOKEN_EDITOR || process.env.GITLAB_TOKEN_EDITOR
+    );
+  },
+  get gitlabWikiTokenReader() {
+    return (
+      process.env.GITLAB_WIKI_TOKEN_READER || process.env.GITLAB_TOKEN_READER
+    );
   },
   get gitlabWikiProjectId() {
     return process.env.GITLAB_WIKI_PROJECT_ID;
@@ -79,7 +89,9 @@ export const environment = Object.freeze({
     return process.env.GITLAB_REPOSITORIES_WRITE_PROJECT_ID;
   },
   get gitlabRepositoriesToken() {
-    return process.env.GITLAB_REPOSITORIES_TOKEN;
+    return (
+      process.env.GITLAB_REPOSITORIES_TOKEN || process.env.GITLAB_TOKEN_EDITOR
+    );
   },
   get gitlabRepositoryRef() {
     return process.env.GITLAB_REPOSITORY_REF;
