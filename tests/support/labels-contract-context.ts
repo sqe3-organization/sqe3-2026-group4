@@ -3,8 +3,7 @@ import { expect } from 'vitest';
 import { environment } from '@/core/env.ts';
 import { logTestStep } from '@/core/logger.ts';
 import { LabelSchema, type Label } from '@/domains/labels/label.schema.ts';
-import type { LabelApi, LabelInput } from '@tests/support/labels-api.ts';
-import { LiveLabelApi } from '@tests/support/labels-api.ts';
+import { LiveLabelApi, type LabelApi, type LabelInput } from '@tests/support/labels-api.ts';
 import {
   expectJson,
   LabelApiDouble,
@@ -14,7 +13,7 @@ const PLACEHOLDER_TOKEN_PREFIX = 'glpat-test-';
 
 export function hasLiveLabelsCredentials(): boolean {
   const projectId = environment.gitlabLabelsProjectId;
-  const token = environment.gitlabTokenEditor;
+  const token = environment.gitlabLabelsTokenEditor;
   return Boolean(
     projectId && token && !token.startsWith(PLACEHOLDER_TOKEN_PREFIX),
   );
@@ -48,15 +47,16 @@ export class LabelsContractContext {
   constructor() {
     this.isLive = hasLiveLabelsCredentials();
     this.hasDistinctReaderToken = Boolean(
-      environment.gitlabTokenReader &&
-        environment.gitlabTokenReader !== environment.gitlabTokenEditor &&
-        !environment.gitlabTokenReader.startsWith(PLACEHOLDER_TOKEN_PREFIX),
+      environment.gitlabLabelsTokenReader &&
+      environment.gitlabLabelsTokenReader !==
+        environment.gitlabLabelsTokenEditor &&
+      !environment.gitlabLabelsTokenReader.startsWith(PLACEHOLDER_TOKEN_PREFIX),
     );
     this.api = this.isLive
       ? new LiveLabelApi(
           environment.gitlabLabelsProjectId!,
-          environment.gitlabTokenEditor!,
-          environment.gitlabTokenReader,
+          environment.gitlabLabelsTokenEditor!,
+          environment.gitlabLabelsTokenReader,
         )
       : new LabelApiDouble();
     logTestStep(

@@ -4,6 +4,7 @@ import { expect, test as base } from 'vitest';
 import { createGitLabClient } from '@/core/client.ts';
 import { environment } from '@/core/env.ts';
 import { requestManager } from '@/core/request-manager.ts';
+import { expectWikiContract } from '@tests/support/wiki-contract.ts';
 import { wikiEndpoints } from '@/domains/wiki/wiki.endpoints.ts';
 import {
   WikiErrorSchema,
@@ -69,10 +70,10 @@ class WikiSession {
       'GITLAB_WIKI_PROJECT_ID',
     );
     this.editorToken = required(
-      environment.gitlabTokenEditor ??
-        environment.gitlabToken ??
+      environment.gitlabWikiTokenEditor ||
+        environment.gitlabToken ||
         environment.glabToken,
-      'GITLAB_TOKEN_EDITOR',
+      'GITLAB_WIKI_TOKEN_EDITOR',
     );
     this.editor = this.client(this.editorToken);
     this.root = wikiEndpoints.pages(this.project);
@@ -95,13 +96,13 @@ class WikiSession {
 
   private requireReaderToken(): string {
     const token = required(
-      environment.gitlabTokenReader,
-      'GITLAB_TOKEN_READER',
+      environment.gitlabWikiTokenReader,
+      'GITLAB_WIKI_TOKEN_READER',
     );
 
     if (token === this.editorToken)
       throw new Error(
-        'GITLAB_TOKEN_READER must be a separate read_api-only token.',
+        'GITLAB_WIKI_TOKEN_READER must be a separate read_api-only token.',
       );
 
     return token;
@@ -182,11 +183,12 @@ class WikiSession {
     status = 200,
   ): WikiPage {
     expectJson(response, status);
+    expectWikiContract(response.body);
     const actual = WikiPageSchema.parse(response.body);
     expect(actual).toMatchObject({
       title: page.title,
       slug: page.slug,
-      format: 'markdown',
+      format: page.format,
       content,
     });
 
@@ -238,6 +240,7 @@ class WikiSession {
     content = this.initialContent,
   ): WikiPage {
     expectJson(response, 201);
+    expectWikiContract(response.body);
     const page = WikiPageSchema.parse(response.body);
     expect(page).toMatchObject({
       title: title.split('/').pop()?.replace(/-/g, ' '),
@@ -267,8 +270,11 @@ class WikiSession {
     const response = await this.request('PUT', this.pageUrl(slug), { json });
 
     if (response.statusCode >= 200 && response.statusCode < 300) {
-      const candidate = response.body as { slug?: unknown };
-      if (candidate.slug === slug) this.ownedSlugs.add(slug);
+      const candidate = response.body as { slug?: unknown } | null;
+      if (typeof json.title === 'string')
+        this.ownedSlugs.add(json.title.replace(/ /g, '-'));
+      if (typeof candidate?.slug === 'string' && candidate.slug)
+        this.ownedSlugs.add(candidate.slug);
     }
 
     return response;
@@ -292,6 +298,7 @@ class WikiSession {
         searchParams: { per_page: 100, page: next, with_content: withContent },
       });
       expectJson(response, 200);
+      expectWikiContract(response.body, { list: true, withContent });
       const pages = withContent
         ? WikiPageContentListSchema.parse(response.body)
         : WikiPageListSchema.parse(response.body);

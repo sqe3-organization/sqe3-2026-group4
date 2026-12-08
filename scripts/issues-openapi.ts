@@ -19,13 +19,14 @@ export const ISSUE_PATHS = [
   '/api/v4/projects/{id}/issues/{issue_iid}',
 ];
 
-async function download(): Promise<{ text: string; sha256: string }> {
+async function readOpenApi(input?: string): Promise<string> {
+  if (input) return readFileSync(input, 'utf-8');
+
   const response = await fetch(OPENAPI_URL);
   if (!response.ok) {
     throw new Error(`Could not download the OpenAPI document: HTTP ${response.status}`);
   }
-  const text = await response.text();
-  return { text, sha256: createHash('sha256').update(text).digest('hex') };
+  return response.text();
 }
 
 // Lists what changed between two contracts in a way a person can read.
@@ -74,8 +75,10 @@ export function describeDrift(saved: OpenApiContract, current: OpenApiContract):
 }
 
 async function main(): Promise<void> {
-  const check = process.argv.includes('--check');
-  const { text, sha256 } = await download();
+  const args = process.argv.slice(2);
+  const check = args.includes('--check');
+  const input = args.find((arg) => arg !== '--check');
+  const text = await readOpenApi(input);
   const current = extractContract(Bun.YAML.parse(text), ISSUE_PATHS);
   const schemaCount = Object.keys(current.components.schemas).length;
   const operationCount = Object.values(current.paths).reduce(
@@ -84,8 +87,13 @@ async function main(): Promise<void> {
   );
 
   if (!check) {
+    const sha256 = createHash('sha256').update(text).digest('hex');
     const contract: OpenApiContract = {
-      'x-source': { url: OPENAPI_URL, fetchedAt: new Date().toISOString(), sha256 },
+      'x-source': {
+        url: OPENAPI_URL,
+        fetchedAt: new Date().toISOString(),
+        sha256,
+      },
       ...current,
     };
     mkdirSync(dirname(CONTRACT_PATH), { recursive: true });

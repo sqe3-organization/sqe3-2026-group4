@@ -18,7 +18,7 @@ describe(
         const projectId = environment.gitlabLabelsProjectId!;
         const client = createGitLabClient({
           baseUrl: environment.gitlabBaseUrl,
-          token: environment.gitlabTokenEditor,
+          token: environment.gitlabLabelsTokenEditor,
         });
         const name = `sqe3-live-label-${randomUUID()}`;
         const updatedName = `${name}-updated`;

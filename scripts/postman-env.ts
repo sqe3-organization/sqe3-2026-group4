@@ -1,4 +1,5 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { DEFAULT_BASE_URL, environment } from '@/core/env.ts';
 
 interface PostmanVariable {
   key: string;
@@ -13,30 +14,7 @@ interface PostmanEnvironment {
   _postman_variable_scope: 'environment';
 }
 
-function loadDotEnv(path = '.env'): Record<string, string> {
-  const values: Record<string, string> = {};
-
-  let raw = '';
-  try {
-    raw = readFileSync(path, 'utf8');
-  } catch {
-    throw new Error(
-      `Missing ${path}. Copy .env.example to .env and fill it in.`,
-    );
-  }
-
-  for (const line of raw.split('\n')) {
-    const match = line.match(/^([A-Z_]+)=(.*)$/);
-    if (!match?.[1]) continue;
-    values[match[1]] = (match[2] ?? '').trim();
-  }
-
-  return values;
-}
-
-function required(env: Record<string, string>, name: string): string {
-  const value = env[name] ?? '';
-
+function required(value: string | undefined, name: string): string {
   if (!value)
     throw new Error(
       `Set ${name} in .env before generating the Postman environments.`,
@@ -45,7 +23,7 @@ function required(env: Record<string, string>, name: string): string {
   return value;
 }
 
-function environment(
+function postmanEnvironment(
   name: string,
   values: Record<string, string>,
 ): PostmanEnvironment {
@@ -61,50 +39,104 @@ function environment(
   };
 }
 
-const env = loadDotEnv();
-const baseUrl = env.GITLAB_BASE_URL || 'https://gitlab.com/api/v4';
-const editor = required(env, 'GITLAB_TOKEN_EDITOR');
-const reader = required(env, 'GITLAB_TOKEN_READER');
-const writableProject = required(env, 'GITLAB_WIKI_PROJECT_ID');
-
-const environments: Record<string, PostmanEnvironment> = {
-  'project-labels': environment('SQE3 — Project labels', {
-    base_url: baseUrl,
-    project_id: writableProject,
-    token_label_manager: editor,
-    token_label_reader: reader,
-  }),
-  'project-issues': environment('SQE3 — Project issues', {
-    base_url: baseUrl,
-    project_id: writableProject,
-    token_reporter: editor,
-    token_owner: editor,
-    token_guest: 'invalid-token-sqe3',
-  }),
-  repositories: environment('SQE3 — Repositories', {
-    base_url: baseUrl,
-    project_id: required(env, 'GITLAB_PROJECT_ID'),
-    ref: required(env, 'GITLAB_REPOSITORY_REF'),
-    readme_blob_sha: required(env, 'GITLAB_README_BLOB_SHA'),
-    private_project_id: required(env, 'GITLAB_PRIVATE_PROJECT_ID'),
-    private_ref: required(env, 'GITLAB_PRIVATE_REF'),
-    missing_ref: required(env, 'GITLAB_MISSING_REF'),
-    missing_path: required(env, 'GITLAB_MISSING_PATH'),
-    missing_blob_sha: required(env, 'GITLAB_MISSING_BLOB_SHA'),
-    token_editor: editor,
-  }),
-  'project-wiki': environment('SQE3 — Project wiki', {
-    base_url: baseUrl,
-    project_id: writableProject,
-    empty_project_id: required(env, 'GITLAB_WIKI_EMPTY_PROJECT_ID'),
-    token_editor: editor,
-    token_reader: reader,
-  }),
+const baseUrl = environment.gitlabBaseUrl || DEFAULT_BASE_URL;
+const environments: Record<string, () => PostmanEnvironment> = {
+  'project-labels': () =>
+    postmanEnvironment('SQE3 — Project labels', {
+      base_url: baseUrl,
+      project_id: required(
+        environment.gitlabLabelsProjectId || environment.gitlabWikiProjectId,
+        'GITLAB_LABELS_PROJECT_ID or GITLAB_WIKI_PROJECT_ID',
+      ),
+      token_label_manager: required(
+        environment.gitlabLabelsTokenEditor,
+        'GITLAB_LABELS_TOKEN_EDITOR or GITLAB_TOKEN_EDITOR',
+      ),
+      token_label_reader: required(
+        environment.gitlabLabelsTokenReader,
+        'GITLAB_LABELS_TOKEN_READER or GITLAB_TOKEN_READER',
+      ),
+    }),
+  'project-issues': () => {
+    const issuesToken = required(
+      environment.gitlabIssuesToken,
+      'GITLAB_ISSUES_TOKEN or GITLAB_TOKEN_EDITOR',
+    );
+    return postmanEnvironment('SQE3 — Project issues', {
+      base_url: baseUrl,
+      project_id: required(
+        environment.gitlabIssuesProjectId || environment.gitlabWikiProjectId,
+        'GITLAB_ISSUES_PROJECT_ID or GITLAB_WIKI_PROJECT_ID',
+      ),
+      token_reporter: issuesToken,
+      token_owner: issuesToken,
+      token_guest: 'invalid-token-sqe3',
+    });
+  },
+  repositories: () =>
+    postmanEnvironment('SQE3 — Repositories', {
+      base_url: baseUrl,
+      project_id: required(environment.gitlabProjectId, 'GITLAB_PROJECT_ID'),
+      ref: required(environment.gitlabRepositoryRef, 'GITLAB_REPOSITORY_REF'),
+      readme_blob_sha: required(
+        environment.gitlabReadmeBlobSha,
+        'GITLAB_README_BLOB_SHA',
+      ),
+      private_project_id: required(
+        environment.gitlabPrivateProjectId,
+        'GITLAB_PRIVATE_PROJECT_ID',
+      ),
+      private_ref: required(environment.gitlabPrivateRef, 'GITLAB_PRIVATE_REF'),
+      missing_ref: required(environment.gitlabMissingRef, 'GITLAB_MISSING_REF'),
+      missing_path: required(
+        environment.gitlabMissingPath,
+        'GITLAB_MISSING_PATH',
+      ),
+      missing_blob_sha: required(
+        environment.gitlabMissingBlobSha,
+        'GITLAB_MISSING_BLOB_SHA',
+      ),
+      token_editor: required(
+        environment.gitlabRepositoriesToken,
+        'GITLAB_REPOSITORIES_TOKEN or GITLAB_TOKEN_EDITOR',
+      ),
+    }),
+  'project-wiki': () =>
+    postmanEnvironment('SQE3 — Project wiki', {
+      base_url: baseUrl,
+      project_id: required(
+        environment.gitlabWikiProjectId,
+        'GITLAB_WIKI_PROJECT_ID',
+      ),
+      empty_project_id: required(
+        environment.gitlabWikiEmptyProjectId,
+        'GITLAB_WIKI_EMPTY_PROJECT_ID',
+      ),
+      token_editor: required(
+        environment.gitlabWikiTokenEditor,
+        'GITLAB_WIKI_TOKEN_EDITOR or GITLAB_TOKEN_EDITOR',
+      ),
+      token_reader: required(
+        environment.gitlabWikiTokenReader,
+        'GITLAB_WIKI_TOKEN_READER or GITLAB_TOKEN_READER',
+      ),
+    }),
 };
+
+const requested = process.argv[2];
+if (requested && !Object.hasOwn(environments, requested)) {
+  throw new Error(
+    `Unknown Postman environment "${requested}". Choose one of ${Object.keys(environments).join(', ')}.`,
+  );
+}
+
+const selectedEnvironments = Object.entries(environments)
+  .filter(([slug]) => !requested || slug === requested)
+  .map(([slug, build]) => ({ slug, content: build() }));
 
 mkdirSync('reports/postman', { recursive: true });
 
-for (const [slug, content] of Object.entries(environments)) {
+for (const { slug, content } of selectedEnvironments) {
   const file = `reports/postman/${slug}.postman_environment.json`;
   writeFileSync(file, `${JSON.stringify(content, null, 2)}\n`, { mode: 0o600 });
   console.log(

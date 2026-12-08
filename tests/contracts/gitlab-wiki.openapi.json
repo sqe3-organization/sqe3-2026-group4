@@ -1,0 +1,564 @@
+{
+  "x-source": {
+    "url": "https://gitlab.com/gitlab-org/gitlab/-/raw/master/doc/api/openapi/openapi_v3.yaml",
+    "fetchedAt": "2026-12-06T19:10:04.246Z",
+    "sha256": "88b7e727344525891d150b07ade01f17f8be9da9514bf37ab3c563f774e4ebfe"
+  },
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/v4/projects/{id}/wikis": {
+      "get": {
+        "operationId": "getApiV4ProjectsIdWikis",
+        "summary": "List all wiki pages for a project",
+        "description": "Lists all wiki pages for a specified project.",
+        "tags": [
+          "Wikis"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/APIEntitiesWikiPageBasic"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "description": "ID or URL-encoded path of the group or project.",
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "in": "path"
+          },
+          {
+            "name": "with_content",
+            "required": false,
+            "description": "If `true`, includes the content of each wiki page.",
+            "schema": {
+              "type": "boolean",
+              "nullable": true,
+              "default": false
+            },
+            "in": "query"
+          }
+        ]
+      },
+      "post": {
+        "operationId": "postApiV4ProjectsIdWikis",
+        "summary": "Create a wiki page for a project",
+        "description": "Creates a wiki page for a specified project. Requests can define the title, slug, and content.",
+        "tags": [
+          "Wikis"
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIEntitiesWikiPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "description": "Unprocessable entity"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "description": "ID or URL-encoded path of the group or project.",
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/postApiV4ProjectsIdWikisRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v4/projects/{id}/wikis/{slug}": {
+      "get": {
+        "operationId": "getApiV4ProjectsIdWikisSlug",
+        "summary": "Retrieve a wiki page for a project",
+        "description": "Retrieves a specified wiki page for a project.",
+        "tags": [
+          "Wikis"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIEntitiesWikiPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "description": "ID or URL-encoded path of the group or project.",
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "in": "path"
+          },
+          {
+            "name": "slug",
+            "required": true,
+            "description": "URL-encoded slug of the wiki page, a unique string such as `dir%2Fpage_name`.",
+            "schema": {
+              "type": "string"
+            },
+            "in": "path"
+          },
+          {
+            "name": "version",
+            "required": false,
+            "description": "Version SHA of the wiki page.",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "in": "query"
+          },
+          {
+            "name": "render_html",
+            "required": false,
+            "description": "If `true`, returns the rendered HTML of the wiki page.",
+            "schema": {
+              "type": "boolean",
+              "nullable": true,
+              "default": false
+            },
+            "in": "query"
+          }
+        ]
+      },
+      "put": {
+        "operationId": "putApiV4ProjectsIdWikisSlug",
+        "summary": "Update a wiki page for a project",
+        "description": "Updates a specified wiki page for a project. At least one of `content`, `title`, or `format` is required.",
+        "tags": [
+          "Wikis"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIEntitiesWikiPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "description": "Unprocessable entity"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "description": "ID or URL-encoded path of the group or project.",
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "in": "path"
+          },
+          {
+            "name": "slug",
+            "required": true,
+            "description": "URL-encoded slug of the wiki page, a unique string such as `dir%2Fpage_name`.",
+            "schema": {
+              "type": "string"
+            },
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/putApiV4ProjectsIdWikisSlugRequest"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteApiV4ProjectsIdWikisSlug",
+        "summary": "Delete a wiki page for a project",
+        "description": "Deletes a specified wiki page from a project.",
+        "tags": [
+          "Wikis"
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "description": "ID or URL-encoded path of the group or project.",
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "in": "path"
+          },
+          {
+            "name": "slug",
+            "required": true,
+            "description": "URL-encoded slug of the wiki page, a unique string such as `dir%2Fpage_name`.",
+            "schema": {
+              "type": "string"
+            },
+            "in": "path"
+          }
+        ]
+      }
+    },
+    "/api/v4/projects/{id}/wikis/attachments": {
+      "post": {
+        "operationId": "postApiV4ProjectsIdWikisAttachments",
+        "summary": "Upload an attachment to a project wiki",
+        "description": "Uploads a file to the `uploads` directory in a specified project wiki.",
+        "tags": [
+          "Wikis"
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIEntitiesWikiAttachment"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "description": "ID or URL-encoded path of the group or project.",
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/postApiV4ProjectsIdWikisAttachmentsRequest"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "APIEntitiesWikiPageBasic": {
+        "type": "object",
+        "properties": {
+          "format": {
+            "type": "string",
+            "example": "markdown"
+          },
+          "slug": {
+            "type": "string",
+            "example": "deploy"
+          },
+          "title": {
+            "type": "string",
+            "example": "deploy"
+          },
+          "wiki_page_meta_id": {
+            "type": "integer",
+            "format": "int64",
+            "example": 123
+          }
+        }
+      },
+      "APIEntitiesWikiPage": {
+        "type": "object",
+        "properties": {
+          "format": {
+            "type": "string",
+            "example": "markdown"
+          },
+          "slug": {
+            "type": "string",
+            "example": "deploy"
+          },
+          "title": {
+            "type": "string",
+            "example": "deploy"
+          },
+          "wiki_page_meta_id": {
+            "type": "integer",
+            "format": "int64",
+            "example": 123
+          },
+          "content": {
+            "type": "string",
+            "example": "Here is an instruction how to deploy this project."
+          },
+          "encoding": {
+            "type": "string",
+            "example": "UTF-8"
+          },
+          "front_matter": {
+            "type": "object",
+            "example": {
+              "title": "deploy"
+            }
+          }
+        }
+      },
+      "postApiV4ProjectsIdWikisRequest": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Title of the wiki page.",
+            "nullable": true
+          },
+          "front_matter": {
+            "type": "object",
+            "description": "YAML front matter of the wiki page.",
+            "properties": {
+              "title": {
+                "type": "string",
+                "description": "Title in the front matter of the wiki page.",
+                "nullable": true
+              }
+            },
+            "nullable": true
+          },
+          "content": {
+            "type": "string",
+            "description": "Content of the wiki page.",
+            "nullable": true
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "markdown",
+              "rdoc",
+              "asciidoc",
+              "org"
+            ],
+            "description": "Format of the wiki page.",
+            "nullable": true,
+            "default": "markdown"
+          }
+        },
+        "required": [
+          "title",
+          "content"
+        ]
+      },
+      "putApiV4ProjectsIdWikisSlugRequest": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Title of the wiki page. At least one of `content`, `title`, `format` must be provided.",
+            "nullable": true
+          },
+          "front_matter": {
+            "type": "object",
+            "description": "YAML front matter of the wiki page.",
+            "properties": {
+              "title": {
+                "type": "string",
+                "description": "Title in the front matter of the wiki page.",
+                "nullable": true
+              }
+            },
+            "nullable": true
+          },
+          "content": {
+            "type": "string",
+            "description": "Content of the wiki page. At least one of `content`, `title`, `format` must be provided.",
+            "nullable": true
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "markdown",
+              "rdoc",
+              "asciidoc",
+              "org"
+            ],
+            "description": "Format of the wiki page. At least one of `content`, `title`, `format` must be provided.",
+            "nullable": true,
+            "default": "markdown"
+          }
+        }
+      },
+      "APIEntitiesWikiAttachment": {
+        "type": "object",
+        "properties": {
+          "file_name": {
+            "type": "string",
+            "example": "dk.png"
+          },
+          "file_path": {
+            "type": "string",
+            "example": "uploads/6a061c4cf9f1c28cb22c384b4b8d4e3c/dk.png"
+          },
+          "branch": {
+            "type": "string",
+            "example": "main"
+          },
+          "link": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string",
+                "example": "uploads/6a061c4cf9f1c28cb22c384b4b8d4e3c/dk.png"
+              },
+              "markdown": {
+                "type": "string",
+                "example": "![dk](uploads/6a061c4cf9f1c28cb22c384b4b8d4e3c/dk.png)"
+              }
+            }
+          }
+        }
+      },
+      "postApiV4ProjectsIdWikisAttachmentsRequest": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "description": "The attachment file to be uploaded",
+            "nullable": true
+          },
+          "branch": {
+            "type": "string",
+            "description": "The name of the branch. Defaults to the wiki repository default branch.",
+            "nullable": true
+          }
+        },
+        "required": [
+          "file"
+        ]
+      }
+    }
+  }
+}

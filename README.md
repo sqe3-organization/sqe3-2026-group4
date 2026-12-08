@@ -26,14 +26,16 @@ Lab 6 Labels commands: `bun run test:labels:serial`,
 `bun run test:labels:parallel`, `bun run test:labels:bail`, and
 `bun run test:labels:coverage`. Parallel execution uses UUID-prefixed fixtures;
 `--bail=1` stops at the first failed test. Set `GITLAB_LABELS_PROJECT_ID` to a
-dedicated project where `GITLAB_TOKEN_EDITOR` can create and delete labels.
-With that variable and token present, every Labels integration case runs live
+dedicated project where `GITLAB_LABELS_TOKEN_EDITOR` can create and delete
+labels. It takes precedence over `GITLAB_TOKEN_EDITOR`; likewise,
+`GITLAB_LABELS_TOKEN_READER` takes precedence over `GITLAB_TOKEN_READER`.
+With the project and editor token present, every Labels integration case runs live
 through the shared `RequestManager` against GitLab, including read, create,
 update, lifecycle and the E2E flow. Without them, the same cases run against
 the deterministic in-memory double, so offline CI still works. Set
-`GITLAB_TOKEN_READER` to a read-only token to exercise the write-rejection case
-against a real role; when it is absent or equal to the editor token, that case
-falls back to an invalid-token check. Use a dedicated test project; every
+the Labels reader token to a read-only token to exercise the write-rejection
+case against a real role; when it is absent or equal to the editor token, that
+case falls back to an invalid-token check. Use a dedicated test project; every
 successfully created label is removed during cleanup. Contract cases are split
 by read, create, update, lifecycle and live behavior under
 `tests/integration/labels/`.
@@ -84,13 +86,19 @@ built-in module imports. Keep relative imports in Vitest configuration
 bootstrap files, which are loaded before Vitest's aliases apply.
 AI coding agents should follow [AGENTS.md](AGENTS.md).
 
-Copy `.env.example` to `.env` and supply the Wiki project IDs, an editor token
-with `api` scope, and a separate reader token with `read_api` scope. To run the
-full Wiki suite or just the page creation case:
+Set `GITLAB_WIKI_PROJECT_ID` and `GITLAB_WIKI_EMPTY_PROJECT_ID` in `.env`.
+Use `GITLAB_WIKI_TOKEN_EDITOR` with `api` scope and a separate
+`GITLAB_WIKI_TOKEN_READER` with `read_api` scope.
+
+Each feature prefers its dedicated token. Wiki and Labels fall back to
+`GITLAB_TOKEN_EDITOR` and `GITLAB_TOKEN_READER` for older configurations.
+Issues and Repositories fall back to `GITLAB_TOKEN_EDITOR`.
+
+Run the full Wiki suite or just the page creation case:
 
 ```sh
-bun run test tests/integration/wiki.spec.ts
-bun run test tests/integration/wiki.spec.ts -t TC_WIKI_POST_001
+bun run test:wiki
+bun run test:wiki -t TC_WIKI_POST_001
 ```
 
 The empty-wiki project must be separate and already have no pages. Cases that create pages
@@ -119,47 +127,79 @@ bun run report:logs 'logs/run-<id>/execution.jsonl'
 `LOG_OUTPUT_DIR` changes the output directory and `LOG_LEVEL` changes the
 minimum log level. The defaults are `logs/` and `info`.
 
-## CI and Wiki CT
+## CI and Continuous Testing
 
 Run `bun run test:unit` for the framework unit tests or
 `bun run test:coverage` for V8 coverage. These commands use no GitLab
 credentials.
 
-For a quick read-only check, run the Wiki smoke case against the configured empty project.
+Wiki smoke reads the configured empty and writable projects. The regression
+suite includes those checks and the cases that create temporary pages.
 
 ```sh
-bun run test tests/integration/wiki.spec.ts --tagsFilter='wiki && smoke'
+bun run test:wiki:smoke
+bun run test:wiki:regression
+bun run test:wiki:serial
+bun run test:wiki:parallel
+bun run test:wiki:bail
 ```
 
-To run the full Wiki suite locally with the same reports as CT:
+Parallel Wiki runs overlap the read-only smoke file with the main spec. Tests
+that write to the Wiki repository still run in sequence within their file.
+
+To run one feature locally with the CT reporters:
 
 ```sh
-bun scripts/tmp/generate-individual-test-reports.ts
+bun run test:reports:wiki
+bun run test:reports:issues
+bun run test:reports:repositories
+bun run test:reports:labels
 ```
 
-CT writes JUnit, HTML and Pino reports under `reports/ct/`. Each run has its own directory for comparison.
-See [Lab 5](wiki/labs/l5/l5.md#activity-5--integration-and-continuous-testing)
-for the workflow triggers and configuration.
+The GitHub Actions CT workflow runs Wiki, Issues, Repositories and Labels
+together with `bun run test:reports`. Each run writes a shared JUnit report,
+HTML report and Pino log under `reports/ct/`. Configure the integration projects
+and credentials for all four features before running the same command locally.
+Shared CT checks that live settings are present before Vitest starts.
+A missing setting fails the job and reports the variable name.
+
+Set the repository variable `VITEST_PARALLEL` to `true` to let CT run up to two
+spec files at once. An unset variable or `false` uses a single worker.
+A manual CT run can select `serial` or `parallel` to override the repository
+setting for that run.
+
+Set the repository variable `VITEST_FAIL_FAST` to `true` to stop scheduling
+tests after the first failure. The default is `false`, which keeps running
+the selected tests. When running in parallel, work already in progress can
+finish. The same setting can be passed as an environment variable locally.
+
+To measure Wiki API coverage from a completed run, pass its `execution.jsonl`
+path to `bun run coverage:wiki`. Use `bun run contract:wiki:check` to compare
+the checked-in OpenAPI snapshot with GitLab, or `bun run contract:wiki` to
+refresh it for review. See [Lab 6](wiki/labs/l6/l6.md) for the execution
+procedure and results.
 
 ## Postman collections
 
 The Lab 2 collections live under `wiki/labs/l2/` and cover the four tested
 features of the GitLab REST API v4:
 
-| Feature | Collection |
-| --- | --- |
-| Project labels | `wiki/labs/l2/postman/alexis-lab2/alexis-project-labels.postman_collection.json` |
+| Feature        | Collection                                                                           |
+| -------------- | ------------------------------------------------------------------------------------ |
+| Project labels | `wiki/labs/l2/postman/alexis-lab2/alexis-project-labels.postman_collection.json`     |
 | Project issues | `wiki/labs/l2/postman/yeraldin-lab2/yeraldin-project-issues.postman_collection.json` |
-| Repositories | `wiki/labs/l2/assets/maddock/GitLab_Repositories_LLTC.postman_collection.json` |
-| Project wiki | `wiki/labs/l2/assets/matthew/GitLab_Wiki_LLTC.postman_collection.json` |
+| Repositories   | `wiki/labs/l2/assets/maddock/GitLab_Repositories_LLTC.postman_collection.json`       |
+| Project wiki   | `wiki/labs/l2/assets/matthew/GitLab_Wiki_LLTC.postman_collection.json`               |
 
 Each collection reads its values from an environment. Generate the environments
 from `.env` so no credential is committed; the files are written to the
 git-ignored `reports/postman/` directory:
 
 ```sh
-bun run postman:env
+bun run postman:env project-wiki
 ```
+
+Run `bun run postman:env` with no argument to export all four environments.
 
 Run a collection with the Postman CLI (Newman):
 

@@ -75,5 +75,5 @@ All eight tests passed locally without HTTP traffic. V8 reported 61.06% line cov
 The [CT workflow](../../../.github/workflows/ct.yml) runs the whole Wiki suite once per trigger. The temporary Wiki configuration selects the spec. Use the same command locally to generate JUnit, HTML and Pino reports under `reports/ct/`.
 
 ```sh
-bun scripts/tmp/generate-individual-test-reports.ts
+bun run test:reports:wiki
 ```

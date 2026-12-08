@@ -4,8 +4,8 @@ import {
   expectValidFile,
   expectValidGitLabError,
   gitBlobSha,
+  loadRepositoryCsvCases,
 } from '@tests/support/repositories.ts';
-import { loadRepositoryCsvCases } from '@tests/support/repositories.ts';
 import { useRepositoryContext } from '@tests/support/repositories-fixture.ts';
 
 describe(
