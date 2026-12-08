@@ -161,7 +161,10 @@ together with `bun run test:reports`. Each run writes a shared JUnit report,
 HTML report and Pino log under `reports/ct/`. Configure the integration projects
 and credentials for all four features before running the same command locally.
 Shared CT checks that live settings are present before Vitest starts.
-A missing setting fails the job and reports the variable name.
+A missing setting fails the job and reports the variable name. The Labels
+in-memory double is available for local/individual contract runs, but it does
+not allow the shared `bun run test:reports` command to pass without the complete
+live configuration.
 
 Set the repository variable `VITEST_PARALLEL` to `true` to let CT run up to two
 spec files at once. An unset variable or `false` uses a single worker.
