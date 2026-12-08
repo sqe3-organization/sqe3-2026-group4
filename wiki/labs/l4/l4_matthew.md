@@ -4,7 +4,7 @@
 
 ## Activity 1 — Wiki structure
 
-The [Wiki spec](../../../tests/integration/wiki.spec.ts) defines the cases and assertions. The [WikiSession fixture](../../../tests/support/wiki.ts) prepares test data, manages request credentials and tracks pages for cleanup. The Wiki domain contains the [endpoint builders](../../../src/domains/wiki/wiki.endpoints.ts) and [response schemas](../../../src/domains/wiki/wiki.schema.ts).
+The [Wiki spec](../../../tests/integration/wiki/wiki.spec.ts) defines the cases and assertions. The [WikiSession fixture](../../../tests/support/wiki/wiki.ts) prepares test data, manages request credentials and tracks pages for cleanup. The Wiki domain contains the [endpoint builders](../../../src/domains/wiki/wiki.endpoints.ts) and [response schemas](../../../src/domains/wiki/wiki.schema.ts).
 
 ## Activity 2 — Singleton request manager
 
@@ -45,7 +45,7 @@ Vitest creates a new `WikiSession` for each test and dataset row. The session us
 | Postconditions | After creation or an update, read the page back and compare its content. After a rejected write, check that the original content is intact. After deletion, confirm that GET returns `404`. |
 | Teardown | Delete the slugs tracked by the session with editor credentials and verify their absence. The fixture runs teardown even when a test assertion fails. |
 
-The [JSON dataset](../../../tests/data/wiki-dynamic-datasets.json) supplies four generated rows per case. The [dataset module](../../../tests/support/wiki-datasets.ts) validates the JSON with Zod. The [Wiki spec](../../../tests/integration/wiki.spec.ts) imports the validated rows and registers each under its original LLTC ID.
+The [JSON dataset](../../../tests/data/wiki/wiki-dynamic-datasets.json) supplies four generated rows per case. The [dataset module](../../../tests/support/wiki/wiki-datasets.ts) validates the JSON with Zod. The [Wiki spec](../../../tests/integration/wiki/wiki.spec.ts) imports the validated rows and registers each under its original LLTC ID.
 
 | LLTC | Variants |
 | --- | --- |
@@ -84,9 +84,9 @@ Do not assume undocumented API limits or include cases that require different
 assertions. Leave generated page titles, credentials and cleanup to the fixture.
 ```
 
-I saved the replacement in [wiki-dynamic-datasets.json](../../../tests/data/wiki-dynamic-datasets.json) and checked the rows against the assertions in the Wiki spec. For creation and updates, the tests compare the Markdown text exactly, including line breaks and Unicode characters. For nested pages, the four paths range from `overview` to `docs/guides/setup/step1`. Vitest reads the same rows on each run, and the fixture generates a fresh page title or parent directory for each execution.
+I saved the replacement in [wiki-dynamic-datasets.json](../../../tests/data/wiki/wiki-dynamic-datasets.json) and checked the rows against the assertions in the Wiki spec. For creation and updates, the tests compare the Markdown text exactly, including line breaks and Unicode characters. For nested pages, the four paths range from `overview` to `docs/guides/setup/step1`. Vitest reads the same rows on each run, and the fixture generates a fresh page title or parent directory for each execution.
 
-I ran `bun run test tests/integration/wiki.spec.ts` against the GitLab test projects. All 28 executions passed in 57.37 seconds. Twelve came from the three cases above, and the other 16 Wiki cases ran once each.
+I ran `bun run test tests/integration/wiki/wiki.spec.ts` against the GitLab test projects. All 28 executions passed in 57.37 seconds. Twelve came from the three cases above, and the other 16 Wiki cases ran once each.
 
 <details>
 <summary>Earlier prompt for six proposed additions (first iteration)</summary>
@@ -116,8 +116,8 @@ invent API limits or add scenarios that require different assertions.
 
 ## Activity 5 — Wiki suite and framework review
 
-The [Wiki spec](../../../tests/integration/wiki.spec.ts) implements all 19 [Wiki LLTCs from Lab 1](../l1/l1_matthew.md#casos-lltc). It covers creation, retrieval, updates, deletion, the empty list and both end-to-end flows. The three cases parameterized in Activity 4 bring the full suite to 28 executions.
+The [Wiki spec](../../../tests/integration/wiki/wiki.spec.ts) implements all 19 [Wiki LLTCs from Lab 1](../l1/l1_matthew.md#casos-lltc). It covers creation, retrieval, updates, deletion, the empty list and both end-to-end flows. The three cases parameterized in Activity 4 bring the full suite to 28 executions.
 
-A separate run of `bun run test tests/integration/wiki.spec.ts` against GitLab also passed all 28 executions in 60.74 seconds.
+A separate run of `bun run test tests/integration/wiki/wiki.spec.ts` against GitLab also passed all 28 executions in 60.74 seconds.
 
 The [Wiki request sequence](#activity-2--singleton-request-manager) shows how the spec uses the [shared framework layers](architecture.md#architecture). The spec declares the scenarios and assertions. `WikiSession` manages per-test state, selects the access profile and cleans up tracked pages. The dataset module validates test inputs, while the Wiki response schemas validate API responses. The request manager handles HTTP and records the outcome under the case ID.

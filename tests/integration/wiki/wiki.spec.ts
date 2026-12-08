@@ -1,8 +1,8 @@
 import { describe, expect } from 'vitest';
-import { wikiDatasets } from '@tests/support/wiki-datasets.ts';
+import { wikiDatasets } from '@tests/support/wiki/wiki-datasets.ts';
 import { WikiPageSchema } from '@/domains/wiki/wiki.schema.ts';
-import { expectWikiContract } from '@tests/support/wiki-contract.ts';
-import { expectError, expectJson, test } from '@tests/support/wiki.ts';
+import { expectWikiContract } from '@tests/support/wiki/wiki-contract.ts';
+import { expectError, expectJson, test } from '@tests/support/wiki/wiki.ts';
 
 describe(
   'GitLab REST API v4 — Project Wiki LLTC (Matthew)',

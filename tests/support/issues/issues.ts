@@ -51,7 +51,7 @@ export function loadDynamicJsonDatasets(): {
   positive_boundary_cases: DynamicJsonCase[];
   negative_edge_cases: DynamicJsonCase[];
 } {
-  const filePath = resolve('tests/data/issues-dynamic-datasets.json');
+  const filePath = resolve('tests/data/issues/issues-dynamic-datasets.json');
   return JSON.parse(readFileSync(filePath, 'utf-8'));
 }
 
@@ -80,7 +80,7 @@ export function splitCsvLine(line: string): string[] {
 }
 
 export function loadCsvEdgeCases(): CsvEdgeCase[] {
-  const filePath = resolve('tests/data/issues-edge-cases.csv');
+  const filePath = resolve('tests/data/issues/issues-edge-cases.csv');
   const [header, ...rows] = readFileSync(filePath, 'utf-8').trim().split('\n');
   if (!header) return [];
   return rows.map((line) => {
@@ -102,7 +102,7 @@ export function loadCsvEdgeCases(): CsvEdgeCase[] {
 // Schema checks: Zod (our contract) + Ajv against GitLab's OpenAPI document
 // ---------------------------------------------------------------------------
 
-export const ISSUES_CONTRACT_PATH = 'tests/contracts/gitlab-issues.openapi.json';
+export const ISSUES_CONTRACT_PATH = 'tests/contracts/issues/gitlab-issues.openapi.json';
 
 // Fields that must always come back in an issue and can never be null.
 export const CORE_ISSUE_FIELDS = [

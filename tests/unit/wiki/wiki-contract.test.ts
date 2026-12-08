@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { expectWikiContract } from '@tests/support/wiki-contract.ts';
+import { expectWikiContract } from '@tests/support/wiki/wiki-contract.ts';
 
 const summary = { title: 'Guide', slug: 'guide', format: 'markdown' };
 

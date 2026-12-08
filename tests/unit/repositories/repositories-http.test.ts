@@ -12,7 +12,7 @@ import {
   RepositoryTreeSchema,
 } from '@/domains/repositories/repository.schema.ts';
 import { LOOPBACK_BASE_URL, LOOPBACK_HOST } from '@tests/support/loopback.ts';
-import { gitBlobSha } from '@tests/support/repositories.ts';
+import { gitBlobSha } from '@tests/support/repositories/repositories.ts';
 
 it('TC_REPO_HTTP_001: follows a repository tree entry to its blob over HTTP', async () => {
   const projectId = '42';

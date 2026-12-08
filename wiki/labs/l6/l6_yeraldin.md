@@ -24,7 +24,7 @@ so it can run in parallel:
 | `issues-lifecycle.spec.ts` | 9 | full lifecycle, labels and confidential edits, incidents with severity, stale `lock_version`, invalid iid, delete twice |
 | `issues-auth.spec.ts` | 6 | invalid token, anonymous access to a private project, write attempts on a project the token does not own |
 
-Each file builds an `IssueContext` (`tests/support/issues.ts`) with its own
+Each file builds an `IssueContext` (`tests/support/issues/issues.ts`) with its own
 run label, for example `sqe3-l6-read-mipk3x2a`. Every issue a test creates
 gets that label, so a file only filters and deletes its own data.
 
@@ -45,7 +45,7 @@ How it is calculated here:
 1. The reference is GitLab's own OpenAPI 3 document. `bun run contract:issues`
    downloads it and keeps only the two Issues paths we test (5 operations)
    and the schemas they reference, in
-   `tests/contracts/gitlab-issues.openapi.json`.
+   `tests/contracts/issues/gitlab-issues.openapi.json`.
 2. `RequestManager` now logs, for every request, the endpoint template, the
    query parameters with their values, the body fields, the response
    content-type and the top-level properties of the response

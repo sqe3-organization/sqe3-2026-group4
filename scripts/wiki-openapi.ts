@@ -5,7 +5,7 @@ import { extractContract, loadContract } from '@/core/openapi-contract.ts';
 
 const source =
   'https://gitlab.com/gitlab-org/gitlab/-/raw/master/doc/api/openapi/openapi_v3.yaml';
-const contractPath = 'tests/contracts/gitlab-wiki.openapi.json';
+const contractPath = 'tests/contracts/wiki/gitlab-wiki.openapi.json';
 const pages = '/api/v4/projects/{id}/wikis';
 
 const args = process.argv.slice(2);

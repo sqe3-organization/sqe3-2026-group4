@@ -5,7 +5,7 @@ import {
   parseTrafficLog,
   type TrafficEntry,
 } from '@/core/api-coverage.ts';
-import contract from '@tests/contracts/gitlab-wiki.openapi.json';
+import contract from '@tests/contracts/wiki/gitlab-wiki.openapi.json';
 
 const logPath = process.argv[2];
 if (!logPath) throw new Error('Usage: bun run coverage:wiki <execution.jsonl>');

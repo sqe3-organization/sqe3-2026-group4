@@ -1,7 +1,7 @@
 import { describe } from 'vitest';
 import { WikiPageContentListSchema } from '@/domains/wiki/wiki.schema.ts';
-import { expectWikiContract } from '@tests/support/wiki-contract.ts';
-import { expectJson, test } from '@tests/support/wiki.ts';
+import { expectWikiContract } from '@tests/support/wiki/wiki-contract.ts';
+import { expectJson, test } from '@tests/support/wiki/wiki.ts';
 
 describe(
   'GitLab REST API v4 — Wiki smoke',

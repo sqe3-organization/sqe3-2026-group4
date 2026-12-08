@@ -6,7 +6,7 @@ import {
   describeQuery,
   describeResponseProps,
 } from '@/core/traffic.ts';
-import { splitCsvLine } from '@tests/support/issues.ts';
+import { splitCsvLine } from '@tests/support/issues/issues.ts';
 
 // Utilities added in Lab 6 for the Issues suite. No network here: these run in CI.
 

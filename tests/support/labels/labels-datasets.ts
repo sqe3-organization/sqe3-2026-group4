@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import rawDatasets from '@tests/data/labels-dynamic-datasets.json';
+import rawDatasets from '@tests/data/labels/labels-dynamic-datasets.json';
 
 const labelVariant = z.strictObject({
   name: z.string().trim().min(1),

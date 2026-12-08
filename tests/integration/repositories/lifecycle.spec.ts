@@ -5,8 +5,8 @@ import {
   expectValidFileCommit,
   expectValidGitLabError,
   gitBlobSha,
-} from '@tests/support/repositories.ts';
-import { useRepositoryContext } from '@tests/support/repositories-fixture.ts';
+} from '@tests/support/repositories/repositories.ts';
+import { useRepositoryContext } from '@tests/support/repositories/repositories-fixture.ts';
 import { skipIfGitLabRateLimited } from '@tests/support/gitlab-rate-limit.ts';
 
 describe(

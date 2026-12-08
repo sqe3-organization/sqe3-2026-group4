@@ -1,6 +1,6 @@
 import { expect } from 'vitest';
 import { ContractValidator } from '@/core/openapi-contract.ts';
-import contract from '@tests/contracts/gitlab-wiki.openapi.json';
+import contract from '@tests/contracts/wiki/gitlab-wiki.openapi.json';
 
 const summaryFields = ['title', 'slug', 'format'];
 const validator = new ContractValidator(contract, {

@@ -6,7 +6,7 @@ import {
   liveIssues,
   loadCsvEdgeCases,
   loadDynamicJsonDatasets,
-} from '@tests/support/issues.ts';
+} from '@tests/support/issues/issues.ts';
 
 // Every row of the JSON and CSV datasets becomes a real POST to GitLab.
 // Field checks use expect.soft, so one run shows every wrong field of an

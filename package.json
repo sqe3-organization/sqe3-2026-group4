@@ -33,7 +33,7 @@
     "test:issues:serial": "vitest run tests/integration/issues --pool=threads --maxWorkers=1",
     "test:issues:parallel": "vitest run tests/integration/issues --pool=threads --maxWorkers=4",
     "test:issues:bail": "vitest run tests/integration/issues --bail=1",
-    "test:issues:teardown-perf": "vitest run tests/perf/issues-teardown.spec.ts",
+    "test:issues:teardown-perf": "vitest run tests/perf/issues/issues-teardown.spec.ts",
     "test:reports:issues": "bun scripts/individual/generate-individual-test-reports.ts scripts/individual/vitest.ct-issues.config.ts",
     "contract:issues": "bun scripts/issues-openapi.ts",
     "contract:issues:check": "bun scripts/issues-openapi.ts --check",

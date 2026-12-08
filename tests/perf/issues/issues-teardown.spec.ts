@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { environment } from '@/core/env.ts';
 import { logTestStep } from '@/core/logger.ts';
-import { IssueContext, liveIssues } from '@tests/support/issues.ts';
+import { IssueContext, liveIssues } from '@tests/support/issues/issues.ts';
 
 // In Lab 5 I wrote that deleting in batches would make the teardown faster
 // but never measured it. This measures it on the real API: the same number

@@ -49,12 +49,12 @@ interface RepositoryDatasetFile {
 }
 
 export function loadRepositoryJsonDatasets(): RepositoryDatasetFile {
-  const filePath = path.resolve(process.cwd(), 'tests/data/repositories-dynamic-datasets.json');
+  const filePath = path.resolve(process.cwd(), 'tests/data/repositories/repositories-dynamic-datasets.json');
   return JSON.parse(fs.readFileSync(filePath, 'utf-8'));
 }
 
 export function loadRepositoryCsvCases(): RepositoryCsvCase[] {
-  const filePath = path.resolve(process.cwd(), 'tests/data/repositories-edge-cases.csv');
+  const filePath = path.resolve(process.cwd(), 'tests/data/repositories/repositories-edge-cases.csv');
   const raw = fs.readFileSync(filePath, 'utf-8').trim().split('\n');
   const [headerLine, ...dataLines] = raw;
   if (!headerLine) return [];

@@ -11,14 +11,14 @@ import type {
   LabelListOptions,
   LabelResponse,
   LabelToken,
-} from '@tests/support/labels-api.ts';
+} from '@tests/support/labels/labels-api.ts';
 
 export type {
   LabelInput,
   LabelListOptions,
   LabelResponse,
   LabelToken,
-} from '@tests/support/labels-api.ts';
+} from '@tests/support/labels/labels-api.ts';
 
 const jsonHeaders = { 'content-type': 'application/json' };
 

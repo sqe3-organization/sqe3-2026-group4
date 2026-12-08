@@ -13,8 +13,8 @@ fixtures, domain schemas, the core request manager, the Got client and the
 Pino/reporting layer. The label response contracts are defined in
 [`src/domains/labels/label.schema.ts`](../../../src/domains/labels/label.schema.ts).
 
-The test data is kept in `tests/data/labels-dynamic-datasets.json` and is
-validated before use by `tests/support/labels-datasets.ts`. Credentials and
+The test data is kept in `tests/data/labels/labels-dynamic-datasets.json` and is
+validated before use by `tests/support/labels/labels-datasets.ts`. Credentials and
 project IDs remain outside the repository in `.env` or Postman environments.
 Oxlint is the repository linter and the shared `package.json` scripts provide
 the execution commands.

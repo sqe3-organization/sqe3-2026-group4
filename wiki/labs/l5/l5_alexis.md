@@ -31,11 +31,11 @@ bun run test:labels:coverage   # Labels + unit suites with V8 thresholds
 ```
 
 The same cases run in two modes. With `GITLAB_LABELS_PROJECT_ID` and
-`GITLAB_TOKEN_EDITOR` set, [the context helper](../../../tests/support/labels-contract-context.ts)
+`GITLAB_TOKEN_EDITOR` set, [the context helper](../../../tests/support/labels/labels-contract-context.ts)
 builds a `LiveLabelApi` and every case dispatches to GitLab. Without them it
 builds the deterministic `LabelApiDouble`, so offline CI still exercises the
 routes, schemas and teardown. Both implementations share the
-[`LabelApi` interface](../../../tests/support/labels-api.ts), which keeps the
+[`LabelApi` interface](../../../tests/support/labels/labels-api.ts), which keeps the
 assertions identical in both modes.
 
 ## Activity 2 — Execution and reports
@@ -91,7 +91,7 @@ The Labels suite now addresses each point:
 ### Labels coverage audit (V8)
 
 Running the Labels integration cases together with
-`tests/unit/labels-core.test.ts` covers the Labels domain completely:
+`tests/unit/labels/labels-core.test.ts` covers the Labels domain completely:
 
 | Component | Statements | Branches | Functions | Lines |
 | --- | ---: | ---: | ---: | ---: |
@@ -107,7 +107,7 @@ thresholds and is the command used for this audit.
 ## Activity 4 — GenAI-assisted unit tests
 
 The Labels unit suite in
-[`tests/unit/labels-core.test.ts`](../../../tests/unit/labels-core.test.ts) was
+[`tests/unit/labels/labels-core.test.ts`](../../../tests/unit/labels/labels-core.test.ts) was
 generated with Claude 3.5 Sonnet, then reviewed and adjusted by hand.
 
 ### Verbatim prompt
@@ -162,7 +162,7 @@ The Labels suite is wired into the same continuous-testing flow as the other
 features:
 
 1. **CI** (`.github/workflows/ci.yml`) runs `tsc --noEmit`, `oxlint` and every
-   unit test, including `tests/unit/labels-core.test.ts`, on pushes and pull
+   unit test, including `tests/unit/labels/labels-core.test.ts`, on pushes and pull
    requests to `main` and `develop`.
 2. **CT** (`.github/workflows/ct.yml`) has a `Run Labels checks` step that calls
    [`scripts/tmp/vitest.ct-labels.config.ts`](../../../scripts/tmp/vitest.ct-labels.config.ts).

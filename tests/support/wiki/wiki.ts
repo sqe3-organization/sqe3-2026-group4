@@ -4,7 +4,7 @@ import { expect, test as base } from 'vitest';
 import { createGitLabClient } from '@/core/client.ts';
 import { environment } from '@/core/env.ts';
 import { requestManager } from '@/core/request-manager.ts';
-import { expectWikiContract } from '@tests/support/wiki-contract.ts';
+import { expectWikiContract } from '@tests/support/wiki/wiki-contract.ts';
 import { wikiEndpoints } from '@/domains/wiki/wiki.endpoints.ts';
 import {
   WikiErrorSchema,

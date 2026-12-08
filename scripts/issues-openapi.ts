@@ -1,6 +1,6 @@
 // Downloads GitLab's OpenAPI 3 document and keeps only the Issues operations.
 //
-//   bun scripts/issues-openapi.ts          refresh tests/contracts/gitlab-issues.openapi.json
+//   bun scripts/issues-openapi.ts          refresh tests/contracts/issues/gitlab-issues.openapi.json
 //   bun scripts/issues-openapi.ts --check  compare GitLab's current document with the
 //                                          saved copy and exit 1 if something changed
 import { createHash } from 'node:crypto';
@@ -13,7 +13,7 @@ import {
 
 export const OPENAPI_URL =
   'https://gitlab.com/gitlab-org/gitlab/-/raw/master/doc/api/openapi/openapi_v3.yaml';
-export const CONTRACT_PATH = 'tests/contracts/gitlab-issues.openapi.json';
+export const CONTRACT_PATH = 'tests/contracts/issues/gitlab-issues.openapi.json';
 export const ISSUE_PATHS = [
   '/api/v4/projects/{id}/issues',
   '/api/v4/projects/{id}/issues/{issue_iid}',

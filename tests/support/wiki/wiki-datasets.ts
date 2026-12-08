@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import rawDatasets from '@tests/data/wiki-dynamic-datasets.json';
+import rawDatasets from '@tests/data/wiki/wiki-dynamic-datasets.json';
 
 const contentVariant = z.strictObject({
   name: z.string().trim().min(1),

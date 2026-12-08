@@ -9,73 +9,55 @@ GitLab API testing framework built with Bun and TypeScript.
 
 [Framework architecture](wiki/labs/l4/architecture.md)
 
-Use Bun 1.4.4 or newer:
+## Getting started
+
+Use Bun 1.4.4 or newer and the Node.js version in `.nvmrc`.
 
 ```sh
 bun install
-bun run test
+bun run test:unit
+bun run lint
 ```
 
-Run `bun run lint` before opening a pull request. It checks the code with Oxlint.
+Use `bun run test:coverage` for V8 coverage or `bun run test:ui` to open
+the Vitest UI.
 
-Tests use Vitest on Node.js (version in `.nvmrc`). `src/index.ts` is a
-Hello World placeholder; it does not start the test framework.
-Use `bun run test:ui` to open the Vitest UI.
+## Integration tests
 
-Lab 6 Labels commands: `bun run test:labels:serial`,
-`bun run test:labels:parallel`, `bun run test:labels:bail`, and
-`bun run test:labels:coverage`. Parallel execution uses UUID-prefixed fixtures;
-`--bail=1` stops at the first failed test. Set `GITLAB_LABELS_PROJECT_ID` to a
-dedicated project where `GITLAB_LABELS_TOKEN_EDITOR` can create and delete
-labels. It takes precedence over `GITLAB_TOKEN_EDITOR`; likewise,
-`GITLAB_LABELS_TOKEN_READER` takes precedence over `GITLAB_TOKEN_READER`.
-With the project and editor token present, every Labels integration case runs live
-through the shared `RequestManager` against GitLab, including read, create,
-update, lifecycle and the E2E flow. Without them, the same cases run against
-the deterministic in-memory double, so offline CI still works. Set
-the Labels reader token to a read-only token to exercise the write-rejection
-case against a real role; when it is absent or equal to the editor token, that
-case falls back to an invalid-token check. Use a dedicated test project; every
-successfully created label is removed during cleanup. Contract cases are split
-by read, create, update, lifecycle and live behavior under
-`tests/integration/labels/`.
-Live authentication and anonymous-access checks report HTTP 429 responses as
-skipped, with a reason; the assertion is not verified and should be retried
-after GitLab's rate-limit window.
+Copy `.env.example` to `.env` and fill in the project IDs and tokens for
+the feature you want to test. Use dedicated GitLab test projects for suites
+that create or update resources.
 
-## Organizing feature tests
+| Feature | Run tests | Lab 6 notes |
+| ------- | --------- | ----------- |
+| Issues | `bun run test:issues` | [Issues](wiki/labs/l6/l6_yeraldin.md) |
+| Labels | `bun run test:labels` | [Labels](wiki/labs/l6/l6_alexis.md) |
+| Repositories | `bun run test:repositories` | [Repositories](wiki/labs/l6/l6_maddock.md) |
+| Wiki | `bun run test:wiki` | [Wiki](wiki/labs/l6/l6_matthew.md) |
 
-Agents working on another feature should keep its integration tests focused
-and follow the Labels suite as a reference:
+Labels uses an in-memory double locally when its live settings are absent.
+For Wiki, configure a separate empty project and two tokens, an editor with
+`api` scope and a reader with `read_api` scope. Dedicated feature tokens take
+precedence over the shared fallbacks listed in `.env.example`.
 
-- Split a large feature spec into files by responsibility, such as read,
-  create, update, lifecycle, and live API behavior. Keep each file small enough
-  to review independently.
-- Move shared feature-specific fixtures, API doubles, types, and assertions
-  into small modules under `tests/support/`; avoid recreating helpers in specs.
-- For local HTTP tests, reuse `LOOPBACK_HOST` and `LOOPBACK_BASE_URL` from
-  `tests/support/loopback.ts`; do not hardcode `127.0.0.1` or its URL prefix.
-- Preserve existing test case IDs, tags, and behavior. Give each test isolated
-  data and clean up resources it creates so serial and parallel runs are safe.
-- Update the feature's package scripts, test/CT configuration, and documentation
-  to discover and describe the new files.
-- Validate the feature suite, including serial and parallel runs where supported,
-  then run typecheck and lint. Check coverage or CT discovery if those workflows
-  are configured for the feature, and document any data collisions, external
-  dependencies, or remaining limitations.
+Use `-t` with an LLTC ID to rerun a case, for example
+`bun run test:wiki -t TC_WIKI_POST_001`. Run `bun run` to list available scripts.
 
-`GITLAB_RETRY_LIMIT` sets the HTTP retry limit and defaults to `0`.
+## Test organization
+
+- Keep feature specs, unit tests, fixtures, and datasets under their feature
+  folder within `tests/integration/`, `tests/unit/`, `tests/support/`, and
+  `tests/data/`.
+- Reuse `LOOPBACK_HOST` and `LOOPBACK_BASE_URL` from `tests/support/loopback.ts`
+  in local HTTP tests.
+- Preserve case IDs and tags. Isolate test data and clean up resources created
+  during a run. Update the runner paths when files move.
 
 ## Environment configuration
 
-`src/core/env.ts` is the single place that loads `.env` (once per process) and
-provides environment values. When adding a variable:
-
-- Add its accessor to the `environment` object in `src/core/env.ts`.
-- Add a blank, non-secret example to `.env.example` and document any default.
-- Read it through `environment.<name>`; do not read `process.env` or call
-  `process.loadEnvFile` in feature code, tests, or CT configuration.
-- Use `setTestRunLogPath()` in the test setup for the injected per-run log path.
+Add new variables to `src/core/env.ts` and a blank example or documented
+default to `.env.example`. Access them through `environment`.
+`GITLAB_RETRY_LIMIT` defaults to `0`.
 
 ## TypeScript import aliases
 
@@ -85,27 +67,6 @@ scripts instead of relative paths. These aliases are configured in
 built-in module imports. Keep relative imports in Vitest configuration
 bootstrap files, which are loaded before Vitest's aliases apply.
 AI coding agents should follow [AGENTS.md](AGENTS.md).
-
-Set `GITLAB_WIKI_PROJECT_ID` and `GITLAB_WIKI_EMPTY_PROJECT_ID` in `.env`.
-Use `GITLAB_WIKI_TOKEN_EDITOR` with `api` scope and a separate
-`GITLAB_WIKI_TOKEN_READER` with `read_api` scope.
-
-Each feature prefers its dedicated token. Wiki and Labels fall back to
-`GITLAB_TOKEN_EDITOR` and `GITLAB_TOKEN_READER` for older configurations.
-Issues and Repositories fall back to `GITLAB_TOKEN_EDITOR`.
-
-Run the full Wiki suite or just the page creation case:
-
-```sh
-bun run test:wiki
-bun run test:wiki -t TC_WIKI_POST_001
-```
-
-The empty-wiki project must be separate and already have no pages. Cases that create pages
-use unique names and clean up their own fixtures. Avoid other Wiki writers
-during the full-list integrity check. Cleanup failures report slugs for recovery.
-`TC_WIKI_PUT_002` checks the L2 empty-update no-op; `TC_WIKI_E2E_002` checks
-read-only token scope rather than different project roles.
 
 ## Test logs and reports
 
@@ -129,32 +90,9 @@ minimum log level. The defaults are `logs/` and `info`.
 
 ## CI and Continuous Testing
 
-Run `bun run test:unit` for the framework unit tests or
-`bun run test:coverage` for V8 coverage. These commands use no GitLab
-credentials.
-
-Wiki smoke reads the configured empty and writable projects. The regression
-suite includes those checks and the cases that create temporary pages.
-
-```sh
-bun run test:wiki:smoke
-bun run test:wiki:regression
-bun run test:wiki:serial
-bun run test:wiki:parallel
-bun run test:wiki:bail
-```
-
-Parallel Wiki runs overlap the read-only smoke file with the main spec. Tests
-that write to the Wiki repository still run in sequence within their file.
-
-To run one feature locally with the CT reporters:
-
-```sh
-bun run test:reports:wiki
-bun run test:reports:issues
-bun run test:reports:repositories
-bun run test:reports:labels
-```
+CI runs typecheck, lint, and the unit suite with coverage. To generate CT
+reports locally for one feature, run `bun run test:reports:<feature>`,
+using `issues`, `labels`, `repositories`, or `wiki`.
 
 The GitHub Actions CT workflow runs Wiki, Issues, Repositories and Labels
 together with `bun run test:reports`. Each run writes a shared JUnit report,
@@ -201,7 +139,7 @@ bun run postman:env project-wiki
 
 Run `bun run postman:env` with no argument to export all four environments.
 
-Run a collection with the Postman CLI (Newman):
+Run a collection with Newman:
 
 ```sh
 bunx newman run wiki/labs/l2/postman/alexis-lab2/alexis-project-labels.postman_collection.json -e reports/postman/project-labels.postman_environment.json
@@ -209,7 +147,3 @@ bunx newman run wiki/labs/l2/postman/alexis-lab2/alexis-project-labels.postman_c
 
 Use the environment that matches the collection: `project-labels`,
 `project-issues`, `repositories` or `project-wiki`.
-
-## Demo video
-
-No demo video link is currently available.

@@ -9,8 +9,8 @@ import {
 import {
   expectValidGitLabUser,
   expectValidTree,
-} from '@tests/support/repositories.ts';
-import { useRepositoryContext } from '@tests/support/repositories-fixture.ts';
+} from '@tests/support/repositories/repositories.ts';
+import { useRepositoryContext } from '@tests/support/repositories/repositories-fixture.ts';
 
 describe(
   '01 - Smoke Suite (@smoke)',

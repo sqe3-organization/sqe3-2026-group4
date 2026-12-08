@@ -1,5 +1,5 @@
 import { afterAll, beforeAll } from 'vitest';
-import { RepositoryContext } from '@tests/support/repositories.ts';
+import { RepositoryContext } from '@tests/support/repositories/repositories.ts';
 
 export function useRepositoryContext(): RepositoryContext {
   const context = new RepositoryContext();

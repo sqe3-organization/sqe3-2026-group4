@@ -3,11 +3,11 @@ import { expect } from 'vitest';
 import { environment } from '@/core/env.ts';
 import { logTestStep } from '@/core/logger.ts';
 import { LabelSchema, type Label } from '@/domains/labels/label.schema.ts';
-import { LiveLabelApi, type LabelApi, type LabelInput } from '@tests/support/labels-api.ts';
+import { LiveLabelApi, type LabelApi, type LabelInput } from '@tests/support/labels/labels-api.ts';
 import {
   expectJson,
   LabelApiDouble,
-} from '@tests/support/labels-api-double.ts';
+} from '@tests/support/labels/labels-api-double.ts';
 
 const PLACEHOLDER_TOKEN_PREFIX = 'glpat-test-';
 
