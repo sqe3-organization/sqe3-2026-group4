@@ -23,6 +23,9 @@ recorded in the repo.
 
 ## Images and metrics to show
 
+- [Console evidence PDF](Lab7-alexis-console-evidence.pdf) — seven pages:
+  summary, typecheck, lint, unit tests, Labels integration suite and the local
+  load probe, each with a console capture.
 - [Latency comparison chart](assets/alexis/perf/latency-comparison.svg) (local
   mock vs GitLab.com, p50 and p95 at 5 users).
 - `assets/alexis/perf/` — six raw reports: local without delay, local with

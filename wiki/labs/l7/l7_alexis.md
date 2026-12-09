@@ -94,6 +94,15 @@ At concurrency 10 one GitLab request got no answer and ended at the 10 s
 client timeout. The other 19 answered with HTTP 200. The probe records that as
 one error and keeps the run.
 
+A later repeat of the same run saw more stalls: 1 of 20 requests at 5 users
+and 5 of 20 at 10 users reached the 10 s timeout, all GET answers being HTTP
+200. To find the cause I sent the same 20 requests with curl from the same
+machine; they finished in 0.3 s to 1.2 s. A plain Node probe with the same
+client and 20 concurrent requests also showed 2 timeouts. The cause is the
+network path to gitlab.com under concurrency, not the framework: `got` waits
+for a socket that never answers. Treat the timeout count as an environment
+observation, not as a server error.
+
 ### Rate-limit control run
 
 The mock server answers 429 on every seventh request. The probe received 3
