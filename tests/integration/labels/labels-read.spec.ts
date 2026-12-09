@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { LabelListSchema, LabelSchema } from '@/domains/labels/label.schema.ts';
-import { expectError, expectJson } from '@tests/support/labels-api-double.ts';
-import { LabelsContractContext } from '@tests/support/labels-contract-context.ts';
+import { expectError, expectJson } from '@tests/support/labels/labels-api-double.ts';
+import { LabelsContractContext } from '@tests/support/labels/labels-contract-context.ts';
 
 describe(
   'GitLab REST API v4 - Project labels (read)',

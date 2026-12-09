@@ -5,7 +5,7 @@ import {
   expectValidIssue,
   expectValidIssueList,
   liveIssues,
-} from '@tests/support/issues.ts';
+} from '@tests/support/issues/issues.ts';
 import {
   IssueWithLabelDetailsSchema,
   type Issue,

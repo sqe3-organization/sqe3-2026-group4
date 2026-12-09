@@ -1,5 +1,5 @@
 // Small summaries of a request and its response that go into the run log.
-// The API coverage script (scripts/issues-api-coverage.ts) reads them back to
+// The API coverage script (scripts/api-coverage/issues-api-coverage.ts) reads them back to
 // know which parameters, values, status codes and response fields were used.
 
 type QueryInput =

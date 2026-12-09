@@ -39,8 +39,8 @@ flowchart TD
   end
 
   subgraph Support["Test Fixtures & Context Layer"]
-    CTX["IssueContext / Session (tests/support/issues.ts)"]
-    DATA["Dynamic Datasets (tests/data/issues-*.json/csv)"]
+    CTX["IssueContext / Session (tests/support/issues/issues.ts)"]
+    DATA["Dynamic Datasets (tests/data/issues/issues-*.json/csv)"]
   end
 
   subgraph Core["Contract & Test Execution Layer"]
@@ -213,14 +213,14 @@ To provide automated post-execution visibility, we developed `src/core/log-repor
 
 ### 4.1 Test Context Management (`IssueContext`)
 
-To guarantee strict isolation across parallel test workers and prevent leftover entities on the target GitLab project, we developed `IssueContext` (`tests/support/issues.ts`). The context encapsulates:
+To guarantee strict isolation across parallel test workers and prevent leftover entities on the target GitLab project, we developed `IssueContext` (`tests/support/issues/issues.ts`). The context encapsulates:
 - Dynamic project identification and token resolution for multi-role personas (`Owner`, `Reporter`, `Guest`).
 - An in-memory tracking collection (`Set<number>`) holding all created issue IDs.
 - An automated teardown hook (`cleanupAll()`) invoked in `afterAll` to execute deterministic `DELETE` operations.
 
 ### 4.2 Dynamic Dataset Generation using GenAI (Claude 3.5 Sonnet)
 
-To enhance our test coverage beyond manual heuristics, we prompted **Claude 3.5 Sonnet** to generate boundary, unicode, security, and edge-case datasets formatted in **JSON** (`tests/data/issues-dynamic-datasets.json`) and **CSV** (`tests/data/issues-edge-cases.csv`).
+To enhance our test coverage beyond manual heuristics, we prompted **Claude 3.5 Sonnet** to generate boundary, unicode, security, and edge-case datasets formatted in **JSON** (`tests/data/issues/issues-dynamic-datasets.json`) and **CSV** (`tests/data/issues/issues-edge-cases.csv`).
 
 #### Generative AI Prompt & Procedure
 - **Tool:** Claude 3.5 Sonnet (`claude.ai`).
@@ -266,7 +266,7 @@ The framework enforces clean separation of concerns:
 1. **Config Layer (`src/core/env.ts`):** Environment resolution and defaults; zero knowledge of tests or HTTP libraries.
 2. **Network Layer (`src/core/`):** Got factory client and `RequestManager` singleton handling connection pooling, retries, and headers.
 3. **Contract Layer (`src/domains/issues/issue.schema.ts`):** Runtime Zod schemas verifying API response payloads and data types.
-4. **Support Layer (`tests/support/issues.ts`):** Test context, data loading, lifecycle hooks, and cleanup tracking.
+4. **Support Layer (`tests/support/issues/issues.ts`):** Test context, data loading, lifecycle hooks, and cleanup tracking.
 5. **Specification Layer (`tests/integration/issues.spec.ts`):** BDD test assertions and business verification.
 6. **Observability Layer (`src/core/`):** Pino logger and automated execution metrics generator.
 

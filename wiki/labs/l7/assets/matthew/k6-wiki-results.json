@@ -1,0 +1,123 @@
+{
+  "date": "2026-12-09",
+  "k6Version": "2.0.0",
+  "runs": [
+    {
+      "label": "Final baseline",
+      "target": "GitLab.com",
+      "profile": "baseline",
+      "targetRequestsPerSecond": 1,
+      "duration": "16s",
+      "preallocatedVus": 1,
+      "requests": 17,
+      "observedRequestsPerSecond": 1.039,
+      "failedRequestRatio": 0,
+      "http429Count": 0,
+      "droppedIterations": 0,
+      "exitCode": 0,
+      "variants": [
+        {
+          "name": "summary",
+          "requests": 9,
+          "pagesPerResponse": 5,
+          "medianBodyBytes": 752,
+          "medianMs": 461.26,
+          "p95Ms": 719.61,
+          "maxMs": 810.33
+        },
+        {
+          "name": "content",
+          "requests": 8,
+          "pagesPerResponse": 5,
+          "medianBodyBytes": 2465,
+          "medianMs": 414.14,
+          "p95Ms": 614.3,
+          "maxMs": 687.71
+        }
+      ]
+    },
+    {
+      "label": "Final comparison",
+      "target": "GitLab.com",
+      "profile": "comparison",
+      "targetRequestsPerSecond": 2,
+      "duration": "16s",
+      "preallocatedVus": 4,
+      "requests": 33,
+      "observedRequestsPerSecond": 2.005,
+      "failedRequestRatio": 0,
+      "http429Count": 0,
+      "droppedIterations": 0,
+      "exitCode": 0,
+      "variants": [
+        {
+          "name": "summary",
+          "requests": 17,
+          "pagesPerResponse": 5,
+          "medianBodyBytes": 752,
+          "medianMs": 407.27,
+          "p95Ms": 576.89,
+          "maxMs": 886.63
+        },
+        {
+          "name": "content",
+          "requests": 16,
+          "pagesPerResponse": 5,
+          "medianBodyBytes": 2465,
+          "medianMs": 424.46,
+          "p95Ms": 542.33,
+          "maxMs": 682.73
+        }
+      ]
+    },
+    {
+      "label": "Initial comparison with two VUs",
+      "target": "GitLab.com",
+      "profile": "comparison",
+      "targetRequestsPerSecond": 2,
+      "duration": "16s",
+      "preallocatedVus": 2,
+      "requests": 31,
+      "observedRequestsPerSecond": 1.937,
+      "failedRequestRatio": 0,
+      "http429Count": 0,
+      "droppedIterations": 1,
+      "exitCode": 99,
+      "variants": [
+        {
+          "name": "summary",
+          "requests": 16,
+          "pagesPerResponse": 5,
+          "medianBodyBytes": 752,
+          "medianMs": 399.59,
+          "p95Ms": 1142.13,
+          "maxMs": 1803.26
+        },
+        {
+          "name": "content",
+          "requests": 15,
+          "pagesPerResponse": 5,
+          "medianBodyBytes": 2465,
+          "medianMs": 398.17,
+          "p95Ms": 686.83,
+          "maxMs": 862.04
+        }
+      ]
+    },
+    {
+      "label": "Synthetic 429",
+      "target": "Local stub",
+      "profile": "baseline",
+      "targetRequestsPerSecond": 1,
+      "duration": "16s",
+      "preallocatedVus": 1,
+      "requests": 1,
+      "observedRequestsPerSecond": 122.549,
+      "failedRequestRatio": 1,
+      "http429Count": 1,
+      "droppedIterations": 0,
+      "exitCode": 108,
+      "retryAfterSeconds": 30
+    }
+  ]
+}

@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { LabelSchema } from '@/domains/labels/label.schema.ts';
-import { expectError, expectJson } from '@tests/support/labels-api-double.ts';
+import { expectError, expectJson } from '@tests/support/labels/labels-api-double.ts';
 import {
   expectColorMatches,
   LabelsContractContext,
-} from '@tests/support/labels-contract-context.ts';
-import { labelsDatasets } from '@tests/support/labels-datasets.ts';
+} from '@tests/support/labels/labels-contract-context.ts';
+import { labelsDatasets } from '@tests/support/labels/labels-datasets.ts';
 import { skipIfGitLabRateLimited } from '@tests/support/gitlab-rate-limit.ts';
 
 describe(

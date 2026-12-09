@@ -58,12 +58,12 @@ The suite was rebuilt to resolve every feedback item from the previous labs:
 1. **Singleton and logger integration:** all requests now go through `requestManager.request(...)` with an explicit `testCase` label, so `TC_REPO_*` transactions are visible in the Pino logs. The raw `createGitLabClient` calls remain only inside the context builder, matching the framework conventions used by the Issues suite
 2. **CRUD coverage:** the suite is no longer read-only. Repository files are created, read back, updated and deleted through the Repository Files API (`POST`/`GET`/`PUT`/`DELETE` `projects/:id/repository/files/:file_path`)
 3. **Self-contained writes with setup/teardown:** every write happens on an isolated per-run branch `sqe3-auto-tests/<runId>` created from the project's default branch. The context tracks every created file and `afterAll` deletes the leftovers and removes the test branch, so consecutive runs leave the project clean. TBD how to deal with stale branches if the run's interrupted, see activity 2
-4. **Dynamic datasets:** `tests/data/repositories-dynamic-datasets.json` (positive boundaries + negative edges) and `tests/data/repositories-edge-cases.csv` (parametric rows) feeding request payloads, with content integrity verified by recomputing the SHA-1 blob ID of the stored bytes
+4. **Dynamic datasets:** `tests/data/repositories/repositories-dynamic-datasets.json` (positive boundaries + negative edges) and `tests/data/repositories/repositories-edge-cases.csv` (parametric rows) feeding request payloads, with content integrity verified by recomputing the SHA-1 blob ID of the stored bytes
 
 
 ## Activity 4 — GenAI-assisted unit tests
 
-I used an AI assistant to build an isolated unit test suite (`tests/unit/repositories-core.test.ts`)
+I used an AI assistant to build an isolated unit test suite (`tests/unit/repositories/repositories-core.test.ts`)
 
 ### Prompt used
 
