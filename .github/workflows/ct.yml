@@ -49,6 +49,7 @@ jobs:
       - name: Run GitLab integration tests (${{ env.VITEST_PARALLEL == 'true' && 'parallel' || 'serial' }})
         env:
           VITEST_FAIL_FAST: ${{ vars.VITEST_FAIL_FAST }}
+          GITLAB_RETRY_LIMIT: '2'
           GITLAB_BASE_URL: ${{ vars.GITLAB_BASE_URL }}
           GITLAB_WIKI_PROJECT_ID: ${{ vars.GITLAB_WIKI_PROJECT_ID }}
           GITLAB_WIKI_EMPTY_PROJECT_ID: ${{ vars.GITLAB_WIKI_EMPTY_PROJECT_ID }}
