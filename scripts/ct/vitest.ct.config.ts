@@ -1,7 +1,7 @@
 import { join } from 'node:path';
-import { environment } from '../src/core/env.ts';
+import { environment } from '../../src/core/env.ts';
 import { defineConfig } from 'vitest/config';
-import baseConfig from '../vitest.config.ts';
+import baseConfig from '../../vitest.config.ts';
 
 const reportDir = environment.ctReportOutput;
 if (!reportDir)

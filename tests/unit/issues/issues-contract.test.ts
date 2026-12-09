@@ -8,7 +8,7 @@ import {
   type OpenApiContract,
 } from '@/core/openapi-contract.ts';
 import { IssueSchema } from '@/domains/issues/issue.schema.ts';
-import { describeDrift } from '@scripts/issues-openapi.ts';
+import { describeDrift } from '@scripts/contracts/issues-openapi.ts';
 import { CORE_ISSUE_FIELDS, ISSUES_CONTRACT_PATH } from '@tests/support/issues/issues.ts';
 
 // A tiny OpenAPI document so the behaviour is easy to follow.

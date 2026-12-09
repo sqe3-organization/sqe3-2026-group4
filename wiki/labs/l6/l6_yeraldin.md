@@ -50,7 +50,7 @@ How it is calculated here:
    query parameters with their values, the body fields, the response
    content-type and the top-level properties of the response
    (`src/core/traffic.ts`, `src/core/logger.ts`).
-3. `bun run coverage:issues` (`scripts/issues-api-coverage.ts`) matches each
+3. `bun run coverage:issues` (`scripts/api-coverage/issues-api-coverage.ts`) matches each
    logged request to an operation of the contract and computes every
    criterion as covered/total (`src/core/api-coverage.ts`). Flows are checked
    per test case as an ordered sequence of operations. It also prints status

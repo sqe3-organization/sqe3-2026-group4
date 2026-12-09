@@ -1,6 +1,6 @@
 import { defineConfig } from 'vitest/config';
-import { environment } from '../src/core/env.ts';
-import baseConfig from '../vitest.config.ts';
+import { environment } from '../../src/core/env.ts';
+import baseConfig from '../../vitest.config.ts';
 import ctConfig from './vitest.ct.config.ts';
 
 const emptyProject = environment.gitlabWikiEmptyProjectId;

@@ -1,5 +1,5 @@
 import { defineConfig } from 'vitest/config';
-import ctConfig from '../vitest.ct.config.ts';
+import ctConfig from '../ct/vitest.ct.config.ts';
 
 export default defineConfig({
   ...ctConfig,

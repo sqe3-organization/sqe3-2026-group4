@@ -1,7 +1,7 @@
 // Downloads GitLab's OpenAPI 3 document and keeps only the Issues operations.
 //
-//   bun scripts/issues-openapi.ts          refresh tests/contracts/issues/gitlab-issues.openapi.json
-//   bun scripts/issues-openapi.ts --check  compare GitLab's current document with the
+//   bun scripts/contracts/issues-openapi.ts          refresh tests/contracts/issues/gitlab-issues.openapi.json
+//   bun scripts/contracts/issues-openapi.ts --check  compare GitLab's current document with the
 //                                          saved copy and exit 1 if something changed
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';

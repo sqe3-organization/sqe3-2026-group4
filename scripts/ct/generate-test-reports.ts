@@ -4,7 +4,7 @@ import { join, resolve } from 'node:path';
 import { environment } from '@/core/env.ts';
 
 export function generateTestReports(
-  config = 'scripts/vitest.ct.config.ts',
+  config = 'scripts/ct/vitest.ct.config.ts',
 ): number {
   return runReport(config, createReportDir());
 }
@@ -52,7 +52,7 @@ function generateParallelReports(): number {
   if (preflight !== 0) return preflight;
 
   const integration = runReport(
-    'scripts/vitest.ct-parallel.config.ts',
+    'scripts/ct/vitest.ct-parallel.config.ts',
     reportDir,
   );
 

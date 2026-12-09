@@ -1,7 +1,7 @@
 // API coverage of the Issues suite.
 //
-//   bun scripts/issues-api-coverage.ts                 newest run in logs/
-//   bun scripts/issues-api-coverage.ts <execution.jsonl> [label]
+//   bun scripts/api-coverage/issues-api-coverage.ts                 newest run in logs/
+//   bun scripts/api-coverage/issues-api-coverage.ts <execution.jsonl> [label]
 //
 // Prints the ten criteria and the TCL level, and writes
 // reports/coverage/issues-api-coverage-<label>.md with the missing items.
@@ -10,7 +10,7 @@ import { join, resolve } from 'node:path';
 import { computeCoverage, parseTrafficLog, type FlowDefinition } from '@/core/api-coverage.ts';
 import { environment } from '@/core/env.ts';
 import { loadContract } from '@/core/openapi-contract.ts';
-import { CONTRACT_PATH } from '@scripts/issues-openapi.ts';
+import { CONTRACT_PATH } from '@scripts/contracts/issues-openapi.ts';
 
 const LIST = '/api/v4/projects/{id}/issues';
 const ITEM = '/api/v4/projects/{id}/issues/{issue_iid}';
