@@ -45,6 +45,13 @@ the shared fallbacks listed in `.env.example`.
 Use `-t` with an LLTC ID to rerun a case, for example
 `bun run test:wiki -t TC_WIKI_POST_001`. Run `bun run` to list available scripts.
 
+Run `bun run test:wiki:isolation:poc` to try Wiki regression across two projects.
+The editor needs write access to both projects and the reader needs API read
+access to the empty project. The runner checks that it starts empty, runs E2E
+there while CRUD runs on the main Wiki project, and checks that the second
+project is empty again after both suites finish. Pass `serial` to run the same
+groups in sequence. Use dedicated test projects for this run.
+
 ## Test organization
 
 - Keep feature specs, unit tests, fixtures, and datasets under their feature
@@ -107,6 +114,13 @@ Set the repository variable `VITEST_PARALLEL` to `true` to let CT run up to two
 spec files at once. An unset variable or `false` uses a single worker.
 A manual CT run can select `serial` or `parallel` to override the repository
 setting for that run.
+
+Parallel CT runs Wiki CRUD on the main Wiki project and Wiki E2E on the project
+configured in `GITLAB_WIKI_EMPTY_PROJECT_ID`. Both Wiki tokens need access to
+that project, and the editor needs write access to its Wiki Git repository.
+The empty-Wiki check runs before the integration suite and again after it.
+Find those reports in `wiki-before/` and `wiki-after/` under the CT run directory.
+Run the local Wiki isolation PoC separately from CT when both use the same projects.
 
 Set the repository variable `VITEST_FAIL_FAST` to `true` to stop scheduling
 tests after the first failure. The default is `false`, which keeps running

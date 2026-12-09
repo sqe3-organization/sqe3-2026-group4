@@ -17,7 +17,8 @@ describe(
 
         expectJson(response, 200);
         expectWikiContract(response.body, { list: true });
-        expect(WikiPageContentListSchema.parse(response.body)).toEqual([]);
+        const pages = WikiPageContentListSchema.parse(response.body);
+        expect(pages.map(({ slug }) => slug)).toEqual([]);
       },
     );
 

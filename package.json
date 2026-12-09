@@ -56,6 +56,7 @@
     "test:wiki:regression": "vitest run tests/integration/wiki --tagsFilter=\"wiki && regression\"",
     "test:wiki:serial": "vitest run tests/integration/wiki --tagsFilter=wiki --no-file-parallelism",
     "test:wiki:parallel": "vitest run tests/integration/wiki --tagsFilter=wiki --fileParallelism --maxWorkers=2",
+    "test:wiki:isolation:poc": "bun scripts/individual/wiki-isolation-poc.ts",
     "test:wiki:bail": "vitest run tests/integration/wiki --tagsFilter=wiki --bail=1 --no-file-parallelism",
     "test:reports:wiki": "bun scripts/individual/generate-individual-test-reports.ts scripts/individual/vitest.ct-wiki.config.ts",
     "contract:wiki": "bun scripts/wiki-openapi.ts",

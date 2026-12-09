@@ -6,22 +6,63 @@ import { environment } from '@/core/env.ts';
 export function generateTestReports(
   config = 'scripts/vitest.ct.config.ts',
 ): number {
+  return runReport(config, createReportDir());
+}
+
+function createReportDir(): string {
   const reportRoot = resolve('reports/ct');
   mkdirSync(reportRoot, { recursive: true });
   const reportDir = mkdtempSync(join(reportRoot, 'run-'));
   console.log(`CT reports: ${reportDir}`);
+  return reportDir;
+}
 
-  const result = spawnSync('bun', ['run', 'test', '--config', config], {
-    env: {
-      ...process.env,
-      CT_REPORT_OUTPUT: reportDir,
-      LOG_OUTPUT_DIR: join(reportDir, 'logs'),
+function runReport(
+  config: string,
+  reportDir: string,
+  filters: string[] = [],
+): number {
+  mkdirSync(reportDir, { recursive: true });
+  const result = spawnSync(
+    'bun',
+    ['run', 'test', '--config', config, ...filters],
+    {
+      env: {
+        ...process.env,
+        CT_REPORT_OUTPUT: reportDir,
+        LOG_OUTPUT_DIR: join(reportDir, 'logs'),
+      },
+      stdio: 'inherit',
     },
-    stdio: 'inherit',
-  });
+  );
 
   if (result.error) console.error(result.error.message);
   return result.status ?? 1;
+}
+
+function generateParallelReports(): number {
+  const reportDir = createReportDir();
+  const wikiConfig = 'scripts/individual/vitest.ct-wiki.config.ts';
+  const smoke = 'tests/integration/wiki/wiki-smoke.spec.ts';
+
+  console.log('Wiki smoke before parallel integration tests');
+  const preflight = runReport(wikiConfig, join(reportDir, 'wiki-before'), [
+    smoke,
+  ]);
+  if (preflight !== 0) return preflight;
+
+  const integration = runReport(
+    'scripts/vitest.ct-parallel.config.ts',
+    reportDir,
+  );
+
+  console.log('Verify empty Wiki after parallel integration tests');
+  const empty = runReport(wikiConfig, join(reportDir, 'wiki-after'), [
+    smoke,
+    '-t',
+    'TC_WIKI_GET_005',
+  ]);
+  return integration || empty;
 }
 
 if (import.meta.main) {
@@ -77,6 +118,9 @@ if (import.meta.main) {
     console.error('Shared CT requires a live Labels editor token.');
     process.exitCode = 1;
   } else {
-    process.exitCode = generateTestReports();
+    process.exitCode =
+      environment.vitestParallel === 'true'
+        ? generateParallelReports()
+        : generateTestReports();
   }
 }
