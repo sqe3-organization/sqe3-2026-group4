@@ -38,6 +38,7 @@ export function registerWikiE2E(): void {
       const filename = 'proof.txt';
       const content = `Wiki attachment fixture: ${branch}\n`;
 
+      await wiki.createPage();
       await wiki.withRepository(async (repository) => {
         await repository.withBranch(branch, async () => {
           const response = await wiki.uploadAttachment(
