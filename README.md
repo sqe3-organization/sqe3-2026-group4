@@ -97,6 +97,16 @@ bun run report:logs 'logs/run-<id>/execution.jsonl'
 `LOG_OUTPUT_DIR` changes the output directory and `LOG_LEVEL` changes the
 minimum log level. The defaults are `logs/` and `info`.
 
+## Wiki performance
+
+Install [Grafana k6](https://grafana.com/docs/k6/latest/set-up/install-k6/)
+and set `GITLAB_WIKI_PROJECT_ID` and `GITLAB_WIKI_TOKEN_READER` in `.env`.
+Run `bun run test:performance:wiki` for the baseline or
+`bun run test:performance:wiki comparison` for the second load profile.
+Use a test Wiki with published pages and run these profiles outside CT.
+Each run saves `summary.json` and the terminal output in `k6.log` under
+`reports/performance/wiki/`.
+
 ## CI and Continuous Testing
 
 CI runs typecheck, lint, and the unit suite with coverage. To generate CT

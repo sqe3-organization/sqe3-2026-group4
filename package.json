@@ -59,6 +59,7 @@
     "test:wiki:isolation:poc": "bun scripts/individual/wiki-isolation-poc.ts",
     "test:wiki:bail": "vitest run tests/integration/wiki --tagsFilter=wiki --bail=1 --no-file-parallelism",
     "test:reports:wiki": "bun scripts/individual/generate-individual-test-reports.ts scripts/individual/vitest.ct-wiki.config.ts",
+    "test:performance:wiki": "bun scripts/performance/run-wiki-performance.ts",
     "contract:wiki": "bun scripts/contracts/wiki-openapi.ts",
     "contract:wiki:check": "bun scripts/contracts/wiki-openapi.ts --check",
     "coverage:wiki": "bun scripts/api-coverage/wiki-api-coverage.ts"
