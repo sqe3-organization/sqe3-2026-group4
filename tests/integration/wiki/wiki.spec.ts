@@ -1,7 +1,10 @@
 import { describe, expect } from 'vitest';
 import { wikiDatasets } from '@tests/support/wiki/wiki-datasets.ts';
 import { WikiPageSchema } from '@/domains/wiki/wiki.schema.ts';
-import { expectWikiContract } from '@tests/support/wiki/wiki-contract.ts';
+import {
+  expectWikiAttachmentContract,
+  expectWikiContract,
+} from '@tests/support/wiki/wiki-contract.ts';
 import { expectError, expectJson, test } from '@tests/support/wiki/wiki.ts';
 
 describe(
@@ -246,6 +249,109 @@ describe(
     });
 
     describe('E2E', { tags: ['e2e'] }, () => {
+      test('TC_WIKI_E2E_005: Retrieve the original page by revision SHA', async ({
+        wiki,
+      }) => {
+        const page = await wiki.createPage();
+        await wiki.withRepository(async (repository) => {
+          const revision = await repository.pageRevision(page.slug);
+          expect(revision).toMatch(/^[a-f0-9]{40}$/);
+
+          wiki.expectPage(
+            await wiki.update(page.slug, { content: wiki.updatedContent }),
+            page,
+            wiki.updatedContent,
+          );
+          await wiki.expectSaved(page, wiki.updatedContent);
+          wiki.expectPage(
+            await wiki.request('GET', wiki.pageUrl(page.slug), {
+              searchParams: { version: revision },
+            }),
+            page,
+          );
+        });
+      });
+
+      test('TC_WIKI_E2E_006: Upload and read an attachment on an isolated branch', async ({
+        wiki,
+      }) => {
+        const branch = wiki.title;
+        const filename = 'proof.txt';
+        const content = `Wiki attachment fixture: ${branch}\n`;
+
+        await wiki.withRepository(async (repository) => {
+          await repository.withBranch(branch, async () => {
+            const response = await wiki.uploadAttachment(
+              branch,
+              filename,
+              content,
+            );
+            expectJson(response, 201);
+            expectWikiAttachmentContract(response.body);
+            const attachment = response.body as { file_path: string };
+            expect(response.body).toMatchObject({
+              file_name: filename,
+              branch,
+            });
+            expect(attachment.file_path).toMatch(
+              /^uploads\/[a-f0-9]+\/proof\.txt$/,
+            );
+
+            expect(
+              await repository.readFile(branch, attachment.file_path),
+            ).toBe(content);
+          });
+        });
+      });
+
+      test('TC_WIKI_E2E_007: Preserve independent pages under concurrent writes', async ({
+        wiki,
+      }) => {
+        const firstTitle = `${wiki.title}-first`;
+        const secondTitle = `${wiki.title}-second`;
+        const firstContent = 'First concurrent guide';
+        const secondContent = 'Second concurrent guide';
+        const [firstResult, secondResult] = await Promise.allSettled([
+          wiki.create({ title: firstTitle, content: firstContent }),
+          wiki.create({ title: secondTitle, content: secondContent }),
+        ]);
+
+        const pages = [];
+        for (const [result, title, content] of [
+          [firstResult, firstTitle, firstContent],
+          [secondResult, secondTitle, secondContent],
+        ] as const) {
+          if (result.status === 'rejected') throw result.reason;
+          const response = result.value;
+          if (response.statusCode === 201) {
+            const page = wiki.createdPage(response, title, content);
+            await wiki.expectSaved(page, content);
+            pages.push({ page, content });
+          } else {
+            expectError(response, 400);
+            expect(response.body).toMatchObject({
+              message: {
+                base: expect.arrayContaining([
+                  expect.stringContaining(
+                    'reference does not point to expected object',
+                  ),
+                ]),
+              },
+            });
+            await wiki.expectAbsent(title);
+          }
+        }
+
+        const [first, second] = pages;
+        if (!first)
+          throw new Error('Both concurrent Wiki writes were rejected.');
+        await wiki.deletePage(first.page);
+        if (second) {
+          await wiki.expectSaved(second.page, second.content);
+          await wiki.deletePage(second.page);
+        }
+      });
+
       test('TC_WIKI_E2E_001: Maintain a guide throughout its lifecycle', async ({
         wiki,
       }) => {

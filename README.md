@@ -37,8 +37,10 @@ that create or update resources.
 
 Labels uses an in-memory double locally when its live settings are absent.
 For Wiki, configure a separate empty project and two tokens, an editor with
-`api` scope and a reader with `read_api` scope. Dedicated feature tokens take
-precedence over the shared fallbacks listed in `.env.example`.
+`api` scope and a reader with `read_api` scope. The Wiki attachment and
+revision tests also use Git over HTTPS, so the editor token needs read and write
+access to the Wiki repository. Dedicated feature tokens take precedence over
+the shared fallbacks listed in `.env.example`.
 
 Use `-t` with an LLTC ID to rerun a case, for example
 `bun run test:wiki -t TC_WIKI_POST_001`. Run `bun run` to list available scripts.

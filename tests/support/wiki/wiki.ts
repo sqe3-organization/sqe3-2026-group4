@@ -2,9 +2,13 @@ import { randomUUID } from 'node:crypto';
 import type { Got, OptionsInit, Response } from 'got';
 import { expect, test as base } from 'vitest';
 import { createGitLabClient } from '@/core/client.ts';
-import { environment } from '@/core/env.ts';
+import { DEFAULT_BASE_URL, environment } from '@/core/env.ts';
 import { requestManager } from '@/core/request-manager.ts';
 import { expectWikiContract } from '@tests/support/wiki/wiki-contract.ts';
+import {
+  withWikiRepository,
+  type WikiRepository,
+} from '@tests/support/wiki/wiki-repository.ts';
 import { wikiEndpoints } from '@/domains/wiki/wiki.endpoints.ts';
 import {
   WikiErrorSchema,
@@ -46,7 +50,10 @@ export function expectError(response: Response<unknown>, status: number): void {
 
 type WikiAccess = 'editor' | 'invalid' | 'reader';
 type WikiMethod = 'GET' | 'PUT' | 'POST' | 'DELETE';
-type WikiRequestOptions = Pick<OptionsInit, 'json' | 'searchParams'> & {
+type WikiRequestOptions = Pick<
+  OptionsInit,
+  'body' | 'json' | 'searchParams'
+> & {
   access?: WikiAccess;
 };
 type WikiTextOptions = WikiRequestOptions & { responseType: 'text' };
@@ -174,6 +181,40 @@ class WikiSession {
 
   pageUrl(slug: string): string {
     return wikiEndpoints.page(this.project, slug);
+  }
+
+  uploadAttachment(
+    branch: string,
+    filename: string,
+    content: string,
+  ): Promise<Response<unknown>> {
+    const body = new FormData();
+    body.set('branch', branch);
+    body.set('file', new Blob([content], { type: 'text/plain' }), filename);
+    return this.request('POST', wikiEndpoints.attachments(this.project), {
+      body,
+    });
+  }
+
+  async withRepository<T>(
+    use: (repository: WikiRepository) => Promise<T>,
+  ): Promise<T> {
+    const response = await this.request('GET', `projects/${this.project}`);
+    expectJson(response, 200);
+    const { http_url_to_repo: projectRepository } = response.body as {
+      http_url_to_repo?: string;
+    };
+    if (!projectRepository?.endsWith('.git'))
+      throw new Error('GitLab did not return the project Git URL.');
+
+    const remote = new URL(projectRepository);
+    const apiUrl = new URL(environment.gitlabBaseUrl || DEFAULT_BASE_URL);
+    if (remote.origin !== apiUrl.origin || remote.username || remote.password)
+      throw new Error(
+        'The Wiki repository must use the configured GitLab origin.',
+      );
+    remote.pathname = remote.pathname.replace(/\.git$/, '.wiki.git');
+    return withWikiRepository(remote, this.editorToken, use);
   }
 
   expectPage(
