@@ -1,0 +1,165 @@
+{
+  "info": {
+    "_postman_id": "a7b9c1d2-4e5f-4a6b-8c9d-0e1f2a3b4c5d",
+    "name": "Lab 7 - Project Labels load",
+    "description": "Lab 7 load collection for the GitLab Project labels endpoints. The same requests run as a functional collection and as a Postman performance test (Collection Runner > Performance). Each request asserts a 200 answer and a light p95 guard so the assertions also run under load.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "noauth"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://gitlab.com/api/v4",
+      "type": "string"
+    },
+    {
+      "key": "projectId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "maxResponseTimeMs",
+      "value": "1000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Labels reads",
+      "item": [
+        {
+          "name": "LOADS_GET_001 list labels",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('JSON array', () => pm.expect(pm.response.json()).to.be.an('array'));",
+                  "pm.test(`response under ${pm.collectionVariables.get('maxResponseTimeMs')} ms`, () => {",
+                  "  pm.expect(pm.response.responseTime).to.be.below(Number(pm.collectionVariables.get('maxResponseTimeMs')));",
+                  "});",
+                  "const remaining = pm.response.headers.get('RateLimit-Remaining');",
+                  "if (remaining !== null) pm.collectionVariables.set('rateLimitRemaining', remaining);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "PRIVATE-TOKEN",
+                "value": "{{token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/projects/{{projectId}}/labels",
+              "host": ["{{baseUrl}}"],
+              "path": ["projects", "{{projectId}}", "labels"]
+            },
+            "description": "Full list of project labels. Largest payload of the three shapes."
+          }
+        },
+        {
+          "name": "LOADS_GET_002 list labels filtered",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('empty filtered list', () => pm.expect(pm.response.json()).to.be.an('array').that.is.empty);",
+                  "pm.test(`response under ${pm.collectionVariables.get('maxResponseTimeMs')} ms`, () => {",
+                  "  pm.expect(pm.response.responseTime).to.be.below(Number(pm.collectionVariables.get('maxResponseTimeMs')));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "PRIVATE-TOKEN",
+                "value": "{{token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/projects/{{projectId}}/labels?search=sqe3-load-probe-with-no-match",
+              "host": ["{{baseUrl}}"],
+              "path": ["projects", "{{projectId}}", "labels"],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "sqe3-load-probe-with-no-match"
+                }
+              ]
+            },
+            "description": "Filtered read. Smallest payload; checks the query path under load."
+          }
+        },
+        {
+          "name": "LOADS_GET_003 list labels per_page=1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('at most one item', () => pm.expect(pm.response.json().length).to.be.at.most(1));",
+                  "pm.test(`response under ${pm.collectionVariables.get('maxResponseTimeMs')} ms`, () => {",
+                  "  pm.expect(pm.response.responseTime).to.be.below(Number(pm.collectionVariables.get('maxResponseTimeMs')));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "PRIVATE-TOKEN",
+                "value": "{{token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/projects/{{projectId}}/labels?per_page=1",
+              "host": ["{{baseUrl}}"],
+              "path": ["projects", "{{projectId}}", "labels"],
+              "query": [
+                {
+                  "key": "per_page",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "One item per response. Shows the cost of a small payload."
+          }
+        }
+      ]
+    }
+  ]
+}
