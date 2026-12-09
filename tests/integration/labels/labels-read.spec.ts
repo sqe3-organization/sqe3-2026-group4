@@ -1,4 +1,12 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+} from 'vitest';
 import { LabelListSchema, LabelSchema } from '@/domains/labels/label.schema.ts';
 import { expectError, expectJson } from '@tests/support/labels-api-double.ts';
 import { LabelsContractContext } from '@tests/support/labels-contract-context.ts';
@@ -8,6 +16,10 @@ describe(
   { tags: ['labels', 'regression'] },
   () => {
     let context: LabelsContractContext;
+    let titleLookupContext: LabelsContractContext;
+    let titleLookupLabel: Awaited<
+      ReturnType<LabelsContractContext['createLabel']>
+    >;
 
     beforeEach(() => {
       context = new LabelsContractContext();
@@ -15,6 +27,26 @@ describe(
 
     afterEach(async () => {
       await context.cleanup();
+    });
+
+    describe('encoded label title lookup', () => {
+      beforeAll(async () => {
+        titleLookupContext = new LabelsContractContext();
+        titleLookupLabel = await titleLookupContext.createLabel();
+      });
+
+      afterAll(async () => {
+        await titleLookupContext.cleanup();
+      });
+
+      it('TC_LABEL_GET_002: retrieves a label by its encoded title', async () => {
+        const response = await titleLookupContext.api.get(
+          encodeURIComponent(titleLookupLabel.name),
+        );
+
+        expectJson(response, 200);
+        expect(LabelSchema.parse(response.body).id).toBe(titleLookupLabel.id);
+      });
     });
 
     it(
@@ -38,14 +70,6 @@ describe(
       expectJson(response, 200);
       expect(LabelListSchema.parse(response.body)).toHaveLength(1);
       expect(response.headers['x-per-page']).toBe('1');
-    });
-
-    it('TC_LABEL_GET_002: retrieves a label by its encoded title', async () => {
-      const label = await context.createLabel();
-      const response = await context.api.get(encodeURIComponent(label.name));
-
-      expectJson(response, 200);
-      expect(LabelSchema.parse(response.body).id).toBe(label.id);
     });
 
     it('TC_LABEL_GET_003: returns 404 for a nonexistent label', async () => {
