@@ -171,6 +171,11 @@ spec files at once. An unset variable or `false` uses a single worker.
 A manual CT run can select `serial` or `parallel` to override the repository
 setting for that run.
 
+The CT workflow retries a rate-limited GitLab OpenAPI download, honoring
+`Retry-After`, for up to five minutes. If GitLab still returns HTTP 429 after
+the retries, the Issues and Wiki contract comparisons are warned and skipped;
+the job continues.
+
 Set the repository variable `VITEST_FAIL_FAST` to `true` to stop scheduling
 tests after the first failure. The default is `false`, which keeps running
 the selected tests. When running in parallel, work already in progress can
