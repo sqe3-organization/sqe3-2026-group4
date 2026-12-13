@@ -24,6 +24,7 @@ describe(
           { ref: ctx.ref, recursive: 'false' },
           'TC_REPO_GET_001',
         );
+        expect(response.statusCode).toBe(200);
         const tree = expectValidTree(response.body);
 
         expect(tree.length).toBeGreaterThan(0);
@@ -47,6 +48,7 @@ describe(
           { ref: ctx.ref, recursive: 'true' },
           'TC_REPO_GET_002',
         );
+        expect(response.statusCode).toBe(200);
         const tree = expectValidTree(response.body);
 
         expect(tree.some((entry) => entry.path === 'docs/activity-1.md')).toBe(
@@ -70,6 +72,7 @@ describe(
           { ref: ctx.ref, path: 'docs', recursive: 'false' },
           'TC_REPO_GET_003',
         );
+        expect(response.statusCode).toBe(200);
         const tree = expectValidTree(response.body);
 
         expect(tree.length).toBeGreaterThan(0);
@@ -90,6 +93,7 @@ describe(
           { ref: ctx.ref, path: 'docs/images', recursive: 'false' },
           'TC_REPO_GET_004',
         );
+        expect(response.statusCode).toBe(200);
         const tree = expectValidTree(response.body);
 
         expect(tree.length).toBeGreaterThan(0);
@@ -110,6 +114,7 @@ describe(
           { ref: ctx.ref, per_page: 1, page: 1 },
           'TC_REPO_GET_005',
         );
+        expect(firstPage.statusCode).toBe(200);
         const pageOne = expectValidTree(firstPage.body);
 
         expect(pageOne).toHaveLength(1);
@@ -308,7 +313,7 @@ describe(
     it(
       'TC_REPO_GET_013: @regression Should mask the private repository from anonymous reads and allow the editor',
       { tags: ['negative', 'regression', 'repositories'] },
-      async () => {
+      async ({ skip }) => {
         const anonymous = await requestManager.request(
           'GET',
           repositoryEndpoints.tree(ctx.privateProjectId),
@@ -318,6 +323,7 @@ describe(
             testCase: 'TC_REPO_GET_013',
           },
         );
+        skipIfGitLabRateLimited(anonymous.statusCode, skip);
         expect(anonymous.statusCode).toBe(404);
         expectValidGitLabError(anonymous.body);
 
