@@ -80,7 +80,7 @@ jobs:
               echo 'available=true' >> "$GITHUB_OUTPUT"
               ;;
             429)
-              echo '::warning::GitLab rate-limited the OpenAPI download. The Issues and Wiki contract comparisons were skipped.'
+              echo '::warning::GitLab rate-limited the OpenAPI download. The Issues, Repositories, and Wiki contract comparisons were skipped.'
               ;;
             *)
               echo "::error::GitLab OpenAPI download returned HTTP $http_status."
@@ -90,6 +90,9 @@ jobs:
       - name: Check the Issues OpenAPI contract against GitLab
         if: ${{ !cancelled() && steps.openapi.outputs.available == 'true' }}
         run: bun run contract:issues:check "$RUNNER_TEMP/gitlab-openapi.yaml"
+      - name: Check the Repositories OpenAPI contract against GitLab
+        if: ${{ !cancelled() && steps.openapi.outputs.available == 'true' }}
+        run: bun run contract:repositories:check "$RUNNER_TEMP/gitlab-openapi.yaml"
       - name: Check the Wiki OpenAPI contract against GitLab
         if: ${{ !cancelled() && steps.openapi.outputs.available == 'true' }}
         run: bun run contract:wiki:check "$RUNNER_TEMP/gitlab-openapi.yaml"
