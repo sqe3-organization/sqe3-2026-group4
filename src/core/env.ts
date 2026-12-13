@@ -69,6 +69,18 @@ export const environment = Object.freeze({
   get issuesTeardownPerf() {
     return process.env.ISSUES_TEARDOWN_PERF;
   },
+  get issuesLoadProfile() {
+    return process.env.ISSUES_LOAD_PROFILE;
+  },
+  get giteaBaseUrl() {
+    return process.env.GITEA_BASE_URL;
+  },
+  get giteaToken() {
+    return process.env.GITEA_TOKEN;
+  },
+  get giteaRepository() {
+    return process.env.GITEA_REPOSITORY;
+  },
   get gitlabWikiTokenEditor() {
     return (
       process.env.GITLAB_WIKI_TOKEN_EDITOR || process.env.GITLAB_TOKEN_EDITOR
