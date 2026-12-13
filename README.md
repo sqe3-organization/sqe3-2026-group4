@@ -171,6 +171,15 @@ spec files at once. An unset variable or `false` uses a single worker.
 A manual CT run can select `serial` or `parallel` to override the repository
 setting for that run.
 
+The CT test step sets `GITLAB_RETRY_LIMIT=2` to retry transient GitLab
+responses, including HTTP 429 and 5xx, for methods supported by the client
+(such as GET and PUT). Non-idempotent POST requests are not retried
+automatically. Persistent errors still fail their tests after the retry limit.
+The workflow also retries a rate-limited GitLab OpenAPI download, honoring
+`Retry-After`, for up to five minutes. If GitLab still returns HTTP 429 after
+the retries, the Issues and Wiki contract comparisons are warned and skipped;
+the job continues.
+
 Set the repository variable `VITEST_FAIL_FAST` to `true` to stop scheduling
 tests after the first failure. The default is `false`, which keeps running
 the selected tests. When running in parallel, work already in progress can

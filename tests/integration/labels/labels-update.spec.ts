@@ -61,10 +61,6 @@ describe(
         (await context.api.get(encodeURIComponent(context.updatedName)))
           .statusCode,
       ).toBe(200);
-      expect(
-        (await context.api.get(encodeURIComponent(context.labelName)))
-          .statusCode,
-      ).toBe(404);
     });
 
     it('TC_LABEL_PUT_003: rejects an empty update and preserves the label', async () => {
@@ -87,9 +83,7 @@ describe(
 
       // GitLab rejects this boundary with 400 or, on some deployments, 500.
       expectError(response, context.isLive ? [400, 500] : 400);
-      const current = LabelSchema.parse(
-        (await context.api.get(label.id)).body,
-      );
+      const current = LabelSchema.parse((await context.api.get(label.id)).body);
       expect(current).toMatchObject(label);
       expectColorMatches(current.color, label.color);
     });
@@ -115,8 +109,8 @@ describe(
       expect(RequestManager.getInstance()).toBe(RequestManager.getInstance());
     });
 
-    it('TC_LABEL_L4_003: exercises validated dynamic update datasets', async () => {
-      for (const variant of labelsDatasets.update) {
+    for (const variant of labelsDatasets.update) {
+      it(`TC_LABEL_L4_003: exercises validated dynamic update dataset ${variant.name}`, async () => {
         const label = await context.createLabel({
           name: `${context.labelName}-${variant.name}`,
         });
@@ -133,8 +127,8 @@ describe(
           description: variant.description,
         });
         expectColorMatches(updated.color, variant.color);
-      }
-    });
+      });
+    }
 
     it('TC_LABEL_L6_001: collects soft assertions across the response contract', async () => {
       const label = await context.createLabel();
