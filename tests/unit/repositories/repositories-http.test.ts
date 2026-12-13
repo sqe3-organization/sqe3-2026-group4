@@ -110,3 +110,47 @@ it('TC_REPO_HTTP_001: follows a repository tree entry to its blob over HTTP', as
     );
   }
 });
+
+it('retries a repository file update after a transient 502 response', async () => {
+  let attempts = 0;
+  const server = createServer((request, response) => {
+    attempts += 1;
+    if (attempts === 1) {
+      response.writeHead(502, { 'content-type': 'application/json' });
+      response.end(JSON.stringify({ message: 'Bad Gateway' }));
+      return;
+    }
+
+    response.writeHead(200, { 'content-type': 'application/json' });
+    response.end(JSON.stringify({ file_path: 'update.md' }));
+  });
+
+  await new Promise<void>((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(0, LOOPBACK_HOST, resolve);
+  });
+
+  try {
+    const { port } = server.address() as AddressInfo;
+    const client = createGitLabClient({
+      baseUrl: `${LOOPBACK_BASE_URL}:${port}/api/v4`,
+      token: '',
+    }).extend({ retry: { limit: 2 } });
+    const response = await requestManager.request(
+      'PUT',
+      'projects/42/repository/files/update.md',
+      {
+        client,
+        json: { content: 'updated' },
+        testCase: 'TC_REPO_CRUD_003',
+      },
+    );
+
+    expect(response.statusCode).toBe(200);
+    expect(attempts).toBe(2);
+  } finally {
+    await new Promise<void>((resolve, reject) =>
+      server.close((error) => (error ? reject(error) : resolve())),
+    );
+  }
+});

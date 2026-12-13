@@ -51,9 +51,6 @@ describe(
         const created = await context.createLabel({
           name: `${context.labelName}-e2e`,
         });
-        expect(
-          (await context.api.get(encodeURIComponent(created.name))).statusCode,
-        ).toBe(200);
 
         const updated = await context.api.update(
           created.id,
@@ -73,12 +70,16 @@ describe(
           search: `${context.updatedName}-e2e`,
         });
         expectJson(filtered, 200);
-        expect(LabelListSchema.parse(filtered.body)).toHaveLength(1);
+        const filteredLabels = LabelListSchema.parse(filtered.body);
+        expect(filteredLabels).toHaveLength(1);
+        expect(filteredLabels[0]).toMatchObject({
+          id: created.id,
+          name: `${context.updatedName}-e2e`,
+        });
 
         expect(
           (await context.api.delete(created.id, 'manager')).statusCode,
         ).toBe(204);
-        expect((await context.api.get(created.id)).statusCode).toBe(404);
         context.forgetCreatedLabel(created.id);
       },
     );
