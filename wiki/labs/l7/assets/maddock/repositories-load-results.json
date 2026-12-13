@@ -1,0 +1,245 @@
+{
+  "recordedAt": "2026-12-13T16:35:21.986Z",
+  "runs": {
+    "local": {
+      "profile": "local",
+      "target": "http://127.0.0.1:36563/api/v4",
+      "ratePerSec": 20,
+      "durationSec": 16,
+      "totalRequests": 320,
+      "failedRequests": 0,
+      "rateLimitedCount": 0,
+      "abortedByRateLimit": false,
+      "thresholdsPassed": true,
+      "p95ThresholdMs": 3000,
+      "variants": [
+        {
+          "variant": "tree-shallow",
+          "requests": 80,
+          "failed": 0,
+          "payloadBytes": 227,
+          "minMs": 0.48,
+          "medianMs": 0.93,
+          "avgMs": 1.22,
+          "p95Ms": 2.22,
+          "maxMs": 12.66
+        },
+        {
+          "variant": "tree-recursive",
+          "requests": 80,
+          "failed": 0,
+          "payloadBytes": 609,
+          "minMs": 0.5,
+          "medianMs": 0.94,
+          "avgMs": 1.06,
+          "p95Ms": 1.96,
+          "maxMs": 2.9
+        },
+        {
+          "variant": "blob-json",
+          "requests": 80,
+          "failed": 0,
+          "payloadBytes": 213,
+          "minMs": 0.41,
+          "medianMs": 0.86,
+          "avgMs": 0.93,
+          "p95Ms": 1.38,
+          "maxMs": 4.06
+        },
+        {
+          "variant": "blob-raw",
+          "requests": 80,
+          "failed": 0,
+          "payloadBytes": 89,
+          "minMs": 0.48,
+          "medianMs": 0.97,
+          "avgMs": 1.03,
+          "p95Ms": 1.72,
+          "maxMs": 3.49
+        }
+      ]
+    },
+    "rate-limit-429": {
+      "profile": "rate-limit-429",
+      "target": "http://127.0.0.1:35553/api/v4",
+      "ratePerSec": 2,
+      "durationSec": 4,
+      "totalRequests": 1,
+      "failedRequests": 1,
+      "rateLimitedCount": 1,
+      "abortedByRateLimit": true,
+      "rateLimitDetails": {
+        "variant": "tree-shallow",
+        "statusCode": 429,
+        "retryAfter": "30",
+        "rateLimitRemaining": "0",
+        "rateLimitResetTime": "Sun, 13 Dec 2026 16:11:20 GMT",
+        "requestId": "local-429-probe"
+      },
+      "thresholdsPassed": false,
+      "p95ThresholdMs": 3000,
+      "variants": [
+        {
+          "variant": "tree-shallow",
+          "requests": 1,
+          "failed": 1,
+          "payloadBytes": 35,
+          "minMs": 12.96,
+          "medianMs": 12.96,
+          "avgMs": 12.96,
+          "p95Ms": 12.96,
+          "maxMs": 12.96
+        },
+        {
+          "variant": "tree-recursive",
+          "requests": 0,
+          "failed": 0,
+          "payloadBytes": 0,
+          "minMs": 0,
+          "medianMs": 0,
+          "avgMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0
+        },
+        {
+          "variant": "blob-json",
+          "requests": 0,
+          "failed": 0,
+          "payloadBytes": 0,
+          "minMs": 0,
+          "medianMs": 0,
+          "avgMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0
+        },
+        {
+          "variant": "blob-raw",
+          "requests": 0,
+          "failed": 0,
+          "payloadBytes": 0,
+          "minMs": 0,
+          "medianMs": 0,
+          "avgMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0
+        }
+      ]
+    },
+    "baseline": {
+      "profile": "baseline",
+      "target": "https://gitlab.com/api/v4",
+      "ratePerSec": 5,
+      "durationSec": 16,
+      "totalRequests": 80,
+      "failedRequests": 0,
+      "rateLimitedCount": 0,
+      "abortedByRateLimit": false,
+      "thresholdsPassed": true,
+      "p95ThresholdMs": 3000,
+      "variants": [
+        {
+          "variant": "tree-shallow",
+          "requests": 20,
+          "failed": 0,
+          "payloadBytes": 467,
+          "minMs": 317.87,
+          "medianMs": 459.95,
+          "avgMs": 524.72,
+          "p95Ms": 805.71,
+          "maxMs": 1389.14
+        },
+        {
+          "variant": "tree-recursive",
+          "requests": 20,
+          "failed": 0,
+          "payloadBytes": 2415,
+          "minMs": 299.74,
+          "medianMs": 452.08,
+          "avgMs": 479.33,
+          "p95Ms": 604.88,
+          "maxMs": 998.58
+        },
+        {
+          "variant": "blob-json",
+          "requests": 20,
+          "failed": 0,
+          "payloadBytes": 354,
+          "minMs": 309.62,
+          "medianMs": 412.66,
+          "avgMs": 431.14,
+          "p95Ms": 570.83,
+          "maxMs": 799.32
+        },
+        {
+          "variant": "blob-raw",
+          "requests": 20,
+          "failed": 0,
+          "payloadBytes": 194,
+          "minMs": 348.78,
+          "medianMs": 435.87,
+          "avgMs": 454.18,
+          "p95Ms": 612.76,
+          "maxMs": 658.82
+        }
+      ]
+    },
+    "comparison": {
+      "profile": "comparison",
+      "target": "https://gitlab.com/api/v4",
+      "ratePerSec": 20,
+      "durationSec": 16,
+      "totalRequests": 320,
+      "failedRequests": 0,
+      "rateLimitedCount": 0,
+      "abortedByRateLimit": false,
+      "thresholdsPassed": true,
+      "p95ThresholdMs": 3000,
+      "variants": [
+        {
+          "variant": "tree-shallow",
+          "requests": 80,
+          "failed": 0,
+          "payloadBytes": 467,
+          "minMs": 279.48,
+          "medianMs": 435.02,
+          "avgMs": 449.33,
+          "p95Ms": 659.74,
+          "maxMs": 1185.4
+        },
+        {
+          "variant": "tree-recursive",
+          "requests": 80,
+          "failed": 0,
+          "payloadBytes": 2415,
+          "minMs": 273.61,
+          "medianMs": 417.5,
+          "avgMs": 444.6,
+          "p95Ms": 710.1,
+          "maxMs": 1135.91
+        },
+        {
+          "variant": "blob-json",
+          "requests": 80,
+          "failed": 0,
+          "payloadBytes": 354,
+          "minMs": 255.79,
+          "medianMs": 379.37,
+          "avgMs": 416.29,
+          "p95Ms": 597.82,
+          "maxMs": 1086.42
+        },
+        {
+          "variant": "blob-raw",
+          "requests": 80,
+          "failed": 0,
+          "payloadBytes": 194,
+          "minMs": 276.97,
+          "medianMs": 387.06,
+          "avgMs": 427.16,
+          "p95Ms": 636.48,
+          "maxMs": 1029.67
+        }
+      ]
+    }
+  }
+}
