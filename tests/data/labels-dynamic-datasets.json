@@ -1,0 +1,46 @@
+{
+  "create": [
+    {
+      "name": "plain-text",
+      "color": "#FFAA00",
+      "description": "Generated plain-text label"
+    },
+    {
+      "name": "unicode",
+      "color": "#00AAFF",
+      "description": "Etiqueta con acentos y datos sintéticos"
+    },
+    {
+      "name": "archived-boundary",
+      "color": "#22AA66",
+      "description": "Generated archived boundary label"
+    },
+    {
+      "name": "css-color-name",
+      "color": "blue",
+      "description": "Generated CSS color label"
+    }
+  ],
+  "update": [
+    {
+      "name": "color-change",
+      "color": "#AA00FF",
+      "description": "Updated generated color"
+    },
+    {
+      "name": "description-change",
+      "color": "#0088CC",
+      "description": "Updated description with exact persistence"
+    },
+    {
+      "name": "priority-zero",
+      "color": "#CC8800",
+      "description": "Updated boundary value"
+    },
+    {
+      "name": "unicode-update",
+      "color": "#4488AA",
+      "description": "Actualización con caracteres: áéíóú"
+    }
+  ]
+}

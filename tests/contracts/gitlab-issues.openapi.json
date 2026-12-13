@@ -1,0 +1,1942 @@
+{
+  "x-source": {
+    "url": "https://gitlab.com/gitlab-org/gitlab/-/raw/master/doc/api/openapi/openapi_v3.yaml",
+    "fetchedAt": "2026-12-05T03:39:09.251Z",
+    "sha256": "f70ee522687d0820c9a8710edb33387c2f258cab61c4e0348274bf948fd83297"
+  },
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/v4/projects/{id}/issues": {
+      "get": {
+        "operationId": "getApiV4ProjectsIdIssues",
+        "summary": "List all project issues",
+        "description": "Lists all issues for a specified project. If the project is private, you need to provide credentials to authorize. In most cases, you should authenticate with a personal access token. Supports offset-based and keyset-based pagination. Keyset-based pagination is recommended for consecutive pages of results, and is available only when `order_by` is `created_at`, `due_date`, `relative_position`, `title`, or `updated_at`.",
+        "tags": [
+          "Projects"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/APIEntitiesIssue"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "description": "ID or URL-encoded path of the project.",
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "in": "path"
+          },
+          {
+            "name": "with_labels_details",
+            "required": false,
+            "description": "If `true`, the response returns more details for each label in the labels field: `name`, `color`, `description`, `description_html`, `text_color`.",
+            "schema": {
+              "type": "boolean",
+              "nullable": true,
+              "default": false
+            },
+            "in": "query"
+          },
+          {
+            "name": "state",
+            "required": false,
+            "description": "Filter issues by state.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "opened",
+                "closed",
+                "all"
+              ],
+              "nullable": true,
+              "default": "all"
+            },
+            "in": "query"
+          },
+          {
+            "name": "closed_by_id",
+            "required": false,
+            "description": "Return issues closed by the user with the given ID.",
+            "schema": {
+              "type": "integer",
+              "nullable": true
+            },
+            "in": "query"
+          },
+          {
+            "name": "order_by",
+            "required": false,
+            "description": "Sort results by the specified field.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "created_at",
+                "due_date",
+                "label_priority",
+                "milestone_due",
+                "popularity",
+                "priority",
+                "relative_position",
+                "title",
+                "updated_at",
+                "weight"
+              ],
+              "nullable": true,
+              "default": "created_at"
+            },
+            "in": "query"
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "description": "Sort results in ascending or descending order.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "nullable": true,
+              "default": "desc"
+            },
+            "in": "query"
+          },
+          {
+            "name": "due_date",
+            "required": false,
+            "description": "Return issues that have no due date, are overdue, or whose due date is this week, this month, or between two weeks ago and next month.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "0",
+                "any",
+                "today",
+                "tomorrow",
+                "overdue",
+                "week",
+                "month",
+                "next_month_and_previous_two_weeks",
+                ""
+              ],
+              "nullable": true
+            },
+            "in": "query"
+          },
+          {
+            "name": "issue_type",
+            "required": false,
+            "description": "The type of the issue. Accepts: issue, incident, test_case, requirement, task, ticket",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "issue",
+                "incident",
+                "test_case",
+                "requirement",
+                "task",
+                "ticket"
+              ],
+              "nullable": true
+            },
+            "in": "query"
+          },
+          {
+            "name": "labels",
+            "required": false,
+            "description": "Comma-separated list of label names. Issues must have all labels to be returned. `None` lists all issues with no labels. `Any` lists all issues with at least one label. `No+Label` (deprecated) lists all issues with no labels. Predefined names are case-insensitive.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "nullable": true
+            },
+            "in": "query",
+            "style": "form",
+            "explode": false
+          },
+          {
+            "name": "milestone",
+            "required": false,
+            "description": "Milestone title. `None` lists all issues with no milestone. `Any` lists all issues that have an assigned milestone. Support for `None` and `Any` is [planned for removal](https://gitlab.com/gitlab-org/gitlab/-/issues/336044). Use the `milestone_id` attribute instead. Mutually exclusive with `milestone_id`.",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "in": "query"
+          },
+          {
+            "name": "milestone_id",
+            "required": false,
+            "description": "Return issues assigned to milestones with a given timebox value. `None` lists all issues with no milestone. `Any` lists all issues that have an assigned milestone. `Upcoming` lists all issues assigned to milestones due in the future. `Started` lists all issues assigned to open, started milestones. The logic for `Upcoming` and `Started` differs from the logic used in the [GraphQL API](https://docs.gitlab.com/user/project/milestones/#special-milestone-filters). Mutually exclusive with `milestone`.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "Any",
+                "None",
+                "Upcoming",
+                "Started"
+              ],
+              "nullable": true
+            },
+            "in": "query"
+          },
+          {
+            "name": "iids",
+            "required": false,
+            "description": "Return only the issues having the given `iid`.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "nullable": true
+            },
+            "in": "query",
+            "style": "form",
+            "explode": false
+          },
+          {
+            "name": "search",
+            "required": false,
+            "description": "Search issues against their `title` and `description`.",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "in": "query"
+          },
+          {
+            "name": "in",
+            "required": false,
+            "description": "Modify the scope of the `search` attribute to `title`, `description`, or `title,description`. If omitted, defaults to `title,description`.",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "in": "query"
+          },
+          {
+            "name": "author_id",
+            "required": false,
+            "description": "Return issues created by the given user ID. Combine with `scope=all` or `scope=assigned_to_me`. Mutually exclusive with `author_username`.",
+            "schema": {
+              "type": "integer",
+              "nullable": true
+            },
+            "in": "query"
+          },
+          {
+            "name": "author_username",
+            "required": false,
+            "description": "Return issues created by the given `username`. Mutually exclusive with `author_id`.",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "in": "query"
+          },
+          {
+            "name": "assignee_id",
+            "required": false,
+            "description": "Return issues assigned to the given user `id`. `None` returns unassigned issues and `Any` returns issues with an assignee. Mutually exclusive with `assignee_username`.",
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "nullable": true
+                },
+                {
+                  "type": "string",
+                  "nullable": true
+                }
+              ]
+            },
+            "in": "query"
+          },
+          {
+            "name": "assignee_username",
+            "required": false,
+            "description": "Return issues assigned to the given username. In GitLab Community Edition, only a single value is accepted. Otherwise, an invalid parameter error is returned. When multiple usernames are given, only issues assigned to all of them are returned. Mutually exclusive with `assignee_id`.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "nullable": true
+            },
+            "in": "query"
+          },
+          {
+            "name": "created_after",
+            "required": false,
+            "description": "Return issues created on or after the specified time.",
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "nullable": true
+            },
+            "in": "query"
+          },
+          {
+            "name": "created_before",
+            "required": false,
+            "description": "Return issues created on or before the specified time.",
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "nullable": true
+            },
+            "in": "query"
+          },
+          {
+            "name": "updated_after",
+            "required": false,
+            "description": "Return issues updated on or after the specified time.",
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "nullable": true
+            },
+            "in": "query"
+          },
+          {
+            "name": "updated_before",
+            "required": false,
+            "description": "Return issues updated on or before the specified time.",
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "nullable": true
+            },
+            "in": "query"
+          },
+          {
+            "name": "not",
+            "required": false,
+            "description": "Return issues that do not match the specified parameters. Accepts `assignee_id`, `assignee_username`, `author_id`, `author_username`, `iids`, `iteration_id`, `iteration_title`, `labels`, `milestone`, `milestone_id`, and `weight`. `iteration_id`, `iteration_title`, and `weight` are Premium and Ultimate only.",
+            "schema": {
+              "type": "object",
+              "nullable": true
+            },
+            "in": "query"
+          },
+          {
+            "name": "not[labels]",
+            "required": false,
+            "description": "Comma-separated list of label names.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "nullable": true
+            },
+            "in": "query"
+          },
+          {
+            "name": "not[milestone]",
+            "required": false,
+            "description": "Milestone title. Mutually exclusive with `not[milestone_id]`.",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "in": "query"
+          },
+          {
+            "name": "not[milestone_id]",
+            "required": false,
+            "description": "Return issues assigned to milestones without the specified timebox value. Mutually exclusive with `not[milestone]`.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "Any",
+                "None",
+                "Upcoming",
+                "Started"
+              ],
+              "nullable": true
+            },
+            "in": "query"
+          },
+          {
+            "name": "not[iids]",
+            "required": false,
+            "description": "Internal IDs of issues to exclude.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "nullable": true
+            },
+            "in": "query"
+          },
+          {
+            "name": "not[author_id]",
+            "required": false,
+            "description": "Return issues not authored by the user with the given ID. Mutually exclusive with `not[author_username]`.",
+            "schema": {
+              "type": "integer",
+              "nullable": true
+            },
+            "in": "query"
+          },
+          {
+            "name": "not[author_username]",
+            "required": false,
+            "description": "Return issues not authored by the user with the given username. Mutually exclusive with `not[author_id]`.",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "in": "query"
+          },
+          {
+            "name": "not[assignee_id]",
+            "required": false,
+            "description": "Return issues not assigned to the user with the given ID. Mutually exclusive with `not[assignee_username]`.",
+            "schema": {
+              "type": "integer",
+              "nullable": true
+            },
+            "in": "query"
+          },
+          {
+            "name": "not[assignee_username]",
+            "required": false,
+            "description": "Return issues not assigned to the user with the given username. Mutually exclusive with `not[assignee_id]`.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "nullable": true
+            },
+            "in": "query"
+          },
+          {
+            "name": "not[weight]",
+            "required": false,
+            "description": "Return issues that do not have the specified weight.",
+            "schema": {
+              "type": "integer",
+              "nullable": true
+            },
+            "in": "query"
+          },
+          {
+            "name": "not[iteration_id]",
+            "required": false,
+            "description": "Return issues not assigned to the iteration with the given ID. Mutually exclusive with `not[iteration_title]`.",
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "nullable": true
+                },
+                {
+                  "type": "string",
+                  "nullable": true
+                }
+              ]
+            },
+            "in": "query"
+          },
+          {
+            "name": "not[iteration_title]",
+            "required": false,
+            "description": "Return issues not assigned to the iteration with the given title. Mutually exclusive with `not[iteration_id]`.",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "in": "query"
+          },
+          {
+            "name": "scope",
+            "required": false,
+            "description": "Return issues for the given scope. Default is `all`.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "created-by-me",
+                "assigned-to-me",
+                "created_by_me",
+                "assigned_to_me",
+                "all"
+              ],
+              "nullable": true
+            },
+            "in": "query"
+          },
+          {
+            "name": "my_reaction_emoji",
+            "required": false,
+            "description": "Return issues reacted to by the authenticated user with the given `emoji`. `None` returns issues with no reaction and `Any` returns issues with at least one reaction.",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "in": "query"
+          },
+          {
+            "name": "confidential",
+            "required": false,
+            "description": "If `true`, returns only confidential issues. If `false`, returns only public issues.",
+            "schema": {
+              "type": "boolean",
+              "nullable": true
+            },
+            "in": "query"
+          },
+          {
+            "name": "weight",
+            "required": false,
+            "description": "Return issues with the specified weight. `None` returns issues with no weight assigned. `Any` returns issues with a weight assigned. Premium and Ultimate only.",
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "nullable": true
+                },
+                {
+                  "type": "string",
+                  "nullable": true
+                }
+              ]
+            },
+            "in": "query"
+          },
+          {
+            "name": "epic_id",
+            "required": false,
+            "description": "Return issues associated with the epic with the given ID. `None` returns issues that are not associated with an epic. `Any` returns issues that are associated with an epic. Premium and Ultimate only.",
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "nullable": true
+                },
+                {
+                  "type": "string",
+                  "nullable": true
+                }
+              ]
+            },
+            "in": "query"
+          },
+          {
+            "name": "health_status",
+            "required": false,
+            "description": "The health status of the issue. `none` returns issues with no health status assigned. `any` returns issues with a health status assigned. Ultimate only.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "on_track",
+                "needs_attention",
+                "at_risk",
+                "none",
+                "any"
+              ],
+              "nullable": true
+            },
+            "in": "query"
+          },
+          {
+            "name": "iteration_id",
+            "required": false,
+            "description": "Return issues assigned to the iteration with the given ID. `None` returns issues that do not belong to an iteration. `Any` returns issues that belong to an iteration. Premium and Ultimate only. Mutually exclusive with `iteration_title`.",
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "nullable": true
+                },
+                {
+                  "type": "string",
+                  "nullable": true
+                }
+              ]
+            },
+            "in": "query"
+          },
+          {
+            "name": "iteration_title",
+            "required": false,
+            "description": "Return issues assigned to the iteration with the given title. Premium and Ultimate only. Mutually exclusive with `iteration_id`.",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "in": "query"
+          },
+          {
+            "name": "page",
+            "required": false,
+            "description": "Page number of results to retrieve.",
+            "schema": {
+              "type": "integer",
+              "nullable": true,
+              "default": 1
+            },
+            "in": "query",
+            "example": 1
+          },
+          {
+            "name": "per_page",
+            "required": false,
+            "description": "Number of items to list per page.",
+            "schema": {
+              "type": "integer",
+              "nullable": true,
+              "default": 20
+            },
+            "in": "query",
+            "example": 20
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "description": "Cursor for obtaining the next set of records.",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "in": "query"
+          }
+        ]
+      },
+      "post": {
+        "operationId": "postApiV4ProjectsIdIssues",
+        "summary": "Create an issue",
+        "description": "Creates an issue for a specified project. If the project has issues turned off, `403 Forbidden` is returned.",
+        "tags": [
+          "Projects"
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIEntitiesIssueDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "description": "ID or URL-encoded path of the project.",
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/postApiV4ProjectsIdIssuesRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v4/projects/{id}/issues/{issue_iid}": {
+      "get": {
+        "operationId": "getApiV4ProjectsIdIssuesIssueIid",
+        "summary": "Retrieve a project issue",
+        "description": "Retrieves a specified issue for a project. If the project is private or the issue is confidential, you need to provide credentials to authorize. In most cases, you should authenticate with a personal access token.",
+        "tags": [
+          "Projects"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIEntitiesIssueDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "description": "ID or URL-encoded path of the project.",
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "in": "path"
+          },
+          {
+            "name": "issue_iid",
+            "required": true,
+            "description": "Internal ID of the issue.",
+            "schema": {
+              "type": "integer"
+            },
+            "in": "path"
+          }
+        ]
+      },
+      "put": {
+        "operationId": "putApiV4ProjectsIdIssuesIssueIid",
+        "summary": "Update an issue",
+        "description": "Updates a specified issue for a project. This request is also used to close or reopen an issue using the `state_event` parameter. At least one of the following parameters is required for the request to be successful: `assignee_id`, `assignee_ids`, `confidential`, `created_at`, `description`, `discussion_locked`, `due_date`, `issue_type`, `labels`, `milestone_id`, `state_event`, `title`.",
+        "tags": [
+          "Projects"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIEntitiesIssueDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "description": "ID or URL-encoded path of the project.",
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "in": "path"
+          },
+          {
+            "name": "issue_iid",
+            "required": true,
+            "description": "Internal ID of the issue.",
+            "schema": {
+              "type": "integer"
+            },
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/putApiV4ProjectsIdIssuesIssueIidRequest"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteApiV4ProjectsIdIssuesIssueIid",
+        "summary": "Delete an issue",
+        "description": "Deletes a specified issue. Users with the Planner or Owner role can delete any issue. Other project members can delete the issues they authored.",
+        "tags": [
+          "Projects"
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "description": "ID or URL-encoded path of the project.",
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "in": "path"
+          },
+          {
+            "name": "issue_iid",
+            "required": true,
+            "description": "Internal ID of the issue.",
+            "schema": {
+              "type": "integer"
+            },
+            "in": "path"
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "APIEntitiesIssue": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "ID of the issue or merge request.",
+            "format": "int64",
+            "example": 84
+          },
+          "iid": {
+            "type": "integer",
+            "description": "Internal ID of the issue or merge request in the project.",
+            "example": 14
+          },
+          "project_id": {
+            "type": "integer",
+            "description": "ID of the project that contains the issue or merge request. For a merge request, the target project.",
+            "format": "int64",
+            "example": 4
+          },
+          "title": {
+            "type": "string",
+            "description": "Title of the issue or merge request.",
+            "example": "Impedit et ut et dolores vero provident ullam est"
+          },
+          "description": {
+            "type": "string",
+            "description": "Description of the issue or merge request.",
+            "example": "Repellendus impedit et vel velit dignissimos."
+          },
+          "state": {
+            "type": "string",
+            "description": "State of the issue or merge request. Issues can be `opened` or `closed`. Merge requests can be `opened`, `closed`, `merged` or `locked`.",
+            "example": "closed"
+          },
+          "created_at": {
+            "type": "string",
+            "description": "Timestamp of when the issue or merge request was created.",
+            "format": "date-time",
+            "example": "2022-08-17T12:46:35.053Z"
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "Timestamp of when the issue or merge request was last updated.",
+            "format": "date-time",
+            "example": "2022-11-14T17:22:01.470Z"
+          },
+          "closed_at": {
+            "type": "string",
+            "description": "Timestamp of when the issue was closed.",
+            "format": "date-time",
+            "example": "2022-11-15T08:30:55.232Z"
+          },
+          "closed_by": {
+            "description": "User who closed the issue.",
+            "$ref": "#/components/schemas/APIEntitiesUserBasic"
+          },
+          "labels": {
+            "type": "array",
+            "description": "Labels of the issue.",
+            "example": [
+              "bug"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "milestone": {
+            "description": "Milestone of the issue.",
+            "$ref": "#/components/schemas/APIEntitiesMilestone"
+          },
+          "assignees": {
+            "type": "array",
+            "description": "Users assigned to the issue.",
+            "items": {
+              "$ref": "#/components/schemas/APIEntitiesUserBasic"
+            }
+          },
+          "author": {
+            "description": "User who created the issue.",
+            "$ref": "#/components/schemas/APIEntitiesUserBasic"
+          },
+          "type": {
+            "type": "string",
+            "description": "The type of the issue.",
+            "enum": [
+              "ISSUE",
+              "INCIDENT",
+              "TEST_CASE",
+              "REQUIREMENT",
+              "TASK",
+              "TICKET"
+            ],
+            "example": "ISSUE"
+          },
+          "assignee": {
+            "description": "First assignee of the issue. Deprecated. Use `assignees` instead.",
+            "$ref": "#/components/schemas/APIEntitiesUserBasic"
+          },
+          "user_notes_count": {
+            "type": "integer",
+            "description": "Number of user notes on the issue."
+          },
+          "merge_requests_count": {
+            "type": "integer",
+            "description": "Number of merge requests that close the issue on merge."
+          },
+          "upvotes": {
+            "type": "integer",
+            "description": "Number of upvotes the issue has received."
+          },
+          "downvotes": {
+            "type": "integer",
+            "description": "Number of downvotes the issue has received."
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "example": "2022-11-18"
+          },
+          "due_date": {
+            "type": "string",
+            "description": "Due date of the issue.",
+            "format": "date",
+            "example": "2022-11-20"
+          },
+          "confidential": {
+            "type": "boolean",
+            "description": "Whether the issue is confidential."
+          },
+          "discussion_locked": {
+            "type": "boolean",
+            "description": "Whether comments on the issue are locked to members only."
+          },
+          "issue_type": {
+            "type": "string",
+            "description": "Type of the issue. Can be `issue`, `incident`, `test_case`, `requirement`, `task`, or `ticket`.",
+            "example": "issue"
+          },
+          "web_url": {
+            "type": "string",
+            "description": "Web URL of the issue.",
+            "example": "http://example.com/example/example/issues/14"
+          },
+          "time_stats": {
+            "description": "Time statistics for the issue.",
+            "$ref": "#/components/schemas/APIEntitiesIssuableTimeStats"
+          },
+          "task_completion_status": {
+            "description": "Task completion status of the issue. Includes `count` and `completed_count`.",
+            "$ref": "#/components/schemas/APIEntitiesTaskCompletionStatus"
+          },
+          "weight": {
+            "type": "integer",
+            "description": "Weight of the issue. Premium and Ultimate only.",
+            "example": 5
+          },
+          "blocking_issues_count": {
+            "type": "integer",
+            "description": "Number of issues the issue is blocking.",
+            "example": 2
+          },
+          "has_tasks": {
+            "type": "boolean",
+            "example": true
+          },
+          "task_status": {
+            "type": "string",
+            "example": "2 of 4 tasks completed"
+          },
+          "_links": {
+            "type": "object",
+            "properties": {
+              "self": {
+                "type": "string",
+                "example": "http://example.com/api/v4/projects/1/issues/2"
+              },
+              "notes": {
+                "type": "string",
+                "example": "http://example.com/api/v4/projects/1/issues/2/notes"
+              },
+              "award_emoji": {
+                "type": "string",
+                "example": "http://example.com/api/v4/projects/1/issues/2/award_emoji"
+              },
+              "project": {
+                "type": "string",
+                "example": "http://example.com/api/v4/projects/1"
+              },
+              "closed_as_duplicate_of": {
+                "type": "string",
+                "example": "http://example.com/api/v4/projects/1/issues/75"
+              }
+            }
+          },
+          "references": {
+            "$ref": "#/components/schemas/APIEntitiesIssuableReferences"
+          },
+          "severity": {
+            "type": "string",
+            "description": "The severity of the issue.",
+            "enum": [
+              "UNKNOWN",
+              "LOW",
+              "MEDIUM",
+              "HIGH",
+              "CRITICAL"
+            ]
+          },
+          "subscribed": {
+            "type": "boolean",
+            "example": false
+          },
+          "moved_to_id": {
+            "type": "integer",
+            "format": "int64",
+            "example": 1
+          },
+          "imported": {
+            "type": "boolean",
+            "example": false
+          },
+          "imported_from": {
+            "type": "string",
+            "example": "github"
+          },
+          "service_desk_reply_to": {
+            "type": "string",
+            "example": "user@example.com"
+          },
+          "epic_iid": {
+            "type": "integer",
+            "description": "IID of the epic the issue belongs to. Deprecated. Use `iid` of the `epic` attribute instead. Premium and Ultimate only."
+          },
+          "epic": {
+            "description": "Epic the issue belongs to. Premium and Ultimate only.",
+            "$ref": "#/components/schemas/EpicBaseEntity"
+          },
+          "iteration": {
+            "description": "Iteration the issue is assigned to. Premium and Ultimate only.",
+            "$ref": "#/components/schemas/APIEntitiesIteration"
+          },
+          "health_status": {
+            "type": "string",
+            "description": "Health status of the issue. Ultimate only."
+          }
+        }
+      },
+      "APIEntitiesIssueDetails": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "ID of the issue or merge request.",
+            "format": "int64",
+            "example": 84
+          },
+          "iid": {
+            "type": "integer",
+            "description": "Internal ID of the issue or merge request in the project.",
+            "example": 14
+          },
+          "project_id": {
+            "type": "integer",
+            "description": "ID of the project that contains the issue or merge request. For a merge request, the target project.",
+            "format": "int64",
+            "example": 4
+          },
+          "title": {
+            "type": "string",
+            "description": "Title of the issue or merge request.",
+            "example": "Impedit et ut et dolores vero provident ullam est"
+          },
+          "description": {
+            "type": "string",
+            "description": "Description of the issue or merge request.",
+            "example": "Repellendus impedit et vel velit dignissimos."
+          },
+          "state": {
+            "type": "string",
+            "description": "State of the issue or merge request. Issues can be `opened` or `closed`. Merge requests can be `opened`, `closed`, `merged` or `locked`.",
+            "example": "closed"
+          },
+          "created_at": {
+            "type": "string",
+            "description": "Timestamp of when the issue or merge request was created.",
+            "format": "date-time",
+            "example": "2022-08-17T12:46:35.053Z"
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "Timestamp of when the issue or merge request was last updated.",
+            "format": "date-time",
+            "example": "2022-11-14T17:22:01.470Z"
+          },
+          "closed_at": {
+            "type": "string",
+            "description": "Timestamp of when the issue was closed.",
+            "format": "date-time",
+            "example": "2022-11-15T08:30:55.232Z"
+          },
+          "closed_by": {
+            "description": "User who closed the issue.",
+            "$ref": "#/components/schemas/APIEntitiesUserBasic"
+          },
+          "labels": {
+            "type": "array",
+            "description": "Labels of the issue.",
+            "example": [
+              "bug"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "milestone": {
+            "description": "Milestone of the issue.",
+            "$ref": "#/components/schemas/APIEntitiesMilestone"
+          },
+          "assignees": {
+            "type": "array",
+            "description": "Users assigned to the issue.",
+            "items": {
+              "$ref": "#/components/schemas/APIEntitiesUserBasic"
+            }
+          },
+          "author": {
+            "description": "User who created the issue.",
+            "$ref": "#/components/schemas/APIEntitiesUserBasic"
+          },
+          "type": {
+            "type": "string",
+            "description": "The type of the issue.",
+            "enum": [
+              "ISSUE",
+              "INCIDENT",
+              "TEST_CASE",
+              "REQUIREMENT",
+              "TASK",
+              "TICKET"
+            ],
+            "example": "ISSUE"
+          },
+          "assignee": {
+            "description": "First assignee of the issue. Deprecated. Use `assignees` instead.",
+            "$ref": "#/components/schemas/APIEntitiesUserBasic"
+          },
+          "user_notes_count": {
+            "type": "integer",
+            "description": "Number of user notes on the issue."
+          },
+          "merge_requests_count": {
+            "type": "integer",
+            "description": "Number of merge requests that close the issue on merge."
+          },
+          "upvotes": {
+            "type": "integer",
+            "description": "Number of upvotes the issue has received."
+          },
+          "downvotes": {
+            "type": "integer",
+            "description": "Number of downvotes the issue has received."
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "example": "2022-11-18"
+          },
+          "due_date": {
+            "type": "string",
+            "description": "Due date of the issue.",
+            "format": "date",
+            "example": "2022-11-20"
+          },
+          "confidential": {
+            "type": "boolean",
+            "description": "Whether the issue is confidential."
+          },
+          "discussion_locked": {
+            "type": "boolean",
+            "description": "Whether comments on the issue are locked to members only."
+          },
+          "issue_type": {
+            "type": "string",
+            "description": "Type of the issue. Can be `issue`, `incident`, `test_case`, `requirement`, `task`, or `ticket`.",
+            "example": "issue"
+          },
+          "web_url": {
+            "type": "string",
+            "description": "Web URL of the issue.",
+            "example": "http://example.com/example/example/issues/14"
+          },
+          "time_stats": {
+            "description": "Time statistics for the issue.",
+            "$ref": "#/components/schemas/APIEntitiesIssuableTimeStats"
+          },
+          "task_completion_status": {
+            "description": "Task completion status of the issue. Includes `count` and `completed_count`.",
+            "$ref": "#/components/schemas/APIEntitiesTaskCompletionStatus"
+          },
+          "weight": {
+            "type": "integer",
+            "description": "Weight of the issue. Premium and Ultimate only.",
+            "example": 5
+          },
+          "blocking_issues_count": {
+            "type": "integer",
+            "description": "Number of issues the issue is blocking.",
+            "example": 2
+          },
+          "has_tasks": {
+            "type": "boolean",
+            "example": true
+          },
+          "task_status": {
+            "type": "string",
+            "example": "2 of 4 tasks completed"
+          },
+          "_links": {
+            "type": "object",
+            "properties": {
+              "self": {
+                "type": "string",
+                "example": "http://example.com/api/v4/projects/1/issues/2"
+              },
+              "notes": {
+                "type": "string",
+                "example": "http://example.com/api/v4/projects/1/issues/2/notes"
+              },
+              "award_emoji": {
+                "type": "string",
+                "example": "http://example.com/api/v4/projects/1/issues/2/award_emoji"
+              },
+              "project": {
+                "type": "string",
+                "example": "http://example.com/api/v4/projects/1"
+              },
+              "closed_as_duplicate_of": {
+                "type": "string",
+                "example": "http://example.com/api/v4/projects/1/issues/75"
+              }
+            }
+          },
+          "references": {
+            "$ref": "#/components/schemas/APIEntitiesIssuableReferences"
+          },
+          "severity": {
+            "type": "string",
+            "description": "The severity of the issue.",
+            "enum": [
+              "UNKNOWN",
+              "LOW",
+              "MEDIUM",
+              "HIGH",
+              "CRITICAL"
+            ]
+          },
+          "subscribed": {
+            "type": "boolean",
+            "example": false
+          },
+          "moved_to_id": {
+            "type": "integer",
+            "format": "int64",
+            "example": 1
+          },
+          "imported": {
+            "type": "boolean",
+            "example": false
+          },
+          "imported_from": {
+            "type": "string",
+            "example": "github"
+          },
+          "service_desk_reply_to": {
+            "type": "string",
+            "example": "user@example.com"
+          },
+          "epic_iid": {
+            "type": "integer",
+            "description": "IID of the epic the issue belongs to. Deprecated. Use `iid` of the `epic` attribute instead. Premium and Ultimate only."
+          },
+          "epic": {
+            "description": "Epic the issue belongs to. Premium and Ultimate only.",
+            "$ref": "#/components/schemas/EpicBaseEntity"
+          },
+          "iteration": {
+            "description": "Iteration the issue is assigned to. Premium and Ultimate only.",
+            "$ref": "#/components/schemas/APIEntitiesIteration"
+          },
+          "health_status": {
+            "type": "string",
+            "description": "Health status of the issue. Ultimate only."
+          },
+          "lock_version": {
+            "type": "integer",
+            "description": "Version of the title and description, incremented when either changes. Pass it as `lock_version` when updating the issue to detect concurrent title or description edits.",
+            "example": 3
+          }
+        }
+      },
+      "postApiV4ProjectsIdIssuesRequest": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Title of the issue.",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Date and time the issue was created. Requires administrator or project/group owner rights.",
+            "nullable": true
+          },
+          "merge_request_to_resolve_discussions_of": {
+            "type": "integer",
+            "description": "Internal ID of a merge request for which to resolve discussions. This fills the issue with a default description and marks all discussions as resolved, unless a title or description is provided.",
+            "nullable": true
+          },
+          "discussion_to_resolve": {
+            "type": "string",
+            "description": "ID of a discussion to resolve. This fills the issue with a default description and marks the discussion as resolved. Use in combination with `merge_request_to_resolve_discussions_of`.",
+            "nullable": true
+          },
+          "iid": {
+            "type": "integer",
+            "description": "Internal ID to assign to the new issue. Administrators or project owners only.",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "description": "Description of the issue. Limited to 1,048,576 characters.",
+            "nullable": true
+          },
+          "assignee_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "IDs of the users to assign to the issue. Set to `0` or leave empty to unassign all assignees. Assigning more than one user is Premium and Ultimate only.",
+            "nullable": true
+          },
+          "assignee_id": {
+            "type": "integer",
+            "description": "ID of the user to assign the issue to. Available only on GitLab Free. Deprecated. Use `assignee_ids` instead.",
+            "nullable": true
+          },
+          "milestone_id": {
+            "type": "integer",
+            "description": "Global ID of a milestone to assign to the issue. Set to `0` or leave empty to unassign the milestone. To find the ID, retrieve an issue that has the milestone assigned and use its `milestone.id` value. Mutually exclusive with `milestone`.",
+            "nullable": true
+          },
+          "milestone": {
+            "type": "string",
+            "description": "The title of a project or ancestor-group milestone to assign the issue to. The title is matched exactly and is case-sensitive. Mutually exclusive with `milestone_id`.",
+            "nullable": true,
+            "maxLength": 255
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Comma-separated list of label names. `None` means no labels are assigned. `Any` means at least one label is assigned. `No+Label` (deprecated) means no labels are assigned. Set to an empty string to unassign all labels. If a label does not already exist, this creates a new project label and assigns it to the issue. Predefined names are case-insensitive. An issue cannot have more than 100 labels.",
+            "nullable": true
+          },
+          "add_labels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Comma-separated label names to add to the issue. If a label does not already exist, this creates a new project label and assigns it to the issue. An issue cannot have more than 100 labels.",
+            "nullable": true
+          },
+          "remove_labels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Comma-separated label names to remove from the issue.",
+            "nullable": true
+          },
+          "due_date": {
+            "type": "string",
+            "description": "Due date, in the format `YYYY-MM-DD`, for example `2016-03-11`.",
+            "nullable": true
+          },
+          "start_date": {
+            "type": "string",
+            "description": "Start date, in the format `YYYY-MM-DD`, for example `2016-03-11`. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/238041) in GitLab 19.1.",
+            "nullable": true
+          },
+          "confidential": {
+            "type": "boolean",
+            "description": "If `true`, the issue is confidential. If not set, a new issue is not confidential."
+          },
+          "discussion_locked": {
+            "type": "boolean",
+            "description": "If `true`, locks the issue's discussion so only project members can add or edit comments.",
+            "nullable": true
+          },
+          "issue_type": {
+            "type": "string",
+            "enum": [
+              "issue",
+              "incident",
+              "test_case",
+              "requirement",
+              "task",
+              "ticket"
+            ],
+            "description": "The type of the issue. Accepts: issue, incident, test_case, requirement, task, ticket. Default is `issue` for new issues.",
+            "nullable": true
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "unknown",
+              "low",
+              "medium",
+              "high",
+              "critical"
+            ],
+            "description": "The severity of the issue. Only applies to incidents. Accepts: unknown, low, medium, high, critical",
+            "nullable": true
+          },
+          "weight": {
+            "type": "integer",
+            "description": "The weight of the issue. Must be `0` or greater. Premium and Ultimate only.",
+            "nullable": true
+          },
+          "epic_id": {
+            "type": "integer",
+            "description": "ID of an epic to associate the issue with. Must be `0` or greater. Premium and Ultimate only. Mutually exclusive with `epic_iid`.",
+            "nullable": true
+          },
+          "epic_iid": {
+            "type": "integer",
+            "description": "Internal ID of an epic to associate the issue with. Must be `0` or greater. Deprecated and [scheduled for removal](https://gitlab.com/gitlab-org/gitlab/-/issues/35157) in API version 5. Premium and Ultimate only. Mutually exclusive with `epic_id`.",
+            "nullable": true
+          }
+        },
+        "required": [
+          "title"
+        ]
+      },
+      "putApiV4ProjectsIdIssuesIssueIidRequest": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Title of the issue. At least one of `assignee_id`, `assignee_ids`, `confidential`, `created_at`, `description`, `discussion_locked`, `due_date`, `start_date`, `labels`, `add_labels`, `remove_labels`, `milestone_id`, `milestone`, `severity`, `state_event`, `title`, `issue_type`, `weight`, `epic_id`, `epic_iid` must be provided.",
+            "nullable": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Date and time the issue was updated. Administrators or project owners only. Empty or null values are not accepted.",
+            "minLength": 1
+          },
+          "state_event": {
+            "type": "string",
+            "enum": [
+              "reopen",
+              "close"
+            ],
+            "description": "Event to change the state of the issue. At least one of `assignee_id`, `assignee_ids`, `confidential`, `created_at`, `description`, `discussion_locked`, `due_date`, `start_date`, `labels`, `add_labels`, `remove_labels`, `milestone_id`, `milestone`, `severity`, `state_event`, `title`, `issue_type`, `weight`, `epic_id`, `epic_iid` must be provided.",
+            "nullable": true
+          },
+          "lock_version": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "description": "The `lock_version` of the issue when it was last read. If the title or description changed after that, updates that change the title or description return `409 Conflict`. If omitted, no check is performed."
+          },
+          "description": {
+            "type": "string",
+            "description": "Description of the issue. Limited to 1,048,576 characters. At least one of `assignee_id`, `assignee_ids`, `confidential`, `created_at`, `description`, `discussion_locked`, `due_date`, `start_date`, `labels`, `add_labels`, `remove_labels`, `milestone_id`, `milestone`, `severity`, `state_event`, `title`, `issue_type`, `weight`, `epic_id`, `epic_iid` must be provided.",
+            "nullable": true
+          },
+          "assignee_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "IDs of the users to assign to the issue. Set to `0` or leave empty to unassign all assignees. Assigning more than one user is Premium and Ultimate only. At least one of `assignee_id`, `assignee_ids`, `confidential`, `created_at`, `description`, `discussion_locked`, `due_date`, `start_date`, `labels`, `add_labels`, `remove_labels`, `milestone_id`, `milestone`, `severity`, `state_event`, `title`, `issue_type`, `weight`, `epic_id`, `epic_iid` must be provided.",
+            "nullable": true
+          },
+          "assignee_id": {
+            "type": "integer",
+            "description": "ID of the user to assign the issue to. Available only on GitLab Free. Deprecated. Use `assignee_ids` instead. At least one of `assignee_id`, `assignee_ids`, `confidential`, `created_at`, `description`, `discussion_locked`, `due_date`, `start_date`, `labels`, `add_labels`, `remove_labels`, `milestone_id`, `milestone`, `severity`, `state_event`, `title`, `issue_type`, `weight`, `epic_id`, `epic_iid` must be provided.",
+            "nullable": true
+          },
+          "milestone_id": {
+            "type": "integer",
+            "description": "Global ID of a milestone to assign to the issue. Set to `0` or leave empty to unassign the milestone. To find the ID, retrieve an issue that has the milestone assigned and use its `milestone.id` value. Mutually exclusive with `milestone`. At least one of `assignee_id`, `assignee_ids`, `confidential`, `created_at`, `description`, `discussion_locked`, `due_date`, `start_date`, `labels`, `add_labels`, `remove_labels`, `milestone_id`, `milestone`, `severity`, `state_event`, `title`, `issue_type`, `weight`, `epic_id`, `epic_iid` must be provided.",
+            "nullable": true
+          },
+          "milestone": {
+            "type": "string",
+            "description": "The title of a project or ancestor-group milestone to assign the issue to. The title is matched exactly and is case-sensitive. Mutually exclusive with `milestone_id`. At least one of `assignee_id`, `assignee_ids`, `confidential`, `created_at`, `description`, `discussion_locked`, `due_date`, `start_date`, `labels`, `add_labels`, `remove_labels`, `milestone_id`, `milestone`, `severity`, `state_event`, `title`, `issue_type`, `weight`, `epic_id`, `epic_iid` must be provided.",
+            "nullable": true,
+            "maxLength": 255
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Comma-separated list of label names. `None` means no labels are assigned. `Any` means at least one label is assigned. `No+Label` (deprecated) means no labels are assigned. Set to an empty string to unassign all labels. If a label does not already exist, this creates a new project label and assigns it to the issue. Predefined names are case-insensitive. An issue cannot have more than 100 labels. At least one of `assignee_id`, `assignee_ids`, `confidential`, `created_at`, `description`, `discussion_locked`, `due_date`, `start_date`, `labels`, `add_labels`, `remove_labels`, `milestone_id`, `milestone`, `severity`, `state_event`, `title`, `issue_type`, `weight`, `epic_id`, `epic_iid` must be provided.",
+            "nullable": true
+          },
+          "add_labels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Comma-separated label names to add to the issue. If a label does not already exist, this creates a new project label and assigns it to the issue. An issue cannot have more than 100 labels. At least one of `assignee_id`, `assignee_ids`, `confidential`, `created_at`, `description`, `discussion_locked`, `due_date`, `start_date`, `labels`, `add_labels`, `remove_labels`, `milestone_id`, `milestone`, `severity`, `state_event`, `title`, `issue_type`, `weight`, `epic_id`, `epic_iid` must be provided.",
+            "nullable": true
+          },
+          "remove_labels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Comma-separated label names to remove from the issue. At least one of `assignee_id`, `assignee_ids`, `confidential`, `created_at`, `description`, `discussion_locked`, `due_date`, `start_date`, `labels`, `add_labels`, `remove_labels`, `milestone_id`, `milestone`, `severity`, `state_event`, `title`, `issue_type`, `weight`, `epic_id`, `epic_iid` must be provided.",
+            "nullable": true
+          },
+          "due_date": {
+            "type": "string",
+            "description": "Due date, in the format `YYYY-MM-DD`, for example `2016-03-11`. At least one of `assignee_id`, `assignee_ids`, `confidential`, `created_at`, `description`, `discussion_locked`, `due_date`, `start_date`, `labels`, `add_labels`, `remove_labels`, `milestone_id`, `milestone`, `severity`, `state_event`, `title`, `issue_type`, `weight`, `epic_id`, `epic_iid` must be provided.",
+            "nullable": true
+          },
+          "start_date": {
+            "type": "string",
+            "description": "Start date, in the format `YYYY-MM-DD`, for example `2016-03-11`. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/238041) in GitLab 19.1. At least one of `assignee_id`, `assignee_ids`, `confidential`, `created_at`, `description`, `discussion_locked`, `due_date`, `start_date`, `labels`, `add_labels`, `remove_labels`, `milestone_id`, `milestone`, `severity`, `state_event`, `title`, `issue_type`, `weight`, `epic_id`, `epic_iid` must be provided.",
+            "nullable": true
+          },
+          "confidential": {
+            "type": "boolean",
+            "description": "If `true`, the issue is confidential. If not set, a new issue is not confidential. At least one of `assignee_id`, `assignee_ids`, `confidential`, `created_at`, `description`, `discussion_locked`, `due_date`, `start_date`, `labels`, `add_labels`, `remove_labels`, `milestone_id`, `milestone`, `severity`, `state_event`, `title`, `issue_type`, `weight`, `epic_id`, `epic_iid` must be provided."
+          },
+          "discussion_locked": {
+            "type": "boolean",
+            "description": "If `true`, locks the issue's discussion so only project members can add or edit comments. At least one of `assignee_id`, `assignee_ids`, `confidential`, `created_at`, `description`, `discussion_locked`, `due_date`, `start_date`, `labels`, `add_labels`, `remove_labels`, `milestone_id`, `milestone`, `severity`, `state_event`, `title`, `issue_type`, `weight`, `epic_id`, `epic_iid` must be provided.",
+            "nullable": true
+          },
+          "issue_type": {
+            "type": "string",
+            "enum": [
+              "issue",
+              "incident",
+              "test_case",
+              "requirement",
+              "task",
+              "ticket"
+            ],
+            "description": "The type of the issue. Accepts: issue, incident, test_case, requirement, task, ticket. Default is `issue` for new issues. At least one of `assignee_id`, `assignee_ids`, `confidential`, `created_at`, `description`, `discussion_locked`, `due_date`, `start_date`, `labels`, `add_labels`, `remove_labels`, `milestone_id`, `milestone`, `severity`, `state_event`, `title`, `issue_type`, `weight`, `epic_id`, `epic_iid` must be provided.",
+            "nullable": true
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "unknown",
+              "low",
+              "medium",
+              "high",
+              "critical"
+            ],
+            "description": "The severity of the issue. Only applies to incidents. Accepts: unknown, low, medium, high, critical. At least one of `assignee_id`, `assignee_ids`, `confidential`, `created_at`, `description`, `discussion_locked`, `due_date`, `start_date`, `labels`, `add_labels`, `remove_labels`, `milestone_id`, `milestone`, `severity`, `state_event`, `title`, `issue_type`, `weight`, `epic_id`, `epic_iid` must be provided.",
+            "nullable": true
+          },
+          "weight": {
+            "type": "integer",
+            "description": "The weight of the issue. Must be `0` or greater. Premium and Ultimate only. At least one of `assignee_id`, `assignee_ids`, `confidential`, `created_at`, `description`, `discussion_locked`, `due_date`, `start_date`, `labels`, `add_labels`, `remove_labels`, `milestone_id`, `milestone`, `severity`, `state_event`, `title`, `issue_type`, `weight`, `epic_id`, `epic_iid` must be provided.",
+            "nullable": true
+          },
+          "epic_id": {
+            "type": "integer",
+            "description": "ID of an epic to associate the issue with. Must be `0` or greater. Premium and Ultimate only. Mutually exclusive with `epic_iid`. At least one of `assignee_id`, `assignee_ids`, `confidential`, `created_at`, `description`, `discussion_locked`, `due_date`, `start_date`, `labels`, `add_labels`, `remove_labels`, `milestone_id`, `milestone`, `severity`, `state_event`, `title`, `issue_type`, `weight`, `epic_id`, `epic_iid` must be provided.",
+            "nullable": true
+          },
+          "epic_iid": {
+            "type": "integer",
+            "description": "Internal ID of an epic to associate the issue with. Must be `0` or greater. Deprecated and [scheduled for removal](https://gitlab.com/gitlab-org/gitlab/-/issues/35157) in API version 5. Premium and Ultimate only. Mutually exclusive with `epic_id`. At least one of `assignee_id`, `assignee_ids`, `confidential`, `created_at`, `description`, `discussion_locked`, `due_date`, `start_date`, `labels`, `add_labels`, `remove_labels`, `milestone_id`, `milestone`, `severity`, `state_event`, `title`, `issue_type`, `weight`, `epic_id`, `epic_iid` must be provided.",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "nullable": true,
+            "description": "At least one of `assignee_id`, `assignee_ids`, `confidential`, `created_at`, `description`, `discussion_locked`, `due_date`, `start_date`, `labels`, `add_labels`, `remove_labels`, `milestone_id`, `milestone`, `severity`, `state_event`, `title`, `issue_type`, `weight`, `epic_id`, `epic_iid` must be provided."
+          }
+        }
+      },
+      "APIEntitiesUserBasic": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "ID of the user.",
+            "format": "int64",
+            "example": 1
+          },
+          "username": {
+            "type": "string",
+            "description": "Username of the user.",
+            "example": "admin"
+          },
+          "public_email": {
+            "type": "string",
+            "description": "Public email address of the user.",
+            "example": "john@example.com"
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the user. For a bot user, `****` if the current user cannot read the bot's project or group.",
+            "example": "Administrator"
+          },
+          "state": {
+            "type": "string",
+            "description": "State of the user account. Possible values: `active`, `blocked`, `ldap_blocked`, `blocked_pending_approval`, `banned`, or `deactivated`.",
+            "example": "active"
+          },
+          "locked": {
+            "type": "boolean",
+            "description": "If `true`, the user account is locked, and the user cannot sign in until the lock expires or an administrator unlocks the account."
+          },
+          "avatar_url": {
+            "type": "string",
+            "description": "URL of the user's avatar.",
+            "example": "https://gravatar.com/avatar/1"
+          },
+          "avatar_path": {
+            "type": "string",
+            "example": "/user/avatar/28/The-Big-Lebowski-400-400.png"
+          },
+          "custom_attributes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/APIEntitiesCustomAttribute"
+            }
+          },
+          "web_url": {
+            "type": "string",
+            "description": "URL of the user's profile.",
+            "example": "https://gitlab.example.com/root"
+          }
+        }
+      },
+      "APIEntitiesMilestone": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "ID of the milestone.",
+            "format": "int64"
+          },
+          "iid": {
+            "type": "integer",
+            "description": "Internal ID of the milestone in the project or group.",
+            "format": "int64"
+          },
+          "project_id": {
+            "type": "integer",
+            "description": "ID of the project the milestone belongs to. Returned only for project milestones.",
+            "format": "int64"
+          },
+          "group_id": {
+            "type": "integer",
+            "description": "ID of the group the milestone belongs to. Returned only for group milestones.",
+            "format": "int64"
+          },
+          "title": {
+            "type": "string",
+            "description": "Name of the milestone."
+          },
+          "description": {
+            "type": "string",
+            "description": "Description of the milestone. `null` if it has none."
+          },
+          "state": {
+            "type": "string",
+            "description": "State of the milestone, `active` or `closed`."
+          },
+          "created_at": {
+            "type": "string",
+            "description": "Date and time when the milestone was created.",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "Date and time when the milestone was last updated.",
+            "format": "date-time"
+          },
+          "due_date": {
+            "type": "string",
+            "description": "Due date of the milestone. `null` if it has none.",
+            "format": "date"
+          },
+          "start_date": {
+            "type": "string",
+            "description": "Start date of the milestone. `null` if it has none.",
+            "format": "date"
+          },
+          "expired": {
+            "type": "boolean",
+            "description": "If `true`, the milestone has expired."
+          },
+          "web_url": {
+            "type": "string",
+            "description": "Web URL of the milestone."
+          }
+        }
+      },
+      "APIEntitiesIssuableTimeStats": {
+        "type": "object",
+        "properties": {
+          "time_estimate": {
+            "type": "integer",
+            "description": "Estimated time to complete, in seconds.",
+            "example": 12600
+          },
+          "total_time_spent": {
+            "type": "integer",
+            "description": "Total time spent, in seconds.",
+            "example": 3600
+          },
+          "human_time_estimate": {
+            "type": "string",
+            "description": "Human-readable `time_estimate`, like `3h 30m`.",
+            "example": "3h 30m"
+          },
+          "human_total_time_spent": {
+            "type": "string",
+            "description": "Human-readable `total_time_spent`, like `3h 30m`.",
+            "example": "1h"
+          }
+        }
+      },
+      "APIEntitiesTaskCompletionStatus": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "description": "Total number of task list items in the description. `0` if there are none.",
+            "example": 5
+          },
+          "completed_count": {
+            "type": "integer",
+            "description": "Number of completed task list items in the description. `0` if there are none.",
+            "example": 3
+          }
+        }
+      },
+      "APIEntitiesIssuableReferences": {
+        "type": "object",
+        "properties": {
+          "short": {
+            "type": "string",
+            "description": "Shortest possible reference, like `!123` for a merge request. When fetched from its own project or group, identical to `relative`.",
+            "example": "&6"
+          },
+          "relative": {
+            "type": "string",
+            "description": "Reference relative to the requested project or group, like `!123` in the same project or `other-project!123` in another project of the same group.",
+            "example": "&6"
+          },
+          "full": {
+            "type": "string",
+            "description": "Complete reference, including the full project or group path, like `gitlab-org/gitlab!123`. When requested across groups or projects, identical to `relative`.",
+            "example": "test&6"
+          }
+        }
+      },
+      "EpicBaseEntity": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "iid": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "group_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "human_readable_end_date": {
+            "type": "string"
+          },
+          "human_readable_timestamp": {
+            "type": "string"
+          }
+        }
+      },
+      "APIEntitiesIteration": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "example": 1
+          },
+          "iid": {
+            "type": "integer",
+            "example": 1
+          },
+          "sequence": {
+            "type": "integer",
+            "example": 1
+          },
+          "group_id": {
+            "type": "integer",
+            "format": "int64",
+            "example": 1
+          },
+          "title": {
+            "type": "string",
+            "example": "Iteration I"
+          },
+          "description": {
+            "type": "string",
+            "example": "Iteration description"
+          },
+          "state": {
+            "type": "integer",
+            "example": 1
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2022-01-31T15:10:45.080Z"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2022-01-31T15:10:45.080Z"
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "example": "2022-01-01"
+          },
+          "due_date": {
+            "type": "string",
+            "format": "date",
+            "example": "2022-01-31"
+          },
+          "web_url": {
+            "type": "string",
+            "example": "https://gitlab.example.com/groups/gitlab-org/-/iterations/1"
+          }
+        }
+      },
+      "APIEntitiesCustomAttribute": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "example": "foo"
+          },
+          "value": {
+            "type": "string",
+            "example": "bar"
+          }
+        }
+      }
+    }
+  }
+}

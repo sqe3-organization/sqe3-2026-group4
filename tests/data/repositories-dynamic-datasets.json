@@ -1,0 +1,82 @@
+{
+  "positive_boundary_cases": [
+    {
+      "case_id": "DYN_REPO_POS_001",
+      "description_scenario": "Minimal single-character file content boundary",
+      "file_path": "dyn/minimal.md",
+      "content": "A",
+      "encoding": "text",
+      "expected_status": 201
+    },
+    {
+      "case_id": "DYN_REPO_POS_002",
+      "description_scenario": "Deeply nested directory path creation",
+      "file_path": "dyn/deep/nested/levels/case-002.md",
+      "content": "File created under four levels of nested directories by the dynamic dataset",
+      "encoding": "text",
+      "expected_status": 201
+    },
+    {
+      "case_id": "DYN_REPO_POS_003",
+      "description_scenario": "Multi-byte Unicode, accented characters, and emojis",
+      "file_path": "dyn/unicode.md",
+      "content": "Contenido con acentos áéíóú, ñ y emojis 🚀🐛, verificación de codificación UTF-8",
+      "encoding": "text",
+      "expected_status": 201
+    },
+    {
+      "case_id": "DYN_REPO_POS_004",
+      "description_scenario": "Markdown payload with code fences and tables",
+      "file_path": "dyn/markdown.md",
+      "content": "## Dataset case 4\n\n```json\n{ \"key\": \"value\" }\n```\n\n| a | b |\n| - | - |\n| 1 | 2 |",
+      "encoding": "text",
+      "expected_status": 201
+    },
+    {
+      "case_id": "DYN_REPO_POS_005",
+      "description_scenario": "Base64-encoded binary PNG payload",
+      "file_path": "dyn/payload.bin",
+      "content": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==",
+      "encoding": "base64",
+      "expected_status": 201
+    }
+  ],
+  "negative_edge_cases": [
+    {
+      "case_id": "DYN_REPO_NEG_001",
+      "description_scenario": "Duplicate file path on the same branch",
+      "negative_kind": "duplicate",
+      "file_path": "dyn/negative/duplicate.md",
+      "content": "First version of the file",
+      "encoding": "text",
+      "expected_status": 400
+    },
+    {
+      "case_id": "DYN_REPO_NEG_002",
+      "description_scenario": "Missing mandatory branch parameter",
+      "negative_kind": "missing_branch",
+      "file_path": "dyn/negative/missing-branch.md",
+      "content": "Content sent without a branch attribute",
+      "encoding": "text",
+      "expected_status": 400
+    },
+    {
+      "case_id": "DYN_REPO_NEG_003",
+      "description_scenario": "Unsupported content encoding value",
+      "negative_kind": "invalid_encoding",
+      "file_path": "dyn/negative/invalid-encoding.md",
+      "content": "payload that claims a hex encoding",
+      "encoding": "hex",
+      "expected_status": 400
+    },
+    {
+      "case_id": "DYN_REPO_NEG_004",
+      "description_scenario": "Anonymous write attempt on a protected project",
+      "negative_kind": "unauthorized",
+      "file_path": "dyn/negative/unauthorized.md",
+      "content": "Anonymous clients must not create files",
+      "encoding": "text",
+      "expected_status": 401
+    }
+  ]
+}
