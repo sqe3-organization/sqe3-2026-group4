@@ -23,6 +23,19 @@ describe(
           await ctx.ensureTestCaseBranch(row.case_id);
           const filePath = `${ctx.runDirectory}/${row.file_path}`;
 
+          if (
+            row.validation_rule === 'error_file_exists' &&
+            !ctx.trackedFilePathList().includes(filePath)
+          ) {
+            const seed = await ctx.createFileViaManager(
+              filePath,
+              'Seed file for duplicate-path CSV check',
+              'text',
+              `${row.case_id}_SEED`,
+            );
+            expect(seed.statusCode).toBe(201);
+          }
+
           const response = await ctx.createFileViaManager(
             filePath,
             row.content,

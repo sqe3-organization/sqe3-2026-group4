@@ -1,0 +1,913 @@
+{
+  "x-source": {
+    "url": "https://gitlab.com/gitlab-org/gitlab/-/raw/master/doc/api/openapi/openapi_v3.yaml",
+    "fetchedAt": "2026-12-13T16:07:32.141Z",
+    "sha256": "337bcd3deeb2697a81667fa6170ce8b6d7224cf9c4b8b223596c62763f0285a4"
+  },
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/v4/projects/{id}/repository/tree": {
+      "get": {
+        "operationId": "getApiV4ProjectsIdRepositoryTree",
+        "summary": "List all repository trees in a project",
+        "description": "Lists all repository files and directories in a specified project. This endpoint can be accessed without authentication if the repository is publicly accessible. This command provides essentially the same features as the `git ls-tree` command. Use `with_last_commit` to include the last commit that changed each entry. `with_last_commit` cannot be combined with `recursive`.",
+        "tags": [
+          "Repositories"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/APIEntitiesTreeObject"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "404": {
+            "description": "404 Project Not Found"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "description": "ID or URL-encoded path of the project.",
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "in": "path",
+            "example": 1
+          },
+          {
+            "name": "ref",
+            "required": false,
+            "description": "Name of a repository branch or tag. If omitted, uses the default branch.",
+            "schema": {
+              "type": "string",
+              "nullable": true,
+              "maxLength": 1024
+            },
+            "in": "query",
+            "example": "main"
+          },
+          {
+            "name": "path",
+            "required": false,
+            "description": "Path inside the repository, used to get the contents of subdirectories.",
+            "schema": {
+              "type": "string",
+              "nullable": true,
+              "maxLength": 1024
+            },
+            "in": "query",
+            "example": "files/html"
+          },
+          {
+            "name": "recursive",
+            "required": false,
+            "description": "If `true`, returns a recursive tree.",
+            "schema": {
+              "type": "boolean",
+              "nullable": true,
+              "default": false
+            },
+            "in": "query"
+          },
+          {
+            "name": "with_last_commit",
+            "required": false,
+            "description": "If `true`, includes the last commit for each tree entry. Cannot be combined with `recursive`. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/234455) in GitLab 19.3.",
+            "schema": {
+              "type": "boolean",
+              "nullable": true,
+              "default": false
+            },
+            "in": "query"
+          },
+          {
+            "name": "page",
+            "required": false,
+            "description": "Page number of results to retrieve.",
+            "schema": {
+              "type": "integer",
+              "nullable": true,
+              "default": 1
+            },
+            "in": "query",
+            "example": 1
+          },
+          {
+            "name": "per_page",
+            "required": false,
+            "description": "Number of items to list per page.",
+            "schema": {
+              "type": "integer",
+              "nullable": true,
+              "default": 20
+            },
+            "in": "query",
+            "example": 20
+          },
+          {
+            "name": "pagination",
+            "required": false,
+            "description": "Pagination method. `keyset` uses the [keyset-based pagination method](https://docs.gitlab.com/api/rest/#keyset-based-pagination). `none` is valid only if `recursive` is `true`.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "legacy",
+                "keyset",
+                "none"
+              ],
+              "nullable": true,
+              "default": "legacy"
+            },
+            "in": "query"
+          },
+          {
+            "name": "page_token",
+            "required": false,
+            "description": "Tree record ID at which to fetch the next page. Used only with keyset pagination.",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "in": "query",
+            "example": "a1e8f8d745cc87e3a9248358d9352bb7f9a0aeba"
+          }
+        ]
+      }
+    },
+    "/api/v4/projects/{id}/repository/blobs/{sha}": {
+      "get": {
+        "operationId": "getApiV4ProjectsIdRepositoryBlobsSha",
+        "summary": "Retrieve a blob from a repository",
+        "description": "Retrieves information, such as size and content, about blobs in a repository. Blob content is Base64 encoded. This endpoint can be accessed without authentication, if the repository is publicly accessible. For blobs larger than 10 MB, this endpoint has a rate limit of 5 requests per minute. For text files not stored as valid UTF-8 in Git, `content` is converted to UTF-8 before Base64 encoding, and `size` is the raw blob size, which might differ from the length of the decoded content.",
+        "tags": [
+          "Repositories"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "description": "ID or URL-encoded path of the project.",
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "in": "path",
+            "example": 1
+          },
+          {
+            "name": "sha",
+            "required": true,
+            "description": "SHA of the blob.",
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "example": "7d70e02340bac451f281cecf0a980907974bd8be"
+          }
+        ]
+      }
+    },
+    "/api/v4/projects/{id}/repository/blobs/{sha}/raw": {
+      "get": {
+        "operationId": "getApiV4ProjectsIdRepositoryBlobsShaRaw",
+        "summary": "Retrieve raw blob content",
+        "description": "Retrieves the raw file contents for a blob, by blob SHA. This endpoint can be accessed without authentication if the repository is publicly accessible.",
+        "tags": [
+          "Repositories"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "description": "ID or URL-encoded path of the project.",
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "in": "path",
+            "example": 1
+          },
+          {
+            "name": "sha",
+            "required": true,
+            "description": "SHA of the blob.",
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "example": "7d70e02340bac451f281cecf0a980907974bd8be"
+          }
+        ]
+      }
+    },
+    "/api/v4/projects/{id}/repository/files/{file_path}": {
+      "get": {
+        "operationId": "getApiV4ProjectsIdRepositoryFilesFilePath",
+        "summary": "Retrieve a file from a repository",
+        "description": "Retrieves information about a specified file in a repository. This includes information like the name, size, and the file contents. File content is Base64 encoded. You can access this endpoint without authentication if the repository is publicly accessible. For blobs larger than 10 MB, this endpoint has a rate limit of 5 requests every minute for each project. For text files not stored as valid UTF-8 in Git, `content` is converted to UTF-8 before Base64 encoding. In that case, `size` is the raw blob size, which might differ from the length of the decoded content, and `content_sha256` is the hash of the converted content, not the raw blob. To retrieve the exact bytes stored in Git, use the raw file endpoint.",
+        "tags": [
+          "Files"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "description": "ID or URL-encoded path of the project.",
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "example": "gitlab-org/gitlab"
+          },
+          {
+            "name": "file_path",
+            "required": true,
+            "description": "URL-encoded full path to the file, for example `lib%2Fclass%2Erb`.",
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "example": "lib%2Fclass%2Erb"
+          },
+          {
+            "name": "ref",
+            "required": true,
+            "description": "Commit SHA or name of a repository branch or tag. Use `HEAD` to use the default branch.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "query",
+            "example": "main"
+          }
+        ]
+      },
+      "post": {
+        "operationId": "postApiV4ProjectsIdRepositoryFilesFilePath",
+        "summary": "Create a file in a repository",
+        "description": "Creates a file in a specified repository. Use the Commits API to create multiple files with a single request. Requests larger than 300 MB by default are rejected. Requests larger than 20 MB are rate-limited to 3 requests every 30 seconds for each user.",
+        "tags": [
+          "Files"
+        ],
+        "responses": {
+          "201": {
+            "description": "Created"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "description": "ID or URL-encoded path of the project.",
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "example": "gitlab-org/gitlab"
+          },
+          {
+            "name": "file_path",
+            "required": true,
+            "description": "URL-encoded full path to the file, for example `lib%2Fclass%2Erb`.",
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "example": "lib%2Fclass%2Erb"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/postApiV4ProjectsIdRepositoryFilesFilePathRequest"
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "putApiV4ProjectsIdRepositoryFilesFilePath",
+        "summary": "Update a file in a repository",
+        "description": "Updates a specified file in a repository. Use the Commits API to update multiple files with a single request. Requests larger than 300 MB by default are rejected. Requests larger than 20 MB are rate-limited to 3 requests every 30 seconds for each user. If the commit fails, returns `400 Bad Request` with an error message. Possible causes are a `file_path` that contains `/../`, new file contents that are identical to the current contents, or a `git push` to the branch while the edit was in progress.",
+        "tags": [
+          "Files"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "description": "ID or URL-encoded path of the project.",
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "example": "gitlab-org/gitlab"
+          },
+          {
+            "name": "file_path",
+            "required": true,
+            "description": "URL-encoded full path to the file, for example `lib%2Fclass%2Erb`.",
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "example": "lib%2Fclass%2Erb"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/putApiV4ProjectsIdRepositoryFilesFilePathRequest"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteApiV4ProjectsIdRepositoryFilesFilePath",
+        "summary": "Delete a file in a repository",
+        "description": "Deletes a specified file in a repository. Use the Commits API to delete multiple files with a single request.",
+        "tags": [
+          "Files"
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "description": "ID or URL-encoded path of the project.",
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "example": "gitlab-org/gitlab"
+          },
+          {
+            "name": "file_path",
+            "required": true,
+            "description": "URL-encoded full path to the file, for example `lib%2Fclass%2Erb`.",
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "example": "lib%2Fclass%2Erb"
+          },
+          {
+            "name": "branch",
+            "required": true,
+            "description": "Name of the branch to commit the deletion into. Combine with `start_branch` to create a new branch.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "query",
+            "example": "main"
+          },
+          {
+            "name": "commit_message",
+            "required": true,
+            "description": "Commit message.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "query",
+            "example": "Initial commit"
+          },
+          {
+            "name": "start_branch",
+            "required": false,
+            "description": "Name of the base branch to create the branch from.",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "in": "query",
+            "example": "main"
+          },
+          {
+            "name": "author_email",
+            "required": false,
+            "description": "Email address of the commit author.",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "in": "query",
+            "example": "johndoe@example.com"
+          },
+          {
+            "name": "author_name",
+            "required": false,
+            "description": "Name of the commit author.",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "in": "query",
+            "example": "John Doe"
+          },
+          {
+            "name": "last_commit_id",
+            "required": false,
+            "description": "Last known file commit ID.",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "in": "query",
+            "example": "2695effb5807a22ff3d138d593fd856244e155e7"
+          }
+        ]
+      }
+    },
+    "/api/v4/projects/{id}/repository/branches/{branch}": {
+      "get": {
+        "operationId": "getApiV4ProjectsIdRepositoryBranchesBranch",
+        "summary": "Retrieve a repository branch",
+        "description": "Retrieves a specified project repository branch. This endpoint can be accessed without authentication if the repository is publicly accessible.",
+        "tags": [
+          "Branches"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIEntitiesBranch"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "404": {
+            "description": "Project Not Found"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "description": "ID or URL-encoded path of the project.",
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "in": "path"
+          },
+          {
+            "name": "branch",
+            "required": true,
+            "description": "URL-encoded name of the branch.",
+            "schema": {
+              "type": "string"
+            },
+            "in": "path"
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "deleteApiV4ProjectsIdRepositoryBranchesBranch",
+        "summary": "Delete a repository branch",
+        "description": "Deletes a specified branch from the repository. If an error occurs, the response includes a message that explains it. Deleting a branch does not completely erase all related data. Some information persists to maintain project history and to support recovery processes.",
+        "tags": [
+          "Branches"
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "404": {
+            "description": "Branch Not Found"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "description": "ID or URL-encoded path of the project.",
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "in": "path"
+          },
+          {
+            "name": "branch",
+            "required": true,
+            "description": "URL-encoded name of the branch. Cannot be the default branch. Only users with the Maintainer or Owner role can delete a protected branch.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path"
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "APIEntitiesTreeObject": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "a1e8f8d745cc87e3a9248358d9352bb7f9a0aeba"
+          },
+          "name": {
+            "type": "string",
+            "example": "html"
+          },
+          "type": {
+            "type": "string",
+            "example": "tree"
+          },
+          "path": {
+            "type": "string",
+            "example": "files/html"
+          },
+          "mode": {
+            "type": "string",
+            "example": "040000"
+          },
+          "last_commit": {
+            "$ref": "#/components/schemas/APIEntitiesCommit"
+          }
+        }
+      },
+      "postApiV4ProjectsIdRepositoryFilesFilePathRequest": {
+        "type": "object",
+        "properties": {
+          "branch": {
+            "type": "string",
+            "description": "Name of the branch to commit into. To create a new branch, also provide `start_branch`.",
+            "nullable": true
+          },
+          "commit_message": {
+            "type": "string",
+            "description": "Commit message.",
+            "nullable": true
+          },
+          "content": {
+            "type": "string",
+            "description": "File's content.",
+            "nullable": true
+          },
+          "author_email": {
+            "type": "string",
+            "description": "Email address of the commit author.",
+            "nullable": true
+          },
+          "author_name": {
+            "type": "string",
+            "description": "Name of the commit author.",
+            "nullable": true
+          },
+          "encoding": {
+            "type": "string",
+            "enum": [
+              "text",
+              "base64"
+            ],
+            "description": "Encoding of `content`.",
+            "nullable": true,
+            "default": "text"
+          },
+          "execute_filemode": {
+            "type": "boolean",
+            "description": "If `true`, enables the `execute` flag on the file. If `false`, disables it.",
+            "nullable": true
+          },
+          "start_branch": {
+            "type": "string",
+            "description": "Name of the base branch to create the branch from.",
+            "nullable": true
+          }
+        },
+        "required": [
+          "branch",
+          "commit_message",
+          "content"
+        ]
+      },
+      "putApiV4ProjectsIdRepositoryFilesFilePathRequest": {
+        "type": "object",
+        "properties": {
+          "branch": {
+            "type": "string",
+            "description": "Name of the branch to commit into. To create a new branch, also provide `start_branch`.",
+            "nullable": true
+          },
+          "commit_message": {
+            "type": "string",
+            "description": "Commit message.",
+            "nullable": true
+          },
+          "content": {
+            "type": "string",
+            "description": "File's content.",
+            "nullable": true
+          },
+          "author_email": {
+            "type": "string",
+            "description": "Email address of the commit author.",
+            "nullable": true
+          },
+          "author_name": {
+            "type": "string",
+            "description": "Name of the commit author.",
+            "nullable": true
+          },
+          "encoding": {
+            "type": "string",
+            "enum": [
+              "text",
+              "base64"
+            ],
+            "description": "Encoding of `content`.",
+            "nullable": true,
+            "default": "text"
+          },
+          "execute_filemode": {
+            "type": "boolean",
+            "description": "If `true`, enables the `execute` flag on the file. If `false`, disables it.",
+            "nullable": true
+          },
+          "start_branch": {
+            "type": "string",
+            "description": "Name of the base branch to create the branch from.",
+            "nullable": true
+          },
+          "last_commit_id": {
+            "type": "string",
+            "description": "Last known file commit ID.",
+            "nullable": true
+          }
+        },
+        "required": [
+          "branch",
+          "commit_message",
+          "content"
+        ]
+      },
+      "APIEntitiesBranch": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name of the branch.",
+            "example": "master"
+          },
+          "commit": {
+            "description": "Latest commit on the branch.",
+            "$ref": "#/components/schemas/APIEntitiesCommit"
+          },
+          "merged": {
+            "type": "boolean",
+            "description": "Whether the branch is merged into the default branch.",
+            "example": true
+          },
+          "protected": {
+            "type": "boolean",
+            "description": "Whether the branch is protected.",
+            "example": true
+          },
+          "developers_can_push": {
+            "type": "boolean",
+            "description": "Whether a protected branch rule allows the Developer role to push to the branch.",
+            "example": true
+          },
+          "developers_can_merge": {
+            "type": "boolean",
+            "description": "Whether a protected branch rule allows the Developer role to merge to the branch.",
+            "example": true
+          },
+          "can_push": {
+            "type": "boolean",
+            "description": "Whether the authenticated user can push to the branch.",
+            "example": true
+          },
+          "default": {
+            "type": "boolean",
+            "description": "Whether the branch is the default branch of the project.",
+            "example": true
+          },
+          "web_url": {
+            "type": "string",
+            "description": "URL of the branch in the GitLab UI.",
+            "example": "https://gitlab.example.com/Commit921/the-dude/-/tree/master"
+          }
+        }
+      },
+      "APIEntitiesCommit": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Full SHA of the commit.",
+            "example": "2695effb5807a22ff3d138d593fd856244e155e7"
+          },
+          "short_id": {
+            "type": "string",
+            "description": "Short SHA of the commit.",
+            "example": "2695effb"
+          },
+          "created_at": {
+            "type": "string",
+            "description": "Date and time when the commit was created. Identical to `committed_date`.",
+            "format": "date-time",
+            "example": "2017-07-26T11:08:53.000+02:00"
+          },
+          "parent_ids": {
+            "type": "array",
+            "description": "SHAs of the parent commits.",
+            "example": [
+              "2a4b78934375d7f53875269ffd4f45fd83a84ebe"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "title": {
+            "type": "string",
+            "description": "Title of the commit message.",
+            "example": "Initial commit"
+          },
+          "message": {
+            "type": "string",
+            "description": "Full commit message.",
+            "example": "Initial commit"
+          },
+          "author_name": {
+            "type": "string",
+            "description": "Name of the commit author.",
+            "example": "John Smith"
+          },
+          "author_email": {
+            "type": "string",
+            "description": "Email address of the commit author.",
+            "example": "john@example.com"
+          },
+          "authored_date": {
+            "type": "string",
+            "description": "Date and time when the commit was authored.",
+            "format": "date-time",
+            "example": "2012-05-28T04:42:42-07:00"
+          },
+          "committer_name": {
+            "type": "string",
+            "description": "Name of the committer.",
+            "example": "Jack Smith"
+          },
+          "committer_email": {
+            "type": "string",
+            "description": "Email address of the committer.",
+            "example": "jack@example.com"
+          },
+          "committed_date": {
+            "type": "string",
+            "description": "Date and time when the commit was committed.",
+            "format": "date-time",
+            "example": "2012-05-28T04:42:42-07:00"
+          },
+          "trailers": {
+            "type": "object",
+            "description": "Git trailers parsed from the commit message. Duplicate keys include the last value only.",
+            "example": {
+              "Merged-By": "Jane Doe janedoe@gitlab.com"
+            }
+          },
+          "extended_trailers": {
+            "type": "object",
+            "description": "Git trailers parsed from the commit message, with every value for each key.",
+            "example": {
+              "Signed-off-by": [
+                "John Doe <johndoe@gitlab.com>",
+                "Jane Doe <janedoe@gitlab.com>"
+              ]
+            }
+          },
+          "web_url": {
+            "type": "string",
+            "description": "URL to view the commit in the GitLab UI.",
+            "example": "https://gitlab.example.com/janedoe/gitlab-foss/-/commit/ed899a2f4b50b4370feeea94676502b42383c746"
+          }
+        }
+      }
+    }
+  }
+}

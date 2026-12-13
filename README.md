@@ -97,7 +97,9 @@ bun run report:logs 'logs/run-<id>/execution.jsonl'
 `LOG_OUTPUT_DIR` changes the output directory and `LOG_LEVEL` changes the
 minimum log level. The defaults are `logs/` and `info`.
 
-## Wiki performance
+## Performance testing
+
+### Wiki performance
 
 Install [Grafana k6](https://grafana.com/docs/k6/latest/set-up/install-k6/)
 and set `GITLAB_WIKI_PROJECT_ID` and `GITLAB_WIKI_TOKEN_READER` in `.env`.
@@ -106,6 +108,14 @@ Run `bun run test:performance:wiki` for the baseline or
 Use a test Wiki with published pages and run these profiles outside CT.
 Each run saves `summary.json` and the terminal output in `k6.log` under
 `reports/performance/wiki/`.
+
+### Repositories performance
+
+Set `GITLAB_REPOSITORIES_TOKEN` in `.env` and run
+`bun run test:performance:repositories [profile]` outside CT. Profiles:
+`baseline` (5 req/s), `comparison` (20 req/s), `local` (20 req/s on loopback),
+and `rate-limit-429` (429 abort check). Output goes to
+`reports/performance/repositories/`.
 
 ## CI and Continuous Testing
 
@@ -137,11 +147,13 @@ tests after the first failure. The default is `false`, which keeps running
 the selected tests. When running in parallel, work already in progress can
 finish. The same setting can be passed as an environment variable locally.
 
-To measure Wiki API coverage from a completed run, pass its `execution.jsonl`
-path to `bun run coverage:wiki`. Use `bun run contract:wiki:check` to compare
-the checked-in OpenAPI snapshot with GitLab, or `bun run contract:wiki` to
-refresh it for review. See [Lab 6](wiki/labs/l6/l6.md) for the execution
-procedure and results.
+To measure Wiki or Repositories API coverage from a completed run, run
+`bun run coverage:wiki <execution.jsonl>` or `bun run coverage:repositories [execution.jsonl]`.
+Use `bun run contract:wiki:check` or `bun run contract:repositories:check` to
+compare the checked-in OpenAPI snapshot with GitLab, or `bun run contract:wiki`
+/ `bun run contract:repositories` to refresh it for review. See
+[Lab 6](wiki/labs/l6/l6.md) and [Lab 7](wiki/labs/l7/l7.md) for the execution
+procedures and results.
 
 ## Postman collections
 
