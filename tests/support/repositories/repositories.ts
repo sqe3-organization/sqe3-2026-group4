@@ -8,6 +8,7 @@ import { DEFAULT_BASE_URL, environment } from '@/core/env.ts';
 import { logTestStep } from '@/core/logger.ts';
 import { requestManager } from '@/core/request-manager.ts';
 import { repositoryEndpoints } from '@/domains/repositories/repository.endpoints.ts';
+import { expectRepositoryTreeContract } from '@tests/support/repositories/repositories-contract.ts';
 import {
   BlobSchema,
   GitLabErrorSchema,
@@ -76,6 +77,7 @@ export function loadRepositoryCsvCases(): RepositoryCsvCase[] {
 }
 
 export function expectValidTree(body: unknown): RepositoryTree {
+  expectRepositoryTreeContract(body);
   return RepositoryTreeSchema.parse(body);
 }
 

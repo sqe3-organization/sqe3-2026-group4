@@ -1,0 +1,278 @@
+{
+  "date": "2026-12-13T15:24:04.703Z",
+  "seededIssues": 100,
+  "seedMs": 18837,
+  "p95LimitMs": 3000,
+  "profiles": {
+    "baseline": {
+      "run": {
+        "ratePerSecond": 1,
+        "durationSeconds": 60,
+        "maxInFlight": 4,
+        "scheduled": 60,
+        "started": 60,
+        "dropped": 0,
+        "stoppedEarly": false,
+        "elapsedMs": 59273.17
+      },
+      "summaries": [
+        {
+          "variant": "LIST_1",
+          "requests": 15,
+          "failed": 0,
+          "throttled": 0,
+          "errorRate": 0,
+          "minMs": 223.33,
+          "medianMs": 315.61,
+          "p90Ms": 408.46,
+          "p95Ms": 560.61,
+          "maxMs": 560.61,
+          "avgBytes": 2182,
+          "avgItems": 1,
+          "avgServerMs": 202.47,
+          "avgFirstByteMs": 323.67,
+          "statusCodes": {
+            "200": 15
+          }
+        },
+        {
+          "variant": "LIST_20",
+          "requests": 15,
+          "failed": 0,
+          "throttled": 0,
+          "errorRate": 0,
+          "minMs": 258.81,
+          "medianMs": 337.42,
+          "p90Ms": 388.66,
+          "p95Ms": 399.12,
+          "maxMs": 399.12,
+          "avgBytes": 43602,
+          "avgItems": 20,
+          "avgServerMs": 201.31,
+          "avgFirstByteMs": 327.67,
+          "statusCodes": {
+            "200": 15
+          }
+        },
+        {
+          "variant": "LIST_100",
+          "requests": 15,
+          "failed": 0,
+          "throttled": 0,
+          "errorRate": 0,
+          "minMs": 390.98,
+          "medianMs": 584.24,
+          "p90Ms": 715.8,
+          "p95Ms": 743.42,
+          "maxMs": 743.42,
+          "avgBytes": 215814,
+          "avgItems": 99,
+          "avgServerMs": 460.89,
+          "avgFirstByteMs": 571.67,
+          "statusCodes": {
+            "200": 15
+          }
+        },
+        {
+          "variant": "DETAIL",
+          "requests": 15,
+          "failed": 0,
+          "throttled": 0,
+          "errorRate": 0,
+          "minMs": 193.23,
+          "medianMs": 269.06,
+          "p90Ms": 320.64,
+          "p95Ms": 326.79,
+          "maxMs": 326.79,
+          "avgBytes": 2213.87,
+          "avgItems": 1,
+          "avgServerMs": 130.37,
+          "avgFirstByteMs": 251.67,
+          "statusCodes": {
+            "200": 15
+          }
+        }
+      ]
+    },
+    "step": {
+      "run": {
+        "ratePerSecond": 2,
+        "durationSeconds": 60,
+        "maxInFlight": 6,
+        "scheduled": 120,
+        "started": 120,
+        "dropped": 0,
+        "stoppedEarly": false,
+        "elapsedMs": 59700.19
+      },
+      "summaries": [
+        {
+          "variant": "LIST_1",
+          "requests": 30,
+          "failed": 0,
+          "throttled": 0,
+          "errorRate": 0,
+          "minMs": 234.22,
+          "medianMs": 271.56,
+          "p90Ms": 346.32,
+          "p95Ms": 378.44,
+          "maxMs": 415.74,
+          "avgBytes": 2182,
+          "avgItems": 1,
+          "avgServerMs": 154.46,
+          "avgFirstByteMs": 287.43,
+          "statusCodes": {
+            "200": 30
+          }
+        },
+        {
+          "variant": "LIST_20",
+          "requests": 30,
+          "failed": 0,
+          "throttled": 0,
+          "errorRate": 0,
+          "minMs": 256.9,
+          "medianMs": 331.18,
+          "p90Ms": 425.06,
+          "p95Ms": 470.38,
+          "maxMs": 490.97,
+          "avgBytes": 43602,
+          "avgItems": 20,
+          "avgServerMs": 212.75,
+          "avgFirstByteMs": 339.43,
+          "statusCodes": {
+            "200": 30
+          }
+        },
+        {
+          "variant": "LIST_100",
+          "requests": 30,
+          "failed": 0,
+          "throttled": 0,
+          "errorRate": 0,
+          "minMs": 358.05,
+          "medianMs": 529.71,
+          "p90Ms": 613.59,
+          "p95Ms": 651.78,
+          "maxMs": 729.47,
+          "avgBytes": 215814,
+          "avgItems": 99,
+          "avgServerMs": 384.74,
+          "avgFirstByteMs": 504.57,
+          "statusCodes": {
+            "200": 30
+          }
+        },
+        {
+          "variant": "DETAIL",
+          "requests": 30,
+          "failed": 0,
+          "throttled": 0,
+          "errorRate": 0,
+          "minMs": 189.74,
+          "medianMs": 225.15,
+          "p90Ms": 278.33,
+          "p95Ms": 376.1,
+          "maxMs": 422.83,
+          "avgBytes": 2213.9,
+          "avgItems": 1,
+          "avgServerMs": 122.76,
+          "avgFirstByteMs": 237.83,
+          "statusCodes": {
+            "200": 30
+          }
+        }
+      ]
+    },
+    "peak": {
+      "run": {
+        "ratePerSecond": 4,
+        "durationSeconds": 30,
+        "maxInFlight": 10,
+        "scheduled": 120,
+        "started": 120,
+        "dropped": 0,
+        "stoppedEarly": false,
+        "elapsedMs": 31094.31
+      },
+      "summaries": [
+        {
+          "variant": "LIST_1",
+          "requests": 30,
+          "failed": 0,
+          "throttled": 0,
+          "errorRate": 0,
+          "minMs": 211.7,
+          "medianMs": 267.43,
+          "p90Ms": 301.04,
+          "p95Ms": 304.28,
+          "maxMs": 410.97,
+          "avgBytes": 2182,
+          "avgItems": 1,
+          "avgServerMs": 158.19,
+          "avgFirstByteMs": 264.27,
+          "statusCodes": {
+            "200": 30
+          }
+        },
+        {
+          "variant": "LIST_20",
+          "requests": 30,
+          "failed": 0,
+          "throttled": 0,
+          "errorRate": 0,
+          "minMs": 257.85,
+          "medianMs": 325.56,
+          "p90Ms": 431.57,
+          "p95Ms": 592.95,
+          "maxMs": 1843.29,
+          "avgBytes": 43602,
+          "avgItems": 20,
+          "avgServerMs": 263.41,
+          "avgFirstByteMs": 382.93,
+          "statusCodes": {
+            "200": 30
+          }
+        },
+        {
+          "variant": "LIST_100",
+          "requests": 30,
+          "failed": 0,
+          "throttled": 0,
+          "errorRate": 0,
+          "minMs": 389.73,
+          "medianMs": 574.03,
+          "p90Ms": 673.75,
+          "p95Ms": 744.9,
+          "maxMs": 1430.97,
+          "avgBytes": 215814,
+          "avgItems": 99,
+          "avgServerMs": 477.23,
+          "avgFirstByteMs": 589.53,
+          "statusCodes": {
+            "200": 30
+          }
+        },
+        {
+          "variant": "DETAIL",
+          "requests": 30,
+          "failed": 0,
+          "throttled": 0,
+          "errorRate": 0,
+          "minMs": 200.06,
+          "medianMs": 223.55,
+          "p90Ms": 273.03,
+          "p95Ms": 445.24,
+          "maxMs": 538.94,
+          "avgBytes": 2213.9,
+          "avgItems": 1,
+          "avgServerMs": 123.56,
+          "avgFirstByteMs": 242.2,
+          "statusCodes": {
+            "200": 30
+          }
+        }
+      ]
+    }
+  }
+}

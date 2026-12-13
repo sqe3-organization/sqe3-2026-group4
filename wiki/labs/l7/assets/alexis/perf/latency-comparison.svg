@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="400" viewBox="0 0 720 400" role="img" aria-labelledby="title desc">
+  <title id="title">Labels read latency: local mock vs GitLab.com</title>
+  <desc id="desc">p50 and p95 latency at 5 concurrent users, 20 to 40 requests per level. Local mock with 25 ms simulated work: p50 31 ms, p95 41 ms. GitLab.com project 86160682: p50 282 ms, p95 1091 ms.</desc>
+  <rect width="720" height="400" fill="#ffffff"/>
+  <text x="32" y="34" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" fill="#1f2937">Labels read latency at 5 concurrent users</text>
+  <text x="32" y="56" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563">Measured 2026-12-09 · p50 and p95 in ms · nearest-rank percentiles</text>
+
+  <line x1="80" y1="330" x2="680" y2="330" stroke="#9ca3af" stroke-width="1"/>
+  <line x1="80" y1="90" x2="80" y2="330" stroke="#9ca3af" stroke-width="1"/>
+
+  <text x="72" y="334" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="end" fill="#6b7280">0</text>
+  <text x="72" y="274" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="end" fill="#6b7280">300</text>
+  <text x="72" y="214" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="end" fill="#6b7280">600</text>
+  <text x="72" y="154" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="end" fill="#6b7280">900</text>
+  <text x="72" y="94" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="end" fill="#6b7280">1200</text>
+
+  <line x1="80" y1="270" x2="680" y2="270" stroke="#e5e7eb" stroke-width="1"/>
+  <line x1="80" y1="210" x2="680" y2="210" stroke="#e5e7eb" stroke-width="1"/>
+  <line x1="80" y1="150" x2="680" y2="150" stroke="#e5e7eb" stroke-width="1"/>
+  <line x1="80" y1="90" x2="680" y2="90" stroke="#e5e7eb" stroke-width="1"/>
+
+  <!-- Local mock: p50 31 ms, p95 41 ms -->
+  <rect x="160" y="323.8" width="70" height="6.2" fill="#2563eb"/>
+  <rect x="238" y="321.8" width="70" height="8.2" fill="#93c5fd"/>
+  <text x="195" y="316" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#1f2937">31</text>
+  <text x="273" y="314" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#1f2937">41</text>
+
+  <!-- GitLab.com: p50 282 ms, p95 1091 ms -->
+  <rect x="430" y="273.6" width="70" height="56.4" fill="#2563eb"/>
+  <rect x="508" y="111.8" width="70" height="218.2" fill="#93c5fd"/>
+  <text x="465" y="266" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#1f2937">282</text>
+  <text x="543" y="104" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#1f2937">1091</text>
+
+  <text x="234" y="352" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#111827">Local mock (25 ms work)</text>
+  <text x="504" y="352" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#111827">GitLab.com (project 86160682)</text>
+
+  <rect x="160" y="374" width="12" height="12" fill="#2563eb"/>
+  <text x="178" y="384" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#374151">p50</text>
+  <rect x="224" y="374" width="12" height="12" fill="#93c5fd"/>
+  <text x="242" y="384" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#374151">p95</text>
+  <text x="300" y="384" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#6b7280">Source: wiki/labs/l7/assets/alexis/perf/local-25ms.md and cloud-list.md</text>
+</svg>

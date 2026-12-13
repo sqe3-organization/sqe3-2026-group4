@@ -1,10 +1,13 @@
 # Lab 6 - Yeraldin Vasquez: Issues API
 
-This page covers my part of Lab 6, the GitLab Issues API. Branch:
-`feat/l6-yeraldin-issues-api` (created from `refactor/import-aliases`).
+[Lab 6 summary](l6.md)
+
+This page covers my part of Lab 6, the GitLab Issues API. The work was done
+on `feat/l6-yeraldin-issues-api` and merged into `develop` with
+[PR #33](https://github.com/sqe3-organization/sqe3-2026-group4/pull/33).
 All runs below were made against a private GitLab project
-(`GITLAB_ISSUES_PROJECT_ID`) with an owner token (`GITLAB_ISSUES_TOKEN`), both read
-from `.env`. Screenshots and raw logs are in `assets/yeraldin/`.
+(`GITLAB_ISSUES_PROJECT_ID`) with an owner token (`GITLAB_ISSUES_TOKEN`),
+both read from `.env`. Screenshots and raw logs are in `assets/yeraldin/`.
 
 ## Starting point
 
@@ -113,6 +116,10 @@ covered route builders and schemas; the new `issues-framework.test.ts` and
 `issues-contract.test.ts` test the request logging, the error reader, the
 concurrency helper, the CSV parser, the contract extraction and the coverage
 calculation itself.
+
+After the merge with the other Lab 6 branches, the full unit run on
+`develop` has 115 tests: 93.23% statements, 86.62% branches, 96.03%
+functions and 94.18% lines.
 
 ## Activity 2 - Response schema verification
 
@@ -224,14 +231,27 @@ worker count grows.
 | Error handling | `readGitLabError` turns the three GitLab error shapes into `{status, message, fields}` |
 | Reports for coverage | `bun run coverage:issues` writes a Markdown and JSON report with the missing items |
 | CI | `ci.yml` runs lint, typecheck and unit tests on every push and PR |
-| Continuous execution | `ct.yml` runs every night at 05:00 UTC; it now also runs the contract drift check |
+| Continuous execution | `ct.yml` runs every night at 05:00 UTC and on pull requests; it now also runs the contract drift check |
+| Credentials | Issues reads its own secret `GITLAB_ISSUES_TOKEN` and variable `GITLAB_ISSUES_PROJECT_ID`, so it does not share a token or project with the other suites. Without them the live suite is skipped and prints which variables to set |
+
+### Results in GitHub Actions
+
+The first CT run of PR #33 failed only on timing: from the GitHub runner,
+GitLab took more than 10 s to answer one `beforeAll` and one request in
+E2E_005, and 10 s was the limit of the shared client and of Vitest hooks.
+The Issues clients now wait up to 30 s, and hooks and tests get 60 s (120 s
+for the lifecycle file). The next runs passed:
+
+| Check | Result |
+| --- | --- |
+| CI (typecheck, lint, unit tests) | Passed |
+| CT Issues step | 49/49 passed in 13.97 s |
+| CT contract drift check | No drift: 5 operations and 12 schemas match GitLab's document |
 
 What is still missing:
 
-- Each feature now has its own token and project variables in CT, so suites
-  do not share credentials. Issues uses the `GITLAB_ISSUES_TOKEN` secret and
-  the `GITLAB_ISSUES_PROJECT_ID` variable; without them the live suite is
-  skipped (it prints why) instead of failing.
+- If `GITLAB_ISSUES_TOKEN` expires or is revoked, the live suite is skipped,
+  so the token has to be renewed before its expiry date.
 - Coverage is not tracked over time; the next step is to keep the JSON report
   as a CT artifact and compare cuts.
 - The 23 "possible now" parameters from the gap analysis.
@@ -247,8 +267,9 @@ What is still missing:
   tests.
 - Running the Lab 5 dataset against GitLab showed one wrong expectation:
   DYN_NEG_002 expected `title is empty`, but GitLab answers
-  `title can't be blank`. I corrected the dataset. Its other negative cases matched the real API. I also added
-  DYN_POS_006 and DYN_POS_007 for `issue_type`.
+  `title can't be blank`. I corrected the dataset. Its other negative cases
+  matched the real API. I also added DYN_POS_006 and DYN_POS_007 for
+  `issue_type`.
 - The three improvements proposed in Lab 5: teardown in batches is done and
   measured (numbers above), GitLab errors are typed (`readGitLabError`), and
   the base-URL fallback changed on purpose. Falling back to a local double
