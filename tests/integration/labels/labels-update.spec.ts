@@ -5,12 +5,12 @@ import {
   assertSoftly,
   throwSoftAssertionFailures,
 } from '@/core/soft-assertions.ts';
-import { expectError, expectJson } from '@tests/support/labels-api-double.ts';
+import { expectError, expectJson } from '@tests/support/labels/labels-api-double.ts';
 import {
   expectColorMatches,
   LabelsContractContext,
-} from '@tests/support/labels-contract-context.ts';
-import { labelsDatasets } from '@tests/support/labels-datasets.ts';
+} from '@tests/support/labels/labels-contract-context.ts';
+import { labelsDatasets } from '@tests/support/labels/labels-datasets.ts';
 
 describe(
   'GitLab REST API v4 - Project labels (update)',

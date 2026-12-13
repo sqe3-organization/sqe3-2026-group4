@@ -64,7 +64,7 @@ Executing `npm run test:coverage` validates comprehensive unit and component cov
 
 ## Activity 4 — GenAI-assisted unit tests
 
-To harden the framework's core Issue domain components, I utilized **Claude 3.5 Sonnet** to construct an isolated unit test suite (`tests/unit/issues-core.test.ts`).
+To harden the framework's core Issue domain components, I utilized **Claude 3.5 Sonnet** to construct an isolated unit test suite (`tests/unit/issues/issues-core.test.ts`).
 
 ### Verbatim Prompt (Word-for-Word)
 ```text
@@ -85,7 +85,7 @@ Use pure Vitest assertions (describe, it, expect) in strict TypeScript without n
 ### Procedure and Implementation Results
 1. **Context Provision:** Provided Claude 3.5 Sonnet with the exact Zod schema definitions (`IssueSchema`, `IssueListSchema`) and route builder functions from `issue.endpoints.ts`.
 2. **Isolated Test Generation:** The model generated 9 dedicated unit tests spanning route generation, strict schema typing, nullable description handling, missing field rejection, and array validation.
-3. **Execution & Verification:** Integrated into `tests/unit/issues-core.test.ts`. Running `npx vitest run tests/unit/issues-core.test.ts` completed with **9/9 tests passing in 19 ms** and zero network dependencies.
+3. **Execution & Verification:** Integrated into `tests/unit/issues/issues-core.test.ts`. Running `npx vitest run tests/unit/issues/issues-core.test.ts` completed with **9/9 tests passing in 19 ms** and zero network dependencies.
 
 ## Activity 5 — Continuous testing and CI integration
 

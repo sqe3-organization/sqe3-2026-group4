@@ -32,7 +32,7 @@ up afterward. The upload operation remains uncovered. The API stores uploads
 in the Wiki repository, so this suite would need a disposable repository or a
 verified way to remove those files. [Project Wiki API](https://docs.gitlab.com/api/wikis/)
 
-The [smoke spec](../../../tests/integration/wiki-smoke.spec.ts) now provides two
+The [smoke spec](../../../tests/integration/wiki/wiki-smoke.spec.ts) now provides two
 read-only cases. Both smoke cases and the main Wiki cases carry `regression`, so
 the group regression selector includes Wiki. The per-feature runners are
 `bun run test:wiki:smoke` and `bun run test:wiki:regression`.
@@ -46,7 +46,7 @@ against types extracted from GitLab's versioned OpenAPI document.
 
 `bun run contract:wiki` downloads the public OpenAPI document and saves the
 three project Wiki paths, their methods and the referenced schemas in
-[the snapshot](../../../tests/contracts/gitlab-wiki.openapi.json). The
+[the snapshot](../../../tests/contracts/wiki/gitlab-wiki.openapi.json). The
 snapshot includes the upstream URL and a SHA-256 digest. The suite uses the
 local file, and `bun run contract:wiki:check` checks for upstream drift without
 updating it. CT runs this check in a separate step after the integration

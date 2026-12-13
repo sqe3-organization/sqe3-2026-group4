@@ -3,7 +3,7 @@ import Ajv, { type ValidateFunction } from 'ajv';
 import addFormats from 'ajv-formats';
 
 // A reduced copy of GitLab's OpenAPI 3 document: only the paths we test and
-// the component schemas they reference. scripts/issues-openapi.ts writes it.
+// the component schemas they reference. scripts/contracts/issues-openapi.ts writes it.
 
 export type JsonObject = Record<string, unknown>;
 
