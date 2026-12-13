@@ -1,0 +1,266 @@
+{
+  "date": "2026-12-13T16:23:06.846Z",
+  "target": "http://127.0.0.1:3000/api/v1",
+  "seededIssues": 100,
+  "seedMs": 2058,
+  "profiles": {
+    "baseline": {
+      "run": {
+        "ratePerSecond": 1,
+        "durationSeconds": 60,
+        "maxInFlight": 4,
+        "scheduled": 60,
+        "started": 60,
+        "dropped": 0,
+        "stoppedEarly": false,
+        "elapsedMs": 59032.74
+      },
+      "summaries": [
+        {
+          "variant": "LIST_1",
+          "requests": 15,
+          "failed": 0,
+          "throttled": 0,
+          "errorRate": 0,
+          "minMs": 15.4,
+          "medianMs": 25.26,
+          "p90Ms": 29.15,
+          "p95Ms": 46.48,
+          "maxMs": 46.48,
+          "avgBytes": 1818,
+          "avgItems": 1,
+          "avgFirstByteMs": 21.6,
+          "statusCodes": {
+            "200": 15
+          }
+        },
+        {
+          "variant": "LIST_20",
+          "requests": 15,
+          "failed": 0,
+          "throttled": 0,
+          "errorRate": 0,
+          "minMs": 35.79,
+          "medianMs": 44.92,
+          "p90Ms": 78.52,
+          "p95Ms": 80.64,
+          "maxMs": 80.64,
+          "avgBytes": 36322,
+          "avgItems": 20,
+          "avgFirstByteMs": 47,
+          "statusCodes": {
+            "200": 15
+          }
+        },
+        {
+          "variant": "LIST_100",
+          "requests": 15,
+          "failed": 0,
+          "throttled": 0,
+          "errorRate": 0,
+          "minMs": 113.43,
+          "medianMs": 136.26,
+          "p90Ms": 143.7,
+          "p95Ms": 150.04,
+          "maxMs": 150.04,
+          "avgBytes": 181593,
+          "avgItems": 100,
+          "avgFirstByteMs": 132,
+          "statusCodes": {
+            "200": 15
+          }
+        },
+        {
+          "variant": "DETAIL",
+          "requests": 15,
+          "failed": 0,
+          "throttled": 0,
+          "errorRate": 0,
+          "minMs": 14.56,
+          "medianMs": 26.22,
+          "p90Ms": 29.25,
+          "p95Ms": 29.35,
+          "maxMs": 29.35,
+          "avgBytes": 1814.87,
+          "avgItems": 1,
+          "avgFirstByteMs": 21.73,
+          "statusCodes": {
+            "200": 15
+          }
+        }
+      ]
+    },
+    "step": {
+      "run": {
+        "ratePerSecond": 2,
+        "durationSeconds": 60,
+        "maxInFlight": 6,
+        "scheduled": 120,
+        "started": 120,
+        "dropped": 0,
+        "stoppedEarly": false,
+        "elapsedMs": 59514.96
+      },
+      "summaries": [
+        {
+          "variant": "LIST_1",
+          "requests": 30,
+          "failed": 0,
+          "throttled": 0,
+          "errorRate": 0,
+          "minMs": 11.57,
+          "medianMs": 17.34,
+          "p90Ms": 27.27,
+          "p95Ms": 27.91,
+          "maxMs": 28.2,
+          "avgBytes": 1818,
+          "avgItems": 1,
+          "avgFirstByteMs": 17.67,
+          "statusCodes": {
+            "200": 30
+          }
+        },
+        {
+          "variant": "LIST_20",
+          "requests": 30,
+          "failed": 0,
+          "throttled": 0,
+          "errorRate": 0,
+          "minMs": 33.79,
+          "medianMs": 44,
+          "p90Ms": 51.63,
+          "p95Ms": 54.4,
+          "maxMs": 54.8,
+          "avgBytes": 36322,
+          "avgItems": 20,
+          "avgFirstByteMs": 41.63,
+          "statusCodes": {
+            "200": 30
+          }
+        },
+        {
+          "variant": "LIST_100",
+          "requests": 30,
+          "failed": 0,
+          "throttled": 0,
+          "errorRate": 0,
+          "minMs": 112.36,
+          "medianMs": 127.16,
+          "p90Ms": 150.99,
+          "p95Ms": 161.52,
+          "maxMs": 165.37,
+          "avgBytes": 181593,
+          "avgItems": 100,
+          "avgFirstByteMs": 128.77,
+          "statusCodes": {
+            "200": 30
+          }
+        },
+        {
+          "variant": "DETAIL",
+          "requests": 30,
+          "failed": 0,
+          "throttled": 0,
+          "errorRate": 0,
+          "minMs": 13.25,
+          "medianMs": 17,
+          "p90Ms": 27.54,
+          "p95Ms": 29.33,
+          "maxMs": 32.61,
+          "avgBytes": 1814.9,
+          "avgItems": 1,
+          "avgFirstByteMs": 17.5,
+          "statusCodes": {
+            "200": 30
+          }
+        }
+      ]
+    },
+    "peak": {
+      "run": {
+        "ratePerSecond": 4,
+        "durationSeconds": 30,
+        "maxInFlight": 10,
+        "scheduled": 120,
+        "started": 120,
+        "dropped": 0,
+        "stoppedEarly": false,
+        "elapsedMs": 29764.34
+      },
+      "summaries": [
+        {
+          "variant": "LIST_1",
+          "requests": 30,
+          "failed": 0,
+          "throttled": 0,
+          "errorRate": 0,
+          "minMs": 12.28,
+          "medianMs": 17.07,
+          "p90Ms": 27.87,
+          "p95Ms": 28.79,
+          "maxMs": 30.39,
+          "avgBytes": 1818,
+          "avgItems": 1,
+          "avgFirstByteMs": 18.97,
+          "statusCodes": {
+            "200": 30
+          }
+        },
+        {
+          "variant": "LIST_20",
+          "requests": 30,
+          "failed": 0,
+          "throttled": 0,
+          "errorRate": 0,
+          "minMs": 32.03,
+          "medianMs": 39.28,
+          "p90Ms": 56.12,
+          "p95Ms": 66.31,
+          "maxMs": 68.77,
+          "avgBytes": 36322,
+          "avgItems": 20,
+          "avgFirstByteMs": 42.73,
+          "statusCodes": {
+            "200": 30
+          }
+        },
+        {
+          "variant": "LIST_100",
+          "requests": 30,
+          "failed": 0,
+          "throttled": 0,
+          "errorRate": 0,
+          "minMs": 111.44,
+          "medianMs": 126.21,
+          "p90Ms": 145.29,
+          "p95Ms": 163.46,
+          "maxMs": 164.95,
+          "avgBytes": 181593,
+          "avgItems": 100,
+          "avgFirstByteMs": 127,
+          "statusCodes": {
+            "200": 30
+          }
+        },
+        {
+          "variant": "DETAIL",
+          "requests": 30,
+          "failed": 0,
+          "throttled": 0,
+          "errorRate": 0,
+          "minMs": 13.78,
+          "medianMs": 18.75,
+          "p90Ms": 27.6,
+          "p95Ms": 27.79,
+          "maxMs": 28.57,
+          "avgBytes": 1814.9,
+          "avgItems": 1,
+          "avgFirstByteMs": 19.83,
+          "statusCodes": {
+            "200": 30
+          }
+        }
+      ]
+    }
+  }
+}
