@@ -138,14 +138,14 @@ spec files at once. An unset variable or `false` uses a single worker.
 A manual CT run can select `serial` or `parallel` to override the repository
 setting for that run.
 
-The CT test step sets `GITLAB_RETRY_LIMIT=2` to retry transient GitLab
+Set the repository variable `GITLAB_RETRY_LIMIT` to retry transient GitLab
 responses, including HTTP 429 and 5xx, for methods supported by the client
 (such as GET and PUT). Non-idempotent POST requests are not retried
 automatically. Persistent errors still fail their tests after the retry limit.
-The workflow also retries a rate-limited GitLab OpenAPI download, honoring
-`Retry-After`, for up to five minutes. If GitLab still returns HTTP 429 after
-the retries, the Issues and Wiki contract comparisons are warned and skipped;
-the job continues.
+The workflow allows up to two attempts for a rate-limited GitLab OpenAPI
+download and honors `Retry-After`. If GitLab still returns HTTP 429 after the
+retry, the Issues and Wiki contract comparisons are warned and skipped; the
+job continues.
 
 Parallel CT runs Wiki CRUD on the main Wiki project and Wiki E2E on the project
 configured in `GITLAB_WIKI_EMPTY_PROJECT_ID`. Both Wiki tokens need access to

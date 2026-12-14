@@ -13,9 +13,6 @@ on:
           - repository-default
           - serial
           - parallel
-  schedule:
-    - cron: '0 5 * * *'
-
 permissions:
   contents: read
 
@@ -28,8 +25,7 @@ jobs:
     if: >-
       (github.event_name != 'pull_request' ||
       (github.event.pull_request.head.repo.full_name == github.repository &&
-      github.actor != 'dependabot[bot]')) &&
-      (github.event_name != 'schedule' || vars.CT_SCHEDULE_DISABLED != 'true')
+      github.actor != 'dependabot[bot]'))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -49,7 +45,7 @@ jobs:
       - name: Run GitLab integration tests (${{ env.VITEST_PARALLEL == 'true' && 'parallel' || 'serial' }})
         env:
           VITEST_FAIL_FAST: ${{ vars.VITEST_FAIL_FAST }}
-          GITLAB_RETRY_LIMIT: '2'
+          GITLAB_RETRY_LIMIT: ${{ vars.GITLAB_RETRY_LIMIT }}
           GITLAB_BASE_URL: ${{ vars.GITLAB_BASE_URL }}
           GITLAB_WIKI_PROJECT_ID: ${{ vars.GITLAB_WIKI_PROJECT_ID }}
           GITLAB_WIKI_EMPTY_PROJECT_ID: ${{ vars.GITLAB_WIKI_EMPTY_PROJECT_ID }}
@@ -73,7 +69,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           http_status=$(curl --silent --show-error --location \
-            --retry 5 --retry-max-time 300 --retry-delay 5 --max-time 30 \
+            --retry 1 --retry-max-time 60 --max-time 30 \
             --output "$RUNNER_TEMP/gitlab-openapi.yaml" --write-out '%{http_code}' \
             'https://gitlab.com/gitlab-org/gitlab/-/raw/master/doc/api/openapi/openapi_v3.yaml')
           case "$http_status" in
