@@ -1,0 +1,98 @@
+{
+  "date": "2026-12-13T15:20:11.669Z",
+  "seededIssues": 100,
+  "seedMs": 17245,
+  "p95LimitMs": 3000,
+  "profiles": {
+    "baseline": {
+      "run": {
+        "ratePerSecond": 1,
+        "durationSeconds": 60,
+        "maxInFlight": 4,
+        "scheduled": 60,
+        "started": 60,
+        "dropped": 0,
+        "stoppedEarly": false,
+        "elapsedMs": 59277.07
+      },
+      "summaries": [
+        {
+          "variant": "LIST_1",
+          "requests": 15,
+          "failed": 0,
+          "throttled": 0,
+          "errorRate": 0,
+          "minMs": 246.79,
+          "medianMs": 282.4,
+          "p90Ms": 483.95,
+          "p95Ms": 726.34,
+          "maxMs": 726.34,
+          "avgBytes": 2181,
+          "avgItems": 1,
+          "avgServerMs": 196.59,
+          "avgFirstByteMs": 320.13,
+          "statusCodes": {
+            "200": 15
+          }
+        },
+        {
+          "variant": "LIST_20",
+          "requests": 15,
+          "failed": 0,
+          "throttled": 0,
+          "errorRate": 0,
+          "minMs": 261.83,
+          "medianMs": 317.39,
+          "p90Ms": 402.92,
+          "p95Ms": 405.63,
+          "maxMs": 405.63,
+          "avgBytes": 43602,
+          "avgItems": 20,
+          "avgServerMs": 206.14,
+          "avgFirstByteMs": 325.27,
+          "statusCodes": {
+            "200": 15
+          }
+        },
+        {
+          "variant": "LIST_100",
+          "requests": 15,
+          "failed": 0,
+          "throttled": 0,
+          "errorRate": 0,
+          "minMs": 452.35,
+          "medianMs": 530.86,
+          "p90Ms": 678.89,
+          "p95Ms": 823.32,
+          "maxMs": 823.32,
+          "avgBytes": 217993,
+          "avgItems": 100,
+          "avgServerMs": 401.45,
+          "avgFirstByteMs": 546.33,
+          "statusCodes": {
+            "200": 15
+          }
+        },
+        {
+          "variant": "DETAIL",
+          "requests": 15,
+          "failed": 0,
+          "throttled": 0,
+          "errorRate": 0,
+          "minMs": 214.81,
+          "medianMs": 243.52,
+          "p90Ms": 309.24,
+          "p95Ms": 358.82,
+          "maxMs": 358.82,
+          "avgBytes": 2213.87,
+          "avgItems": 1,
+          "avgServerMs": 127.43,
+          "avgFirstByteMs": 248.2,
+          "statusCodes": {
+            "200": 15
+          }
+        }
+      ]
+    }
+  }
+}

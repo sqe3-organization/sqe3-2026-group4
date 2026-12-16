@@ -8,7 +8,7 @@ import {
   expectValidIssue,
   expectValidIssueList,
   liveIssues,
-} from '@tests/support/issues.ts';
+} from '@tests/support/issues/issues.ts';
 
 // End-to-end flows. Each test does the whole flow by itself (in Lab 5 the
 // steps were separate tests that shared one issue, so with --bail or in a

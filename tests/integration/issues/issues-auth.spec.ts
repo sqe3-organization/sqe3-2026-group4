@@ -5,7 +5,7 @@ import {
   IssueContext,
   expectGitLabError,
   liveIssues,
-} from '@tests/support/issues.ts';
+} from '@tests/support/issues/issues.ts';
 import { skipIfGitLabRateLimited } from '@tests/support/gitlab-rate-limit.ts';
 
 // The 403 cases use an issue in a public project where the owner token has

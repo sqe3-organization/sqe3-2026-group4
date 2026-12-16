@@ -6,7 +6,7 @@ import { requestManager } from '@/core/request-manager.ts';
 import { environment } from '@/core/env.ts';
 import { labelEndpoints } from '@/domains/labels/label.endpoints.ts';
 import { LabelListSchema, LabelSchema } from '@/domains/labels/label.schema.ts';
-import { hasLiveLabelsCredentials } from '@tests/support/labels-contract-context.ts';
+import { hasLiveLabelsCredentials } from '@tests/support/labels/labels-contract-context.ts';
 
 describe(
   'GitLab REST API v4 - Project labels (live)',

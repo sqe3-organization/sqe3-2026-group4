@@ -94,7 +94,7 @@ The implementation notes record local HTTP checks for anonymous requests with `t
 
 The implementation uses Vitest `5.1.0` with explicit imports of `describe`, `expect` and the extended `test` fixture. The [group report](l3.md#activity-3) records the alternatives and the recommendation based on the previous TODOist framework and team discussion.
 
-All cases stay in one [wiki.spec.ts](../../../tests/integration/wiki.spec.ts), grouped by POST, PUT, GET, DELETE and E2E. Each case remains independently selectable by its ID. Wiki sets `concurrent: false` and a 60-second case timeout. This prevents overlap within the Wiki spec. Full-list comparisons still require that no other process or user writes to the same Wiki during the run.
+All cases stay in one [wiki.spec.ts](../../../tests/integration/wiki/wiki.spec.ts), grouped by POST, PUT, GET, DELETE and E2E. Each case remains independently selectable by its ID. Wiki sets `concurrent: false` and a 60-second case timeout. This prevents overlap within the Wiki spec. Full-list comparisons still require that no other process or user writes to the same Wiki during the run.
 
 ---
 
@@ -130,7 +130,7 @@ Response schemas validate field types at runtime. Configuration checks reject mi
 
 ### 5.3 Hooks and fixture implementation
 
-The group report explains Vitest hooks. Wiki uses the equivalent setup/teardown boundary through `test.extend` in [tests/support/wiki.ts](../../../tests/support/wiki.ts):
+The group report explains Vitest hooks. Wiki uses the equivalent setup/teardown boundary through `test.extend` in [tests/support/wiki/wiki.ts](../../../tests/support/wiki/wiki.ts):
 
 1. Construct a new `WikiSession` with unique case data and isolated clients.
 2. Let the case create a page only when its preconditions require one.
@@ -148,7 +148,7 @@ Normal deletion cases remove their successfully deleted page from the fixture's 
 
 ### 6.1 Traceability
 
-Every row maps to a case in [wiki.spec.ts](../../../tests/integration/wiki.spec.ts) and its [Lab 2 conditions](../l2/assets/matthew/pre_post_conditions_matthew.md).
+Every row maps to a case in [wiki.spec.ts](../../../tests/integration/wiki/wiki.spec.ts) and its [Lab 2 conditions](../l2/assets/matthew/pre_post_conditions_matthew.md).
 
 | LLTC | Main verification | State verification |
 | --- | --- | --- |
@@ -181,8 +181,8 @@ Copy [.env.example](../../../.env.example) to a local `.env` and configure its W
 ```sh
 bun install --frozen-lockfile
 bun run typecheck
-bun run test tests/integration/wiki.spec.ts
-bun run test tests/integration/wiki.spec.ts -t TC_WIKI_POST_001
+bun run test tests/integration/wiki/wiki.spec.ts
+bun run test tests/integration/wiki/wiki.spec.ts -t TC_WIKI_POST_001
 ```
 
 <a id="validation"></a>

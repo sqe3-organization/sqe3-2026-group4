@@ -5,8 +5,8 @@ import {
   expectValidGitLabError,
   gitBlobSha,
   loadRepositoryCsvCases,
-} from '@tests/support/repositories.ts';
-import { useRepositoryContext } from '@tests/support/repositories-fixture.ts';
+} from '@tests/support/repositories/repositories.ts';
+import { useRepositoryContext } from '@tests/support/repositories/repositories-fixture.ts';
 
 describe(
   '05 - Parametric CSV Datasets (@regression): Repository Files',
@@ -22,6 +22,19 @@ describe(
         async () => {
           await ctx.ensureTestCaseBranch(row.case_id);
           const filePath = `${ctx.runDirectory}/${row.file_path}`;
+
+          if (
+            row.validation_rule === 'error_file_exists' &&
+            !ctx.trackedFilePathList().includes(filePath)
+          ) {
+            const seed = await ctx.createFileViaManager(
+              filePath,
+              'Seed file for duplicate-path CSV check',
+              'text',
+              `${row.case_id}_SEED`,
+            );
+            expect(seed.statusCode).toBe(201);
+          }
 
           const response = await ctx.createFileViaManager(
             filePath,

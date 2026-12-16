@@ -4,7 +4,7 @@
 
 ## Activity 1 — Wiki test organization
 
-The [Wiki spec](../../../tests/integration/wiki.spec.ts) retains its HTTP method and E2E sections. Tags let Vitest select a group without changing the LLTC IDs or fixture behavior.
+The [Wiki spec](../../../tests/integration/wiki/wiki.spec.ts) retains its HTTP method and E2E sections. Tags let Vitest select a group without changing the LLTC IDs or fixture behavior.
 
 | Test group | LLTCs | Executions in the full suite |
 | --- | --- | ---: |
@@ -15,8 +15,8 @@ The [Wiki spec](../../../tests/integration/wiki.spec.ts) retains its HTTP method
 | Total | 19 distinct LLTCs | 28 |
 
 ```sh
-bun run test tests/integration/wiki.spec.ts --tagsFilter='wiki && smoke'
-bun run test tests/integration/wiki.spec.ts --tagsFilter=wiki
+bun run test tests/integration/wiki/wiki.spec.ts --tagsFilter='wiki && smoke'
+bun run test tests/integration/wiki/wiki.spec.ts --tagsFilter=wiki
 ```
 
 The smoke case also carries the boundary tag and counts once. Dataset rows account for the difference between 19 LLTCs and 28 executions.

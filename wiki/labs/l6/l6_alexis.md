@@ -29,7 +29,12 @@ integration cases.
 
 The code-coverage percentage measures executed source statements and branches;
 it does not indicate how much of the API contract is covered. The feature-level
-matrix below tracks request and response behavior separately:
+matrix below tracks request and response behavior separately. In this report,
+the endpoint denominator is the five Labels operations exercised by the suite:
+list labels (`GET /projects/:id/labels`), get or search a label
+(`GET /projects/:id/labels/:label_id`), create (`POST`), update (`PUT`) and
+delete (`DELETE`). This is an explicit feature-level gap analysis, not a claim
+produced by the V8 coverage runner:
 
 | Request             | Cases                       | Expected responses | Schema or outcome                                                           |
 | ------------------- | --------------------------- | ------------------ | --------------------------------------------------------------------------- |
@@ -39,6 +44,19 @@ matrix below tracks request and response behavior separately:
 | DELETE resource     | `TC_LABEL_DELETE_001`–`002` | 204, 404           | Empty successful response or error envelope                                 |
 | Multi-endpoint flow | `TC_LABEL_E2E_001`          | 200, 204           | Create, retrieve, update, filter, delete and verify absence                 |
 | Live GitLab flow    | `TC_LABEL_L6_LIVE_001`      | 200, 201, 204      | Full live create/read/update/delete flow with owned-label cleanup           |
+
+The five operations are represented in the integration matrix. The HTTP
+status gap analysis is:
+
+- `GET` coverage includes 200 list/search responses and 404 for a missing
+  label; pagination and filtering are exercised by fixtures, but not every
+  GitLab pagination header or edge page.
+- `POST` coverage includes 201 success plus 400 and 401 failures.
+- `PUT` coverage includes 200 success plus 400 and 403 failures.
+- `DELETE` coverage includes 204 success and 404 for an absent label.
+- The suite does not yet document a 429 or 5xx Labels response, or a complete
+  OpenAPI property/parameter/status matrix. Those remain documented gaps rather
+  than covered behavior.
 
 Error responses are checked against `LabelErrorSchema`; successful resource
 responses use `LabelSchema` or `LabelListSchema`. When
@@ -84,6 +102,13 @@ the maintainable approach here is to keep version-stable Zod contracts under
 source control and optionally fetch an OpenAPI document in CI as an additional
 cross-check. It should not replace runtime Zod validation.
 
+This Labels report does not claim an OpenAPI comparison. There is currently no
+saved Labels OpenAPI contract and no `contract:labels:*` script or CT drift step.
+The only implemented contract checks for the repository are the Issues and Wiki
+checks. A Labels review therefore means comparing the Zod fields and endpoint
+shapes with the GitLab Labels documentation manually; it does not mean a
+machine-verified OpenAPI-to-Zod drift check.
+
 ## Activity 3 — Fail-fast and soft assertions
 
 Vitest implements fail-fast with `--bail=1`. The command
@@ -91,6 +116,12 @@ Vitest implements fail-fast with `--bail=1`. The command
 Fail-fast is suitable for CI smoke runs, but the full regression suite should
 usually run to completion so that unrelated failures and cleanup issues are
 also reported.
+
+Evidence: a 2026-12-08 run completed with `--bail=1`: 5 test files and
+23 tests passed. That run validates the command and fail-fast configuration,
+but is not a fail-fast failure probe. No Labels test was changed or induced
+to fail for this run, so it does not demonstrate which assertion stops or
+which later tests are skipped after a real failure.
 
 Soft assertions are implemented in `src/core/soft-assertions.ts`.
 `assertSoftly()` executes every callback and collects failures, while
@@ -124,6 +155,13 @@ shared label state or resource collision; cleanup is limited to IDs created by
 that test. In live mode the same UUID prefixes keep concurrent runs isolated,
 and every created label is still deleted during cleanup.
 
+These timings come only from the deterministic in-memory Labels context. They
+do not measure live GitLab network latency, rate limiting or remote teardown.
+No live Labels serial/parallel timing or live GitLab collision run is claimed
+by this report. The repeated 2026-12-08 parallel probe also exposed a 5-second
+test timeout under worker overlap, so the old small-suite timing must not be
+generalized to live execution.
+
 Two limitations remain for larger or live runs:
 
 1. A live GitLab project can collide if test names are not unique or if
@@ -153,11 +191,14 @@ Remaining improvements are:
   organizational schema source is stable.
 
 The Labels CT configuration is wired to the continuous-testing workflow and the
-Labels step now receives `GITLAB_LABELS_PROJECT_ID`,
+Labels step receives `GITLAB_LABELS_PROJECT_ID`,
 `GITLAB_LABELS_TOKEN_EDITOR` and `GITLAB_LABELS_TOKEN_READER`, with the shared
-token variables retained as fallbacks. When those Actions values are configured, CT executes the
-live suite; otherwise it falls back to the contract double, so the job remains
-green without external credentials.
+token variables retained as fallbacks. When the dedicated settings are absent,
+the Labels suite may use its in-memory double, but that fallback does not make
+the shared CT command green: `bun scripts/generate-test-reports.ts` first checks
+all Wiki, Issues, Labels and Repositories live settings and sets exit code 1
+for any missing value. The current Actions run also needs a live GitHub Actions
+validation; no successful credentials-free CT run is reported here.
 
 ## Credentials validation
 

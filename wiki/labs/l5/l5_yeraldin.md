@@ -4,7 +4,7 @@
 
 ## Activity 1 — Issues test organization
 
-The [Issues test suite](../../../tests/integration/issues.spec.ts) is organized into four distinct test groups leveraging Vitest's tag system. This structure enables granular execution by importance and lifecycle moment (fast smoke checks for pull request validation versus exhaustive regression suites for deployment gates).
+The [Issues test suite](../../../tests/integration/issues/) is organized into four distinct test groups leveraging Vitest's tag system. This structure enables granular execution by importance and lifecycle moment (fast smoke checks for pull request validation versus exhaustive regression suites for deployment gates).
 
 | Test group | LLTCs / Test Cases | Executions in the full suite | Tags | Purpose |
 | --- | --- | ---: | --- | --- |
@@ -17,13 +17,13 @@ The [Issues test suite](../../../tests/integration/issues.spec.ts) is organized 
 
 ```sh
 # Run smoke tests only (fast sanity check)
-npm run test:issues:smoke
+bun run test:issues:smoke
 
 # Run regression tests only (comprehensive datasets and lifecycle)
-npm run test:issues:regression
+bun run test:issues:regression
 
 # Run full Issues integration suite
-npm run test:issues
+bun run test:issues
 ```
 
 ## Activity 2 — Execution and reports
@@ -53,7 +53,7 @@ The test suite and support context were completely refactored to resolve all fee
 4. **Active Post-Condition Teardown:** Every created issue registers its `iid` in `IssueContext.ownedIssueIids`. In `afterAll`, `ctx.cleanupAll()` executes real HTTP `DELETE` requests, confirms HTTP 204 status codes, and logs each purged resource in `execution.jsonl`.
 
 ### Code Coverage Audit (V8)
-Executing `npm run test:coverage` validates comprehensive unit and component coverage across core framework utilities and domain layers:
+Executing `bun run test:coverage` validates comprehensive unit and component coverage across core framework utilities and domain layers:
 
 | Component / Layer | Statements | Branches | Functions | Lines | Status |
 | :--- | ---: | ---: | ---: | ---: | :--- |
@@ -64,7 +64,7 @@ Executing `npm run test:coverage` validates comprehensive unit and component cov
 
 ## Activity 4 — GenAI-assisted unit tests
 
-To harden the framework's core Issue domain components, I utilized **Claude 3.5 Sonnet** to construct an isolated unit test suite (`tests/unit/issues-core.test.ts`).
+To harden the framework's core Issue domain components, I utilized **Claude 3.5 Sonnet** to construct an isolated unit test suite (`tests/unit/issues/issues-core.test.ts`).
 
 ### Verbatim Prompt (Word-for-Word)
 ```text
@@ -85,7 +85,7 @@ Use pure Vitest assertions (describe, it, expect) in strict TypeScript without n
 ### Procedure and Implementation Results
 1. **Context Provision:** Provided Claude 3.5 Sonnet with the exact Zod schema definitions (`IssueSchema`, `IssueListSchema`) and route builder functions from `issue.endpoints.ts`.
 2. **Isolated Test Generation:** The model generated 9 dedicated unit tests spanning route generation, strict schema typing, nullable description handling, missing field rejection, and array validation.
-3. **Execution & Verification:** Integrated into `tests/unit/issues-core.test.ts`. Running `npx vitest run tests/unit/issues-core.test.ts` completed with **9/9 tests passing in 19 ms** and zero network dependencies.
+3. **Execution & Verification:** Integrated into `tests/unit/issues/issues-core.test.ts`. Running `bunx vitest run tests/unit/issues/issues-core.test.ts` completed with **9/9 tests passing in 19 ms** and zero network dependencies.
 
 ## Activity 5 — Continuous testing and CI integration
 

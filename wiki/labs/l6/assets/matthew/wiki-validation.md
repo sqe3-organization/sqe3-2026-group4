@@ -59,8 +59,8 @@ for mode in false true; do
   VITEST_FAIL_FAST="$mode" VITEST_PARALLEL=false \
     GITLAB_WIKI_PROJECT_ID=invalid-fixture \
     CT_REPORT_OUTPUT="$out" LOG_OUTPUT_DIR="$out/logs" \
-    bun run test tests/integration/wiki-smoke.spec.ts \
-      --config scripts/vitest.ct.config.ts --reporter=json \
+    bun run test tests/integration/wiki/wiki-smoke.spec.ts \
+      --config scripts/ct/vitest.ct.config.ts --reporter=json \
       --outputFile="$out/results.json"
 done
 ```

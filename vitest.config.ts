@@ -28,6 +28,7 @@ export default defineConfig({
       { name: 'negative', description: 'Rejection and authorization checks' },
       { name: 'e2e', description: 'Multi-step end-to-end flows' },
       { name: 'regression', description: 'Full regression test suite' },
+      { name: 'performance', description: 'Load profiles run on demand' },
     ],
     globalSetup: ['./tests/setup/log-run.ts'],
     setupFiles: ['./tests/setup/load-env.ts'],
