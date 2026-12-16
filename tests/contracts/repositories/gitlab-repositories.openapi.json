@@ -1,8 +1,8 @@
 {
   "x-source": {
     "url": "https://gitlab.com/gitlab-org/gitlab/-/raw/master/doc/api/openapi/openapi_v3.yaml",
-    "fetchedAt": "2026-12-13T16:07:32.141Z",
-    "sha256": "337bcd3deeb2697a81667fa6170ce8b6d7224cf9c4b8b223596c62763f0285a4"
+    "fetchedAt": "2026-12-16T21:31:13.391Z",
+    "sha256": "0a6f0df7491da1721d1b261651d80d40cf882ef67007b3f16857a6f7d5dc21ea"
   },
   "openapi": "3.0.0",
   "paths": {
@@ -33,6 +33,9 @@
           },
           "404": {
             "description": "404 Project Not Found"
+          },
+          "422": {
+            "description": "Unprocessable entity"
           }
         },
         "parameters": [
